@@ -1,6 +1,6 @@
 # bulwark-core
 
-**The shared spine of the [Bulwark](../../README.md) suite.** Bartizan, Keepward, and Muniment are thin
+**The shared spine of the [Bulwark](https://github.com/mk12002/Bulwark/blob/main/README.md) suite.** Bartizan, Keepward, and Muniment are thin
 tools on top of this one library — build the engine once, reuse it three times.
 
 `bulwark-core` is deliberately **tool-agnostic**: it knows nothing about models, agents, or BOMs. It
@@ -53,4 +53,4 @@ class MyScanner(Scanner):
 ```
 
 The tool ships YAML rule packs that map signals → findings, and `bulwark_core.report.render_report`
-handles every output format. See **[BULWARK.md](../../BULWARK.md)** for the full contract.
+handles every output format. See **[BULWARK.md](https://github.com/mk12002/Bulwark/blob/main/BULWARK.md)** for the full contract.

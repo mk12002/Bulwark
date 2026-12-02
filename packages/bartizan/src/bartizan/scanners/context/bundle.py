@@ -92,7 +92,7 @@ def _file_signals(f: ContextFile, bundle: SignalBundle) -> None:
 def _package_json(f: ContextFile, bundle: SignalBundle) -> None:
     try:
         data = json.loads(read_bounded(f.path, 1024 * 1024).decode("utf-8", errors="replace"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError, RecursionError):
         return
     scripts = data.get("scripts") if isinstance(data, dict) else None
     if not isinstance(scripts, dict):
@@ -128,7 +128,7 @@ def _frontmatter(f: ContextFile) -> dict[str, object] | None:
         return None
     try:
         data = yaml.safe_load(m.group(1))
-    except yaml.YAMLError:
+    except (yaml.YAMLError, RecursionError):
         return None
     return data if isinstance(data, dict) else None
 

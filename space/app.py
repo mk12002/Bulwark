@@ -3,9 +3,9 @@
 Deliberately thin — all presentation logic lives in ``bulwark_demo.py`` so it can be
 tested without Gradio installed. This file is layout only.
 
-The agent audit is the first tab on purpose: it needs no upload, runs instantly, and
-demonstrates the thing that makes Bulwark different from a file scanner — risk that only
-exists because of how components were wired together.
+The skill / CLAUDE.md scan is the first tab: it needs no upload, runs instantly, and shows
+the hiding tricks Bulwark sees through. The agent audit shows the thing that makes Bulwark
+different from a file scanner — risk that only exists because of how components are wired.
 """
 
 from __future__ import annotations
@@ -13,6 +13,9 @@ from __future__ import annotations
 import gradio as gr
 
 from bulwark_demo import (
+    EXAMPLE_CLAUDE_MD,
+    EXAMPLE_SKILL,
+    scan_context_text,
     EXAMPLE_ASSISTANT,
     EXAMPLE_CLEAN,
     EXAMPLE_DEVOPS,
@@ -66,6 +69,32 @@ with gr.Blocks(title="Bulwark — AI agent supply-chain security", theme=gr.them
     gr.Markdown(INTRO)
 
     with gr.Tabs():
+        # ------------------------------------------------------------------ #
+        with gr.Tab("📜 Scan a skill / CLAUDE.md"):
+            gr.Markdown(
+                "Paste a `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, or `.cursorrules`. Bulwark looks for "
+                "instructions that hijack the agent, hide actions from you, steal credentials, or "
+                "persist — including ones disguised with look-alike letters, invisible characters, "
+                "HTML comments, or base64. The text is only read, never executed."
+            )
+            with gr.Row():
+                with gr.Column(scale=1):
+                    ctx_name = gr.Dropdown(
+                        ["SKILL.md", "CLAUDE.md", "AGENTS.md", ".cursorrules"],
+                        value="SKILL.md", label="File type",
+                    )
+                    ctx_text = gr.Code(value=EXAMPLE_SKILL, language="markdown", lines=18,
+                                       label="Paste the file")
+                    with gr.Row():
+                        gr.Button("Malicious skill").click(
+                            lambda: (EXAMPLE_SKILL, "SKILL.md"), outputs=[ctx_text, ctx_name])
+                        gr.Button("Normal CLAUDE.md").click(
+                            lambda: (EXAMPLE_CLAUDE_MD, "CLAUDE.md"), outputs=[ctx_text, ctx_name])
+                    ctx_go = gr.Button("Scan", variant="primary")
+                with gr.Column(scale=1):
+                    ctx_out = gr.Markdown(scan_context_text(EXAMPLE_SKILL))
+            ctx_go.click(scan_context_text, inputs=[ctx_text, ctx_name], outputs=ctx_out)
+
         # ------------------------------------------------------------------ #
         with gr.Tab("⚖️ Audit an agent"):
             gr.Markdown(AGENT_BLURB)

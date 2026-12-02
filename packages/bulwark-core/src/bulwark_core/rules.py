@@ -215,7 +215,7 @@ def load_rule_pack(path: Path) -> tuple[RulePack, list[LoadedRule]]:
     """Load and validate one YAML rule pack file."""
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except yaml.YAMLError as exc:
+    except (yaml.YAMLError, RecursionError) as exc:
         raise RuleLoadError(f"{path}: YAML parse error: {exc}") from exc
     if not isinstance(raw, dict):
         raise RuleLoadError(f"{path}: expected a mapping at the top level")

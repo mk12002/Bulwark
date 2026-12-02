@@ -2,31 +2,44 @@
 
 # 🛡️ Bulwark
 
-### The security stack for agentic AI
+### Your AI agent runs code you never read. Bulwark reads it first.
 
-**Bartizan scans the parts · Keepward audits the assembly · Muniment records it all.**
+Open-source, offline security scanner for the **AI agent supply chain** — models, MCP servers,
+agent skills, `CLAUDE.md` / `AGENTS.md`, hooks, and agent configs. Static analysis only:
+nothing it inspects is ever loaded, launched, or executed.
 
-*One engine, one taxonomy, one report format — three tools that audit the whole AI agent supply chain,
-from the individual components up to the governable whole.*
-
-`models` · `MCP servers` · `skills` · `CLAUDE.md / AGENTS.md` · `agent hooks` · `tool-specs` · `agent assemblies` · `datasets` · `dependencies`
-
+[![PyPI](https://img.shields.io/pypi/v/bulwarkai?label=pip%20install%20bulwarkai&color=2ea44f)](https://pypi.org/project/bulwarkai/)
 [![CI](https://github.com/mk12002/Bulwark/actions/workflows/ci.yml/badge.svg)](https://github.com/mk12002/Bulwark/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/mk12002/Bulwark/actions/workflows/codeql.yml/badge.svg)](https://github.com/mk12002/Bulwark/actions/workflows/codeql.yml)
-[![Docs](https://github.com/mk12002/Bulwark/actions/workflows/docs.yml/badge.svg)](https://mk12002.github.io/Bulwark/)
+[![Proof: 18/18 on live inputs](https://img.shields.io/badge/proof-18%2F18%20on%20live%20inputs-brightgreen)](docs/PROOF.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-![Tests](https://img.shields.io/badge/tests-659%20passing-brightgreen.svg)
-![Style](https://img.shields.io/badge/lint-ruff%20%2B%20mypy%20strict-informational.svg)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
+```bash
+pip install bulwarkai
+bulwark scan            # audit every AI agent client on your machine — in seconds
+```
+
+**[Proof on real attacks](docs/PROOF.md)** ·
 **[Documentation](https://mk12002.github.io/Bulwark/)** ·
 [Quick start](https://mk12002.github.io/Bulwark/quickstart/) ·
-[Python API](https://mk12002.github.io/Bulwark/reference/api/) ·
-[Examples](examples/) ·
-[Threat model](SECURITY.md)
+[Use in CI](#use-it-in-ci) ·
+[Security](SECURITY.md)
 
 </div>
+
+<p align="center">
+  <img src="docs/proof/png/p03.png" alt="Bulwark catching real malicious Hugging Face models that other scanners miss" width="900">
+</p>
+
+| Tested on **real** inputs (not the project's own examples) | Result |
+| --- | --- |
+| Known-malicious models on Hugging Face | **CRITICAL on both** — 3/3 real payloads caught (picklescan 2/3, modelscan 2/3, fickling 1/3), 0 false alarms |
+| The published MCP tool-poisoning attack | flagged on all three of its tells |
+| Anthropic's skills repo + GitHub's awesome-copilot (2,000+ files) | low noise — every finding reviewed |
+| Traps built to create a file if executed | **0 files created** — it never runs what it scans |
+
+Every row is a reproducible script with a screenshot of the real run — see **[docs/PROOF.md](docs/PROOF.md)**.
 
 ---
 
@@ -233,6 +246,37 @@ Detection lives in **YAML rule packs**, not hardcoded — the community can exte
 **off by default**, capped, keys-from-env-only, and never overrides a deterministic finding. See
 **[BULWARK.md](BULWARK.md)** for the full design and the shared-core contract.
 
+## Use it in CI
+
+**GitHub Actions** — findings land in the Security tab and are annotated on the exact line of the pull request:
+
+```yaml
+# .github/workflows/ai-security.yml
+on: [push, pull_request]
+permissions: { contents: read, security-events: write }
+jobs:
+  bulwark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mk12002/Bulwark/packages/bartizan@v0.3.0
+        with: { scan-type: context, target: ".", format: sarif, output: bulwark.sarif, fail-on: high }
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with: { sarif_file: bulwark.sarif }
+```
+
+**Pin what you reviewed** — fail the build when a skill, instruction file, agent setting, or MCP
+server silently changes:
+
+```bash
+bulwark lock            # writes bulwark.lock — commit it
+bulwark lock --verify   # in CI
+```
+
+**pre-commit** — `bartizan-scan-context`, `bartizan-lock-verify`, `bartizan-scan-model`,
+`bartizan-scan-toolspec`, and `keepward-audit` hooks ship in [`.pre-commit-hooks.yaml`](.pre-commit-hooks.yaml).
+
 ## Python API
 
 Everything the CLI does is available as a library. The rule engine is **injected**, not
@@ -341,9 +385,20 @@ made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in
   feed, bounds regex input to blunt ReDoS, and HTML-escapes all report output (no scanner-report
   XSS). Two invariants are enforced by tests rather than discipline: core imports nothing from the
   tools, and core never calls an execution primitive. See [`SECURITY.md`](SECURITY.md).
-- **Green everywhere** — 5 packages, 659 tests, ruff + mypy + pytest all passing via one command
+- **Green everywhere** — 5 packages, 666 tests, ruff + mypy + pytest all passing via one command
   (`python check.py`), matrixed in CI. Releases are ordered (core first), **Sigstore-signed**, and
   ship Bulwark's own AI-BOM as an artifact — the project applies its own advice to itself.
+
+## Contributing
+
+Detections are **YAML, not code** — a new rule is a pull request with one rule, one benign fixture,
+and one test ([how](CONTRIBUTING.md)). Good places to start:
+
+- **A missed attack?** Open an issue with a (benign) sample — for a scanner, an evasion is a bug.
+- **A false positive?** Paste the line; it becomes a regression test in `tests/test_context_precision.py`.
+- **A new MCP server or agent framework?** Add it to Keepward's [server catalog](packages/keepward/src/keepward/catalog.py) or importers.
+
+If Bulwark saved you from loading something nasty, **⭐ star the repo** — it's how other developers find it.
 
 ## Roadmap
 

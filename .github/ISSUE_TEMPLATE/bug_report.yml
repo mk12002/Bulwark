@@ -16,8 +16,8 @@ body:
         - bulwark-core
         - bartizan
         - keepward
-        - manifest
-        - bulwark (meta-CLI)
+        - muniment
+        - bulwarkai (the `bulwark` command)
         - not sure
     validations:
       required: true

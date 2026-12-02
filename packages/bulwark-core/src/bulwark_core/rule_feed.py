@@ -43,9 +43,15 @@ def _validate_pack(path: Path, known: set[str]) -> tuple[list[LoadedRule], str |
     return loaded, None
 
 
+_MAX_FEED_BYTES = 50 * 1024 * 1024
+
+
 def _collect_source_packs(source: str) -> tuple[Path, bool]:
     """Return (dir_containing_packs, is_temp). Handles a dir or a .zip URL/path."""
-    if source.startswith(("http://", "https://")):
+    if source.startswith("http://"):
+        # A plaintext feed lets anyone on the network path substitute the rule packs.
+        raise RuleLoadError("rule feeds must use https:// (plaintext http is refused)")
+    if source.startswith("https://"):
         return _fetch_zip(source), True
     src = Path(source)
     if src.is_dir():
@@ -61,12 +67,23 @@ def _fetch_zip(url: str) -> Path:
         import httpx
     except ImportError as exc:  # pragma: no cover - optional dependency
         raise RuleLoadError("fetching a URL requires the 'ai' extra (httpx)") from exc
+    # Streamed with a hard size cap (a hostile feed must not exhaust memory), and the
+    # final URL must still be https after redirects (no downgrade to plaintext).
     try:
-        resp = httpx.get(url, timeout=30.0, follow_redirects=True)
-        resp.raise_for_status()
+        with httpx.stream("GET", url, timeout=30.0, follow_redirects=True) as resp:
+            resp.raise_for_status()
+            if resp.url.scheme != "https":
+                raise RuleLoadError(f"feed redirected to non-https URL: {resp.url}")
+            buf = bytearray()
+            for chunk in resp.iter_bytes():
+                buf.extend(chunk)
+                if len(buf) > _MAX_FEED_BYTES:
+                    raise RuleLoadError(f"rule feed exceeds {_MAX_FEED_BYTES} bytes; refused")
+    except RuleLoadError:
+        raise
     except Exception as exc:  # pragma: no cover - network
         raise RuleLoadError(f"could not fetch {url}: {exc}") from exc
-    return Path(_extract_zip(resp.content))
+    return Path(_extract_zip(bytes(buf)))
 
 
 def _extract_zip(data: bytes, limits: Limits = DEFAULT_LIMITS) -> str:

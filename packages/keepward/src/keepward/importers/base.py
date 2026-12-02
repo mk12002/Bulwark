@@ -52,6 +52,8 @@ def _parse(path: Path) -> Any:
     """
     try:
         text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise ImportError_(f"{path}: not a text config (binary or not UTF-8)") from exc
     except OSError as exc:
         raise ImportError_(f"cannot read {path}: {exc}") from exc
     if path.suffix.lower() in {".json", ".jsonc", ".toml"}:
@@ -62,7 +64,7 @@ def _parse(path: Path) -> Any:
             return parsed
     try:
         data = yaml.safe_load(text)  # YAML is a JSON superset
-    except yaml.YAMLError:
+    except (yaml.YAMLError, RecursionError):
         return None  # code files / non-YAML — text-based importers may still handle it
     return data if isinstance(data, dict | list) else None
 

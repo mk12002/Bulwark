@@ -1,61 +1,147 @@
 # Releasing Bulwark
 
-Bulwark is a monorepo of five independently-published packages. This is the release checklist.
+Bulwark is a monorepo of five PyPI packages that release together from one git tag:
 
-## Packages (publish order)
+| Order | PyPI name | Directory | Installs command |
+|---|---|---|---|
+| 1 | `bulwark-core` | `packages/bulwark-core` | — (shared library) |
+| 2 | `bartizan` | `packages/bartizan` | `bartizan` |
+| 2 | `keepward` | `packages/keepward` | `keepward` |
+| 2 | `muniment` | `packages/muniment` | `muniment` |
+| 2 | `bulwarkai` | `packages/bulwarkai` | `bulwark` (pulls in all of the above) |
 
-Publish **bulwark-core first** (the others depend on it), then the tools, then the meta-CLI:
+Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`. It checks that the tag matches
+every package version, builds a wheel and sdist for each package, runs `twine check`, and
+publishes `bulwark-core` **first**. The other four publish only after it succeeds. Publishing
+uses **Trusted Publishing (OIDC)**, so no API token is stored anywhere. Artifacts are signed with
+Sigstore after upload, and PyPI attaches its own attestations.
 
-1. `bulwark-core`
-2. `bartizan`
-3. `keepward`
-4. `muniment`
-5. `bulwark`
+---
 
-## One-time PyPI setup (Trusted Publishing)
+## A. One-time setup (before the first release)
 
-For each of the five PyPI project names, configure **Trusted Publishing (OIDC)** so no tokens are
-stored:
+### A1. PyPI account
+1. Create an account at <https://pypi.org/account/register/> and verify the email.
+2. Turn on **two-factor authentication** (required to publish).
 
-1. Create the project on PyPI (or reserve the name with a first manual upload).
-2. In the project's *Publishing* settings, add a trusted publisher:
-   - Owner: `mk12002`, Repository: `Bulwark`, Workflow: `release.yml`, Environment: `pypi`.
-3. Create a GitHub Environment named `pypi` on the repo (Settings → Environments).
+### A2. Register a pending publisher for each of the 5 names
+PyPI → your account → **Publishing** → *Add a new pending publisher* → **GitHub**. Repeat five
+times, once per PyPI project name: `bulwark-core`, `bartizan`, `keepward`, `muniment`,
+`bulwarkai`.
 
-## Cutting a release
+| Field | Value |
+|---|---|
+| PyPI Project Name | (one of the five names) |
+| Owner | `mk12002` |
+| Repository name | `Bulwark` |
+| Workflow name | `release.yml` |
+| Environment name | `pypi` |
 
-1. Ensure the tree is green:
+> A pending publisher does **not** reserve the name. Someone else can still take it until the
+> first successful upload, so do the first release soon after this step.
+
+### A3. GitHub environment
+Repository → **Settings → Environments → New environment** → `pypi`. Optionally add yourself
+under **Required reviewers**. Every release then waits for you to click *Approve*, which is a
+useful last check.
+
+### A4. (Recommended) Rehearse on TestPyPI
+TestPyPI is a separate sandbox index. Rehearsing there catches rendering and metadata problems
+without burning real version numbers (PyPI never lets you re-upload a version, even after
+deleting it).
+
+1. Create an account at <https://test.pypi.org> and an **API token** (Account settings → API
+   tokens, scope: entire account).
+2. Build and upload from your machine:
    ```bash
-   python check.py
+   python -m pip install --upgrade build "twine==7.0.0"
+   rm -rf dist
+   for p in bulwark-core bartizan keepward muniment bulwarkai; do
+     python -m build packages/$p --outdir dist
+   done
+   twine check dist/*
+   twine upload --repository testpypi dist/*      # user: __token__   password: the token
    ```
-2. Update `CHANGELOG.md`: move items from **Unreleased** into a new `## [X.Y.Z]` section with the date.
-3. Bump `version` in each package's `pyproject.toml` (keep them in lockstep for a suite release).
-4. Commit, then tag and push:
+3. Install from it in a brand-new virtualenv. Dependencies like `typer` come from real PyPI:
    ```bash
-   git commit -am "Release vX.Y.Z"
-   git tag vX.Y.Z
-   git push && git push --tags
+   python -m venv /tmp/rehearse && . /tmp/rehearse/bin/activate   # Scripts\activate on Windows
+   pip install --index-url https://test.pypi.org/simple/ \
+               --extra-index-url https://pypi.org/simple/ bulwarkai==X.Y.Z
+   bulwark version && bulwark scan
    ```
-5. The `Release` workflow builds every package (`python -m build packages/<pkg>`), runs
-   `twine check`, and publishes each to PyPI via OIDC. Watch the Actions run.
+4. Open each project page on test.pypi.org and check that the README renders, with images.
 
-## Verifying a build locally (no upload)
+---
 
+## B. Every release
+
+### B1. Prepare the version
+Versions move in lockstep. `packages/bulwarkai/tests/test_versions.py` fails if any of these
+disagree:
+
+- `version = "X.Y.Z"` in all five `packages/*/pyproject.toml`
+- `__version__ = "X.Y.Z"` in all five `packages/*/src/*/__init__.py`
+- `version:` and `date-released:` in `CITATION.cff`
+- a `## [X.Y.Z] — YYYY-MM-DD` section in `CHANGELOG.md`, with an empty `## [Unreleased]` above it
+
+### B2. Verify
 ```bash
-python -m pip install --upgrade build twine
-python -m build packages/bulwark-core --outdir /tmp/dist
-python -m build packages/bartizan      --outdir /tmp/dist
-twine check /tmp/dist/*
+python check.py                 # ruff + mypy + pytest, all five packages — must say "all green"
+python scripts/prove.py         # optional but recommended: 18 live proofs (needs network)
+python scripts/prove.py --png   # refresh the PNG screenshots used by the README/blog
 ```
 
-## After release
+### B3. Commit, push, wait for CI
+```bash
+git add -A
+git commit -m "Release vX.Y.Z"
+git push origin main
+```
+Wait for the **CI** workflow on `main` to go green before tagging.
 
-- Confirm `pip install bulwarkai` pulls in `bartizan`, `keepward`,
-  `muniment`, and `bulwark-core`.
-- Update the GitHub release notes from the `CHANGELOG.md` section.
-- Update the README badges / demo if anything user-facing changed.
+### B4. Tag; this triggers the release
+```bash
+git tag -a vX.Y.Z -m "Bulwark vX.Y.Z"
+git push origin vX.Y.Z
+```
+Watch **Actions → Release**. Expected order: `core` (version check → build → publish
+`bulwark-core` → sign), then the four `tools` jobs in parallel, plus `self-bom`. If you
+configured required reviewers, approve the `pypi` environment when prompted.
 
-## Versioning
+### B5. Verify the release
+```bash
+python -m venv /tmp/verify && . /tmp/verify/bin/activate
+pip install bulwarkai==X.Y.Z
+bulwark version        # bulwark X.Y.Z (bartizan X.Y.Z, keepward X.Y.Z, muniment X.Y.Z)
+bulwark scan
+```
+Then check:
+- <https://pypi.org/project/bulwarkai/> and the other four project pages render properly.
+- **GitHub Release:** *Releases → Draft a new release* → choose tag `vX.Y.Z` → paste the
+  CHANGELOG section. Attach the `bulwark-ai-bom` artifact (download it from the Release run's
+  *Artifacts*) and the Sigstore bundles (`signing-artifacts-*`).
+- The GitHub Action reference `mk12002/Bulwark/packages/bartizan@vX.Y.Z` now resolves.
+- pre-commit `rev: vX.Y.Z` now works: the repo root depends on `bulwarkai==X.Y.Z`, so bump
+  `pyproject.toml` (root) to the same version in B1.
 
-Semantic Versioning. For v0.x, minor bumps may include additive detectors/rules; a new *category* of
-finding or a breaking CLI change warrants a minor bump and a clear CHANGELOG entry.
+---
+
+## C. When something goes wrong
+
+| Symptom | Cause / fix |
+|---|---|
+| `invalid-publisher` / `Trusted publishing exchange failure` | A pending-publisher field doesn't match exactly (owner, repo, `release.yml`, `pypi`). Fix it on PyPI and re-run the failed job. |
+| `tag vX.Y.Z does not match: …` | A package version wasn't bumped. Fix, commit, delete and re-push the tag (`git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`). Nothing was published. |
+| `File already exists` | That version is already on PyPI. Versions can't be reused, even after deletion: bump to the next patch version. |
+| `twine check` fails on metadata | Use the pinned `twine==7.0.0` or newer. Older twine rejects Metadata-Version 2.5, which current hatchling emits. |
+| `core` published, a tool failed | Re-run only the failed job (*Re-run failed jobs*). Don't re-tag. |
+| A bad release is out | **Yank** it on PyPI (project → *Manage* → *Releases* → *Yank*). Yanked versions stay installable only by exact pin. Then fix forward with a patch release. |
+| Name taken before the first upload | Pick another name, update `DISTRIBUTIONS` in `packages/bulwarkai/tests/test_versions.py`, and update the docs. |
+
+---
+
+## D. Versioning
+
+Semantic Versioning. While in 0.x, new detectors and rules are minor bumps; a breaking CLI change
+or a renamed command, package, or environment variable gets a minor bump plus an **Upgrading**
+note in the CHANGELOG. Patch releases are for fixes only.

@@ -15,7 +15,7 @@ Report privately via one of:
 
 Please include:
 
-- The affected package (`bulwark-core`, `bartizan`, `keepward`, `muniment`, or `bulwark`) and version.
+- The affected package (`bulwark-core`, `bartizan`, `keepward`, `muniment`, or `bulwarkai`) and version.
 - A description of the issue and its impact.
 - Reproduction steps or a proof-of-concept (a **benign** one — see below).
 - Any suggested remediation.
@@ -31,6 +31,9 @@ Security-relevant issues include, but are not limited to:
   inspection-only).
 - A resource-exhaustion vector (decompression bomb, opcode blow-up, path traversal on extraction) that
   bypasses the limits in `bulwark_core.limits`.
+- A **scan bypass** — an input that makes a scan crash, hang, or stop early so that *other* risks in
+  the same tree go unreported (for example, a deeply nested JSON file; see
+  `packages/bulwarkai/tests/test_hostile_inputs.py`).
 - A scanner **evasion** — an artifact that is genuinely malicious but which Bulwark reports as clean.
   Evasion reports are especially welcome; the adversarial suite exists precisely to catch these.
 

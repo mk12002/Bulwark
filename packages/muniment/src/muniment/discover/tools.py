@@ -50,7 +50,7 @@ def discover(ctx: DiscoveryContext) -> list[Component]:
         text = ctx.read_text(path)
         try:
             data = yaml.safe_load(text) if path.suffix != ".json" else json.loads(text)
-        except (yaml.YAMLError, json.JSONDecodeError):
+        except (yaml.YAMLError, json.JSONDecodeError, RecursionError):
             continue
         for name, desc in _extract_tools(data):
             if name in seen:

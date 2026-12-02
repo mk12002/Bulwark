@@ -99,7 +99,7 @@ def load(path: Path) -> dict[str, LockEntry]:
     """Read a lockfile written by :func:`render`."""
     try:
         doc: Any = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, json.JSONDecodeError, RecursionError) as exc:
         raise LockfileError(f"cannot read lockfile {path}: {exc}") from exc
     if not isinstance(doc, dict) or doc.get("version") != LOCK_VERSION:
         raise LockfileError(f"{path}: unsupported lockfile version {doc.get('version')!r}")

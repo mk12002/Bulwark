@@ -4,11 +4,12 @@
 # repository ships — no separate copy of the scanners to drift out of sync. Pin to a tag
 # instead of `main` once v0.3.0 is released.
 #
-# `[model]` pulls Bartizan's model-format parsers. Keepward and bulwark-core come along as
-# dependencies. Muniment is deliberately not installed: the Space demos the part and
+# `[model]` pulls Bartizan's model-format parsers. bulwark-core is listed explicitly so the
+# install resolves from GitHub even before the packages are on PyPI. Muniment is deliberately not installed: the Space demos the part and
 # assembly layers, and an SBOM generator is not a good interactive demo.
 gradio>=5.0,<6.0
 PyYAML>=6.0
 
+bulwark-core @ git+https://github.com/mk12002/Bulwark.git#subdirectory=packages/bulwark-core
 bartizan[model] @ git+https://github.com/mk12002/Bulwark.git#subdirectory=packages/bartizan
 keepward @ git+https://github.com/mk12002/Bulwark.git#subdirectory=packages/keepward

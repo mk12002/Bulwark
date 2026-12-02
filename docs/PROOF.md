@@ -216,7 +216,7 @@ A pickle, a `SessionStart` hook and an MCP server launch line are each built to 
 
 ### P18: Quality gate
 
-ruff + mypy (strict) + pytest are green across all five packages: **659 tests**.
+ruff + mypy (strict) + pytest are green across all five packages: **666 tests**.
 
 ![P18](proof/p18.svg)
 

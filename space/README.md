@@ -4,11 +4,11 @@ emoji: 🛡️
 colorFrom: indigo
 colorTo: gray
 sdk: gradio
-sdk_version: 5.49.1
+sdk_version: 5.50.0
 app_file: app.py
 pinned: false
 license: apache-2.0
-short_description: Audit an AI agent for excessive agency, or scan a model for pickle RCE.
+short_description: Scan skills & CLAUDE.md, audit an AI agent, or scan a model.
 tags:
   - security
   - ai-safety
@@ -20,8 +20,19 @@ tags:
 
 # 🛡️ Bulwark
 
-**Security for the AI agent supply chain.** This Space demos two of the three tools in the
-[Bulwark](https://github.com/mk12002/Bulwark) suite.
+**Security for the AI agent supply chain.** This Space demos the
+[Bulwark](https://github.com/mk12002/Bulwark) suite in your browser — nothing you paste or
+upload is ever executed. For the full tool: `pip install bulwarkai && bulwark scan`.
+
+## 📜 Scan a skill / CLAUDE.md (Bartizan)
+
+Paste a `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, or `.cursorrules`. Bartizan looks for
+instructions that hijack the agent ("ignore previous instructions"), hide actions from you,
+point it at credential stores, exfiltrate data through markdown images, or persist by
+rewriting other instruction files. Every line is normalised first — look-alike Cyrillic
+letters, invisible zero-width and unicode-tag characters, letter-spacing, and base64 are
+undone — so the usual hiding tricks don't work. The *Malicious skill* example uses several of
+them; the *Normal CLAUDE.md* example shows it stays quiet on ordinary instructions.
 
 ## ⚖️ Audit an agent (Keepward)
 

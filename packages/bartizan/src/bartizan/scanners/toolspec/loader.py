@@ -18,11 +18,11 @@ def load_toolspec(path: Path) -> MCPInventory:
     """Load a tool-spec file into an inventory the MCP analyzers can consume."""
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:  # binary / unreadable is not a tool spec
         raise ToolSpecError(f"cannot read {path}: {exc}") from exc
     try:
         data = yaml.safe_load(text)  # YAML is a superset of JSON
-    except yaml.YAMLError as exc:
+    except (yaml.YAMLError, RecursionError) as exc:
         raise ToolSpecError(f"cannot parse {path}: {exc}") from exc
     if data is None:
         raise ToolSpecError(f"{path}: empty tool spec")

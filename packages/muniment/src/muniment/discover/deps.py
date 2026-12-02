@@ -70,7 +70,7 @@ def _parse_requirements(text: str, location: str) -> list[Component]:
 def _parse_pyproject(text: str, location: str) -> list[Component]:
     try:
         data = tomllib.loads(text)
-    except (tomllib.TOMLDecodeError, ValueError):
+    except (tomllib.TOMLDecodeError, ValueError, RecursionError):
         return []
     deps: list[str] = []
     project = data.get("project", {})
@@ -99,7 +99,7 @@ def _parse_package_json(text: str, location: str) -> list[Component]:
 
     try:
         data = json.loads(text)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
         return []
     out: list[Component] = []
     for section in ("dependencies", "devDependencies"):

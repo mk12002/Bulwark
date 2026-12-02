@@ -29,8 +29,8 @@ bartizan rules list              # see what's loaded
 
 ## Rule pack format
 
-A rule pack is one YAML file under [`bartizan/rules/model/`](bartizan/rules/model) or
-[`bartizan/rules/mcp/`](bartizan/rules/mcp). Each rule maps a **signal** (emitted by an
+A rule pack is one YAML file under [`rules/model/`](src/bartizan/rules/model),
+[`rules/mcp/`](src/bartizan/rules/mcp), or [`rules/context/`](src/bartizan/rules/context). Each rule maps a **signal** (emitted by an
 analyzer) to a **finding** using one of two matcher styles.
 
 ```yaml

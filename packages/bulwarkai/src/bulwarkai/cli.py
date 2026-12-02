@@ -219,7 +219,12 @@ def hook(
     targets = ["."] if kind == "context" else list(files or [])
     worst_exit = 0
     for target in targets:
-        result = _hook_scan(kind, target)
+        try:
+            result = _hook_scan(kind, target)
+        except Exception as exc:  # one unreadable file must not hide the others' results
+            _err.print(f"[bold red]{target}: could not be scanned: {exc}[/bold red]")
+            worst_exit = max(worst_exit, 2)
+            continue
         output = render_report(result, "terminal", quiet=True)
         if output and result.findings:
             typer.echo(output)

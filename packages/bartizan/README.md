@@ -1,7 +1,7 @@
 # 🔒 Bartizan
 
 **Static security scanner for the AI agent supply chain** — and the first tool in the
-[Bulwark](../../README.md) suite (*Bartizan scans the parts*). Audit the untrusted third-party code you
+[Bulwark](https://github.com/mk12002/Bulwark/blob/main/README.md) suite (*Bartizan scans the parts*). Audit the untrusted third-party code you
 plug into an agentic system — **ML model artifacts**, **MCP servers**, **agent tool-specs**, and
 **agent context** (skills, `CLAUDE.md`/`AGENTS.md`, hooks and agent settings, MCP client configs) —
 *before* they run.
@@ -15,7 +15,7 @@ deterministic-first; AI is an optional enrichment layer that is off by default.
 ONNX · Keras (`.h5`/`.keras`) · numpy (`.npy`/`.npz` object arrays) · **TensorFlow SavedModel** ·
 **Flax msgpack** · PMML · gzip/zlib-compressed and base64-nested pickles.
 
-![Bartizan scanning a poisoned model fixture](docs/demo.svg)
+![Bartizan scanning a poisoned model fixture](https://raw.githubusercontent.com/mk12002/Bulwark/main/packages/bartizan/docs/demo.svg?sanitize=true)
 
 ```bash
 bartizan scan model    ./path/to/model            # or hf:org/name  (pickle, safetensors, GGUF, ONNX, Keras, npy…)
@@ -55,7 +55,7 @@ seen, decompressed, and inspected.
 
 Lines are matched in canonical form (NFKC, invisibles stripped, homoglyphs folded, letter-spacing
 collapsed), so evasive spellings of a phrase hit the plain rule. Full guide:
-[`docs/guides/context.md`](../../docs/guides/context.md).
+[`docs/guides/context.md`](https://github.com/mk12002/Bulwark/blob/main/docs/guides/context.md).
 
 Every finding states *what* was found, *where*, *why it matters*, a *severity*, a *remediation*, and
 a *reference* (OWASP LLM Top 10 / OWASP Agentic Top 10 / MITRE ATLAS / CWE).
@@ -143,7 +143,7 @@ Two detectors target the 2025 scanner-bypass wave head-on:
 ### Proven, not just claimed
 
 Bartizan is validated on real data and against a real competitor — see
-[`docs/EMPIRICAL_VALIDATION.md`](../../docs/EMPIRICAL_VALIDATION.md):
+[`docs/EMPIRICAL_VALIDATION.md`](https://github.com/mk12002/Bulwark/blob/main/docs/EMPIRICAL_VALIDATION.md):
 
 - **Corpus study** over **19 public HuggingFace models** — 100% had a supply-chain finding, 95% ship
   pickle weights, 89% contain a `REDUCE` opcode. (`python scripts/build_corpus.py` then `bartizan study`.)
@@ -158,13 +158,13 @@ Bartizan is validated on real data and against a real competitor — see
 `bartizan study corpus.txt` scans a list of targets (one `kind target` per line) and produces a
 reproducible aggregate report — prevalence, category/severity histograms, top rules, and the Bartizan
 + rule versions — the engine behind a "we scanned N artifacts and X% had ≥1 finding" write-up. See
-[`docs/STUDY_SAMPLE.md`](docs/STUDY_SAMPLE.md) for output over the bundled corpus. The AI semantic
+[`docs/STUDY_SAMPLE.md`](https://github.com/mk12002/Bulwark/blob/main/packages/bartizan/docs/STUDY_SAMPLE.md) for output over the bundled corpus. The AI semantic
 detector has its own labeled eval (`python scripts/eval_ai.py`) reporting precision/recall/F1, so its
 value is measured, not assumed.
 
 ### GitHub Action
 
-A composite action ships in this repo ([`action.yml`](action.yml)). It installs Bartizan, runs a
+A composite action ships in this repo ([`action.yml`](https://github.com/mk12002/Bulwark/blob/main/packages/bartizan/action.yml)). It installs Bartizan, runs a
 scan, writes a report, and gates on the threshold — pair it with `upload-sarif` for code scanning:
 
 ```yaml
@@ -181,7 +181,7 @@ scan, writes a report, and gates on the threshold — pair it with `upload-sarif
     sarif_file: bartizan.sarif
 ```
 
-See [`.github/workflows/bartizan-scan.yml`](../../.github/workflows/bartizan-scan.yml) for a complete,
+See [`.github/workflows/bartizan-scan.yml`](https://github.com/mk12002/Bulwark/blob/main/.github/workflows/bartizan-scan.yml) for a complete,
 build-gating example. Every input reaches the shell through `env:` and is validated, so the action
 cannot become a script-injection path in your workflow.
 
@@ -196,10 +196,10 @@ Secret values never enter the lockfile — only env/header *names* — and hashe
 
 ## Extensible by design
 
-Detection logic lives in **YAML rule packs** under [`src/bartizan/rules/`](src/bartizan/rules), not hardcoded.
+Detection logic lives in **YAML rule packs** under [`src/bartizan/rules/`](https://github.com/mk12002/Bulwark/tree/main/packages/bartizan/src/bartizan/rules), not hardcoded.
 Contributions are a first-class feature — add a rule pack, ship a benign fixture and a test, open a
 PR. The full rule format, signal catalog, and predicate reference are in
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+[`CONTRIBUTING.md`](https://github.com/mk12002/Bulwark/blob/main/packages/bartizan/CONTRIBUTING.md).
 
 ## AI enrichment (optional, off by default)
 
@@ -212,7 +212,7 @@ and rendered as clearly-marked advisory content.
 Two switches are required: `[ai].enabled = true` in config **and** the `--ai` flag. The default
 provider is a **local Ollama** server (no key, no egress, no token cost); OpenAI-compatible and
 Anthropic providers are also supported. API keys are read only from `BARTIZAN_AI_API_KEY`, never from
-disk. See [`bartizan.toml.example`](bartizan.toml.example).
+disk. See [`bartizan.toml.example`](https://github.com/mk12002/Bulwark/blob/main/packages/bartizan/bartizan.toml.example).
 
 ```bash
 export BARTIZAN_AI_API_KEY=...          # only for openai_compat / anthropic
@@ -228,6 +228,6 @@ Bartizan is a **defensive** tool. It *detects and reports* risks; it never execu
 scans (no `pickle.load`, no `torch.load`, no importing repo code, no invoking MCP tools). Test
 fixtures that simulate malicious artifacts use **benign, inert markers** only.
 
-See [`docs/PROJECT_REFERENCE_BARTIZAN.md`](../../docs/PROJECT_REFERENCE_BARTIZAN.md) for the full
-design, and the repo-root [`README`](../../README.md) / [`BULWARK.md`](../../BULWARK.md) for how
+See [`docs/PROJECT_REFERENCE_BARTIZAN.md`](https://github.com/mk12002/Bulwark/blob/main/docs/PROJECT_REFERENCE_BARTIZAN.md) for the full
+design, and the repo-root [`README`](https://github.com/mk12002/Bulwark/blob/main/README.md) / [`BULWARK.md`](https://github.com/mk12002/Bulwark/blob/main/BULWARK.md) for how
 Bartizan fits into the Bulwark suite.

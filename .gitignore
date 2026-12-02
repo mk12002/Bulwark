@@ -48,3 +48,14 @@ paper/
 
 # Live-proof workspace (cloned public repos, downloaded artifacts) — see scripts/prove.py
 .proof-work/
+
+# Secrets — never commit (a security project should not leak its own keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.pypirc
+.claude/settings.local.json

@@ -50,5 +50,8 @@ register("manifest", detect, load)
 
 def parse_file(path: Path) -> AgentSpec:
     """Convenience: read + parse a manifest file directly."""
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, yaml.YAMLError, RecursionError) as exc:
+        raise ImportError_(f"cannot parse {path}: {exc}") from exc
     return load(path, data)

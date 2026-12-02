@@ -32,7 +32,7 @@ def _frontmatter(text: str) -> dict[str, object]:
         return {}
     try:
         data = yaml.safe_load(m.group(1))
-    except yaml.YAMLError:
+    except (yaml.YAMLError, RecursionError):
         return {}
     return data if isinstance(data, dict) else {}
 

@@ -1,6 +1,6 @@
 # ⚖️ Keepward
 
-**Least-privilege auditor for AI agents.** Part of the [Bulwark](../../README.md) suite — *Bartizan
+**Least-privilege auditor for AI agents.** Part of the [Bulwark](https://github.com/mk12002/Bulwark/blob/main/README.md) suite — *Bartizan
 scans the parts, Keepward audits the assembly, Muniment records it all.*
 
 Bartizan asks "is this component malicious?" Keepward asks the harder question: **given how you *wired*
@@ -17,7 +17,7 @@ keepward import langchain_agent.py             # normalize any supported config 
 keepward rules list
 ```
 
-![Keepward auditing an over-privileged agent — a CRITICAL attacker-triggerable exfiltration kill chain and the agency score](docs/demo.svg)
+![Keepward auditing an over-privileged agent — a CRITICAL attacker-triggerable exfiltration kill chain and the agency score](https://raw.githubusercontent.com/mk12002/Bulwark/main/packages/keepward/docs/demo.svg?sanitize=true)
 
 ## The money shot: `--recommend`
 
@@ -77,7 +77,7 @@ which framework you use. Auto-detected:
 ### MCP configs: toxic flows without connecting
 
 A client config names servers, not tools. Keepward's **server catalog**
-([`src/keepward/catalog.py`](src/keepward/catalog.py)) records what well-known servers can do —
+([`src/keepward/catalog.py`](https://github.com/mk12002/Bulwark/blob/main/packages/keepward/src/keepward/catalog.py)) records what well-known servers can do —
 filesystem, git, GitHub/GitLab, browsers, fetch, web search, email, chat, shells, code runners,
 databases, secret managers, cloud, payments, docs/ticketing, memory — and adds one *inferred* tool per
 recognized server (labelled `inferred from MCP server …`). That is enough for the capability graph:
@@ -145,11 +145,11 @@ ceiling of keyword matching, and no amount of pattern-tuning closes that class.
 The study earns its keep: it found three real lexicon defects, all now fixed and regression-tested.
 The worst was that `camelCase` tool names were entirely unclassifiable, so **every TypeScript
 assembly silently lost A2** while still reporting a clean-looking MEDIUM verdict. Full methodology
-and honesty notes: [`docs/VALIDATION.md`](docs/VALIDATION.md).
+and honesty notes: [`docs/VALIDATION.md`](https://github.com/mk12002/Bulwark/blob/main/packages/keepward/docs/VALIDATION.md).
 
 ## Safety
 
 Keepward is defensive: it inspects configs **statically** (never executes or imports target agent code —
 the LangChain importer parses source with regex), and its fixtures simulate risky assemblies with
 benign, inert tools. See
-[`docs/PROJECT_REFERENCE_KEEPWARD.md`](../../docs/PROJECT_REFERENCE_KEEPWARD.md) for the full design.
+[`docs/PROJECT_REFERENCE_KEEPWARD.md`](https://github.com/mk12002/Bulwark/blob/main/docs/PROJECT_REFERENCE_KEEPWARD.md) for the full design.

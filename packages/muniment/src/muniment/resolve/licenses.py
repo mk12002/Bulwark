@@ -101,7 +101,7 @@ def _dir_licenses(ctx: DiscoveryContext) -> dict[str, str]:
             text = ctx.read_text(path)
             try:
                 data = yaml.safe_load(text) if not name.endswith(".json") else json.loads(text)
-            except (yaml.YAMLError, json.JSONDecodeError):
+            except (yaml.YAMLError, json.JSONDecodeError, RecursionError):
                 data = None
             if isinstance(data, dict) and isinstance(data.get("license"), str):
                 found.setdefault(directory, data["license"])

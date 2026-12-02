@@ -247,3 +247,12 @@ def test_walk_files_respects_the_file_cap(tmp_path: Path) -> None:
 def test_limits_are_frozen_so_an_analyzer_cannot_raise_its_own_ceiling() -> None:
     with pytest.raises((AttributeError, TypeError)):
         DEFAULT_LIMITS.max_pickle_opcodes = 1  # type: ignore[misc]
+
+
+def test_rule_feed_refuses_plaintext_http() -> None:
+    """A plaintext feed lets anyone on the network path substitute the rule packs."""
+    from bulwark_core.rule_feed import _collect_source_packs
+    from bulwark_core.rules import RuleLoadError
+
+    with pytest.raises(RuleLoadError, match="https"):
+        _collect_source_packs("http://rules.example.invalid/packs.zip")

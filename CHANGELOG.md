@@ -101,7 +101,24 @@ now have names that are unused in the market and free on PyPI:
 - New pre-commit hooks `bartizan-scan-context` and `bartizan-lock-verify`; the GitHub
   Action accepts `scan-type: toolspec | context`.
 - A precision regression suite built from real-world skills (both directions pinned),
-  plus unit and integration tests for every new component — 659 tests (was 320).
+  plus unit and integration tests for every new component — 666 tests (was 320).
+
+### Security
+- **Scan bypass via a crafted file (fixed).** A deeply nested JSON/YAML file (`[[[[…]]]]`) made
+  the parser raise `RecursionError`, which nothing caught: one such file anywhere in a repository
+  crashed Muniment, `bulwark scan <project>`, Keepward, and Bartizan's model scan, so every *other*
+  risk in that repository went unreported. Every parse site now treats it as an unparseable file
+  and the scan continues; binary files given to `toolspec` / `audit` are a clean error, and
+  `bulwark hook` reports an unscannable file instead of aborting. A 44-case hostile-input sweep
+  (empty, binary, truncated, 3 MB lines, malformed configs, deep nesting) runs without a single
+  crash, and `tests/test_hostile_inputs.py` asserts real findings still surface beside the trap.
+- **Rule feeds are HTTPS-only and size-capped.** `rules update --from http://…` is refused (a
+  plaintext feed lets anyone on the path substitute rule packs), redirects may not downgrade to
+  http, and downloads stream with a 50 MB cap.
+- **CI runs with least privilege** (`permissions: contents: read` in `ci.yml`; it previously
+  inherited the repository default). `.gitignore` now excludes `.env*`, keys, and `.pypirc`.
+- Every rule regex was timed against adversarial 4,000-character lines (no ReDoS: worst case
+  2.2 ms across 109 rules).
 
 ### Fixed — found by running on live, real-world inputs (`scripts/prove.py`, `docs/PROOF.md`)
 - **Every `hf:` model scan since 0.2.0 scanned nothing.** The Hugging Face cache stores snapshot
@@ -131,6 +148,10 @@ now have names that are unused in the market and free on PyPI:
   with recall pinned by many hostile paraphrases per rule.
 - A CLI test failed when CI sets `FORCE_COLOR`; the Bartizan suite is now colour-independent.
 - `muniment scan` gained `-q/--quiet`, like the other tools.
+- The Hugging Face Space gains a **"Scan a skill / CLAUDE.md"** tab, and its requirements now
+  install from GitHub before the packages are on PyPI.
+- A "missed attack / false positive" issue template; the bug-report template and SECURITY.md use
+  the current package names.
 
 ### Fixed
 - **The GitHub Action installed an unrelated package.** `pip install "airlock…"` resolved
