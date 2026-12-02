@@ -1,7 +1,7 @@
 """A tool-agnostic category registry for the Bulwark suite.
 
-Each tool registers its own taxonomy codes (Airlock: ``M*``/``P*``; Warden: ``A*``;
-Manifest: ``B*``) into a shared registry with titles, default severities, and
+Each tool registers its own taxonomy codes (Bartizan: ``M*``/``P*``; Keepward: ``A*``;
+Muniment: ``B*``) into a shared registry with titles, default severities, and
 references. The rule loader validates rule categories against what is registered.
 """
 

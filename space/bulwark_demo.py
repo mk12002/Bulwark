@@ -12,7 +12,7 @@ from pathlib import Path
 
 from bulwark_core.severity import Severity
 
-# Uploads are bounded before anything touches them. Airlock never executes what it
+# Uploads are bounded before anything touches them. Bartizan never executes what it
 # scans, but a decompression bomb is still a resource question, and the Space runs on
 # a shared free CPU tier.
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
@@ -56,7 +56,7 @@ tools:
 """
 
 EXAMPLE_CLEAN = """\
-# A minimal, well-scoped, gated agent. Warden should find nothing.
+# A minimal, well-scoped, gated agent. Keepward should find nothing.
 name: calculator-bot
 model: gpt-4o-mini
 autonomy: assisted
@@ -125,15 +125,15 @@ def audit_agent(config_text: str) -> str:
     if not config_text or not config_text.strip():
         return "_Paste an agent config, or pick one of the examples below._"
 
-    from warden.rules import RuleEngine, load_rules
-    from warden.scanner import WardenScanner
+    from keepward.rules import RuleEngine, load_rules
+    from keepward.scanner import KeepwardScanner
 
     suffix = ".json" if config_text.lstrip().startswith("{") else ".yaml"
     tmp = Path(tempfile.mkdtemp()) / f"agent{suffix}"
     tmp.write_text(config_text, encoding="utf-8")
 
     try:
-        result = WardenScanner(RuleEngine(load_rules())).scan(str(tmp))
+        result = KeepwardScanner(RuleEngine(load_rules())).scan(str(tmp))
     except Exception as exc:  # surfaced, never swallowed
         return f"**Could not parse that config.**\n\n```\n{type(exc).__name__}: {exc}\n```"
 
@@ -168,16 +168,16 @@ def recommend_agent(config_text: str) -> str:
 
     import yaml
 
-    from warden.recommend import recommend
-    from warden.rules import RuleEngine, load_rules
-    from warden.scanner import WardenScanner
-    from warden.spec.model import AgentSpec
+    from keepward.recommend import recommend
+    from keepward.rules import RuleEngine, load_rules
+    from keepward.scanner import KeepwardScanner
+    from keepward.spec.model import AgentSpec
 
     suffix = ".json" if config_text.lstrip().startswith("{") else ".yaml"
     tmp = Path(tempfile.mkdtemp()) / f"agent{suffix}"
     tmp.write_text(config_text, encoding="utf-8")
 
-    scanner = WardenScanner(RuleEngine(load_rules()))
+    scanner = KeepwardScanner(RuleEngine(load_rules()))
     try:
         before = scanner.scan(str(tmp))
         spec = AgentSpec.model_validate(before.meta["agent_spec"])
@@ -200,7 +200,7 @@ def recommend_agent(config_text: str) -> str:
             "",
             "### Needs a human decision",
             "",
-            "Warden will not delete a tool to break a toxic combination — that changes what",
+            "Keepward will not delete a tool to break a toxic combination — that changes what",
             "the agent is *for*. These are surfaced instead of silently rewritten:",
             "",
         ]
@@ -232,11 +232,11 @@ def scan_model(file_path: str | None) -> str:
     if size > MAX_UPLOAD_BYTES:
         return (
             f"_That file is {size / 1e6:.1f} MB; this demo caps uploads at "
-            f"{MAX_UPLOAD_BYTES / 1e6:.0f} MB. Run Airlock locally for full-size models._"
+            f"{MAX_UPLOAD_BYTES / 1e6:.0f} MB. Run Bartizan locally for full-size models._"
         )
 
-    from airlock.rules import RuleEngine, load_rules
-    from airlock.scanners.model import ModelScanner
+    from bartizan.rules import RuleEngine, load_rules
+    from bartizan.scanners.model import ModelScanner
 
     try:
         result = ModelScanner(RuleEngine(load_rules())).scan(str(path))
@@ -258,7 +258,7 @@ def scan_model(file_path: str | None) -> str:
             _explain(result),
             "",
             "---",
-            "_Airlock inspected this file **statically** — it disassembles pickle opcodes and "
+            "_Bartizan inspected this file **statically** — it disassembles pickle opcodes and "
             "reads headers. It never unpickles, imports, or executes anything._",
         ]
     )

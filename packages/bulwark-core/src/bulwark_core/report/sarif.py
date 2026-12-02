@@ -1,4 +1,4 @@
-"""SARIF 2.1.0 renderer so GitHub code scanning can ingest Airlock findings.
+"""SARIF 2.1.0 renderer so GitHub code scanning can ingest Bartizan findings.
 
 Emits rich rule descriptors (full description, help text, tags, precision) and
 stable ``partialFingerprints`` so code scanning can de-duplicate a finding across
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 
 from bulwark_core import __version__
 from bulwark_core.findings import Finding, ScanResult, finding_key
@@ -34,6 +35,11 @@ _SECURITY_SEVERITY: dict[Severity, str] = {
 }
 
 _INFO_URI = "https://github.com/mk12002/Bulwark"
+
+# Analyzers that know a line number put it in ``Location.detail`` as "line N" (e.g.
+# the context scanner). Surfacing it as a SARIF region lets code scanning annotate
+# the exact line in a pull request instead of the top of the file.
+_LINE_DETAIL = re.compile(r"^line (\d+)\b")
 
 
 def _category_meta(category: str) -> tuple[str, tuple[str, ...]]:
@@ -80,6 +86,14 @@ def _fingerprint(f: Finding) -> str:
     return hashlib.sha256(basis.encode("utf-8")).hexdigest()
 
 
+def _physical_location(f: Finding) -> dict:
+    loc: dict = {"artifactLocation": {"uri": f.location.path or f.location.target}}
+    m = _LINE_DETAIL.match(f.location.detail or "")
+    if m and int(m.group(1)) >= 1:
+        loc["region"] = {"startLine": int(m.group(1))}
+    return loc
+
+
 def _result(f: Finding) -> dict:
     return {
         "ruleId": f.category,
@@ -87,9 +101,7 @@ def _result(f: Finding) -> dict:
         "message": {"text": f"{f.title}: {f.evidence}"},
         "locations": [
             {
-                "physicalLocation": {
-                    "artifactLocation": {"uri": f.location.path or f.location.target},
-                },
+                "physicalLocation": _physical_location(f),
                 "logicalLocations": [{"name": f.location.detail or f.id}],
             }
         ],

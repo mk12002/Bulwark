@@ -15,7 +15,7 @@ Report privately via one of:
 
 Please include:
 
-- The affected package (`bulwark-core`, `airlock`, `warden`, `manifest`, or `bulwark`) and version.
+- The affected package (`bulwark-core`, `bartizan`, `keepward`, `muniment`, or `bulwark`) and version.
 - A description of the issue and its impact.
 - Reproduction steps or a proof-of-concept (a **benign** one — see below).
 - Any suggested remediation.
@@ -41,12 +41,12 @@ Bulwark is a **defensive, detection-oriented** project. When submitting a PoC:
 - Keep payloads **benign and inert** — e.g. a pickle whose payload runs `echo <marker>` or writes a
   harmless sentinel, never anything destructive, network-exfiltrating, or self-propagating.
 - Do not include real malware, real secrets, or live C2.
-- Mirror the pattern in `packages/airlock/tests/test_adversarial.py`, which demonstrates code-execution
+- Mirror the pattern in `packages/bartizan/tests/test_adversarial.py`, which demonstrates code-execution
   detection without any harmful behavior.
 
 ## Supported versions
 
-Bulwark is at `v0.1`. Security fixes are applied to the latest release. Once tagged releases exist on
+Bulwark is at `v0.3`. Security fixes are applied to the latest release. Once tagged releases exist on
 PyPI, this table will track supported versions.
 
 ## Our commitments
@@ -58,7 +58,15 @@ PyPI, this table will track supported versions.
   deterministic finding. Text sent to a provider is fenced in spotlighting markers, because it comes
   from the artifact being scanned and is therefore attacker-controlled.
 - **Benign fixtures only.** Every test artifact that simulates an attack uses inert markers.
-- **Bounded by default.** Every parse has a named limit with an `AIRLOCK_LIMIT_*` override — opcodes,
+  Agent-context fixtures (poisoned `AGENTS.md`, malicious `SKILL.md`, hostile hooks) are generated at
+  test time into a temp directory and never committed, because a poisoned instruction file in this
+  repository would be read by the coding agents that work on it.
+- **Configs are read, never launched.** The context scanner and the machine audit parse MCP client
+  configs, hooks, and skill scripts as data; no server is started and no command runs. Only
+  `bartizan scan mcp` on a stdio target starts a process, and it warns when it does.
+- **Our own CI surface.** The GitHub Action passes every input through `env:` and validates it, so
+  adopting the action cannot introduce a script-injection path into your workflow.
+- **Bounded by default.** Every parse has a named limit with an `BARTIZAN_LIMIT_*` override — opcodes,
   archive members, compression ratio, member and total size, nested blobs, regex input, evidence
   length, files walked, and connection time. A malformed value falls back to the default rather than
   disabling the control or crashing the scan.
@@ -68,7 +76,7 @@ PyPI, this table will track supported versions.
 ## Known operational caveat
 
 Enumerating a **stdio** MCP server requires spawning it: the protocol has no other way to list its
-tools. Airlock never *invokes* a tool — there is no `tools/call` in the codebase — but it cannot
+tools. Bartizan never *invokes* a tool — there is no `tools/call` in the codebase — but it cannot
 prevent the server's own module-level code from running with your privileges. The CLI warns on this
-path. Scan untrusted servers in a container or VM, or use `airlock scan toolspec`, which parses a
+path. Scan untrusted servers in a container or VM, or use `bartizan scan toolspec`, which parses a
 declared tool-definition file and runs the same P1–P9 rules with nothing spawned.

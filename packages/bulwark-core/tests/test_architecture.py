@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 CORE_ROOT = Path(__file__).resolve().parents[1] / "src" / "bulwark_core"
-SUITE_PACKAGES = {"airlock", "warden", "manifest", "bulwark"}
+SUITE_PACKAGES = {"bartizan", "keepward", "muniment", "bulwarkai"}
 
 
 def _core_modules() -> list[Path]:
@@ -75,7 +75,9 @@ def test_core_never_executes_what_it_inspects() -> None:
     assert not violations, "core must never execute its input:\n  " + "\n  ".join(violations)
 
 
-@pytest.mark.parametrize("module_name", ["findings", "severity", "signals", "limits"])
+@pytest.mark.parametrize(
+    "module_name", ["findings", "severity", "signals", "limits", "textnorm", "clients"]
+)
 def test_core_hot_modules_have_no_third_party_imports(module_name: str) -> None:
     """The data model and bounds must stay importable with a minimal dependency set."""
     source = (CORE_ROOT / f"{module_name}.py").read_text(encoding="utf-8")
@@ -90,6 +92,12 @@ def test_core_hot_modules_have_no_third_party_imports(module_name: str) -> None:
         "os",
         "pathlib",
         "typing",
+        "json",
+        "re",
+        "sys",
+        "tomllib",
+        "unicodedata",
+        "yaml",  # clients: lazily, for YAML client configs (a declared core dependency)
         "pydantic",  # the declared data-model dependency
         "bulwark_core",
     }

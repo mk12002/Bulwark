@@ -2,36 +2,62 @@
 #
 #   repos:
 #     - repo: https://github.com/mk12002/Bulwark
-#       rev: v0.1.0
+#       rev: v0.3.0
 #       hooks:
-#         - id: airlock-scan-model
+#         - id: bartizan-scan-context        # skills, CLAUDE.md/AGENTS.md, hooks, MCP configs
+#         - id: bartizan-lock-verify         # fail on drift from a committed bulwark.lock
+#         - id: bartizan-scan-model
 #           args: ["--fail-on", "high"]
-#           files: '\.(bin|pt|pth|ckpt|pkl|safetensors|gguf|onnx|h5|keras|npy|npz)$'
-#         - id: airlock-scan-toolspec
-#           files: 'tools?\.(json|ya?ml)$'
-#         - id: warden-audit
-#           files: '(agent|assistant|crew).*\.(ya?ml|json)$'
+#         - id: bartizan-scan-toolspec
+#         - id: keepward-audit
+#
+# pre-commit installs the repository root, a meta-package that depends on
+# bulwarkai. Every hook goes through `bulwark hook`, which accepts any number of
+# files: the plain `bartizan scan` / `keepward audit` commands take exactly one target,
+# so a commit touching two files would otherwise fail the hook with a usage error.
 
-- id: airlock-scan-model
-  name: Airlock model scan
+- id: bartizan-scan-context
+  name: Bartizan agent-context scan
+  description: Scan skills, CLAUDE.md/AGENTS.md, agent settings (hooks), and MCP configs.
+  entry: bulwark hook context
+  language: python
+  pass_filenames: false
+  always_run: false
+  files: '(SKILL\.md|CLAUDE(\.local)?\.md|AGENTS\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|copilot-instructions\.md|\.mcp\.json|mcp\.json|settings(\.local)?\.json|config\.toml|\.mdc)$|(^|/)(skills|\.claude|\.cursor|\.windsurf|\.gemini|\.codex)/'
+  require_serial: true
+
+- id: bartizan-lock-verify
+  name: Bartizan lockfile verify
+  description: Fail when a locked skill, context file, setting, or MCP server launch changed.
+  entry: bartizan lock --verify
+  language: python
+  pass_filenames: false
+  always_run: true
+  require_serial: true
+
+- id: bartizan-scan-model
+  name: Bartizan model scan
   description: Scan changed ML model artifacts for supply-chain risks.
-  entry: airlock scan model
+  entry: bulwark hook model
   language: python
+  files: '\.(bin|pt|pth|ckpt|pkl|safetensors|gguf|onnx|h5|keras|npy|npz|joblib)$'
   pass_filenames: true
   require_serial: true
 
-- id: airlock-scan-toolspec
-  name: Airlock tool-spec scan
+- id: bartizan-scan-toolspec
+  name: Bartizan tool-spec scan
   description: Scan changed agent tool-definition files for poisoning/permission risks.
-  entry: airlock scan toolspec
+  entry: bulwark hook toolspec
   language: python
+  files: 'tools?\.(json|ya?ml)$'
   pass_filenames: true
   require_serial: true
 
-- id: warden-audit
-  name: Warden agent audit
+- id: keepward-audit
+  name: Keepward agent audit
   description: Audit changed agent configs for excessive agency (least-privilege).
-  entry: warden audit
+  entry: bulwark hook agent
   language: python
+  files: '((agent|assistant|crew)[^/]*\.(ya?ml|json)|\.mcp\.json)$'
   pass_filenames: true
   require_serial: true

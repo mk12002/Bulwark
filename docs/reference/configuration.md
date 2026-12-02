@@ -8,18 +8,18 @@ Environment beats the file deliberately: env is the operator's channel (CI, cont
 while a committed config file may be controlled by the very repository being scanned and
 must never be able to weaken a pipeline's settings.
 
-Each tool reads its own file — `airlock.toml`, `warden.toml`, `manifest.toml` — and its
-own env prefix (`AIRLOCK_`, `WARDEN_`, `MANIFEST_`). Nested keys use a double
-underscore: `AIRLOCK_AI__ENABLED=true`.
+Each tool reads its own file — `bartizan.toml`, `keepward.toml`, `muniment.toml` — and its
+own env prefix (`BARTIZAN_`, `KEEPWARD_`, `MUNIMENT_`). Nested keys use a double
+underscore: `BARTIZAN_AI__ENABLED=true`.
 
 ## Settings
 
 ```toml
 fail_on = "high"              # exit non-zero at/above this severity
 output_format = "terminal"    # terminal | json | html | sarif
-strict_allowlist = false      # Airlock only: --strict as a durable posture
+strict_allowlist = false      # Bartizan only: --strict as a durable posture
 
-# Airlock only — waivers. Suppressed findings are hidden and do not affect the exit
+# Bartizan only — waivers. Suppressed findings are hidden and do not affect the exit
 # code, but the count is always reported, so a quiet report is never a silent one.
 suppress_rules = ["M4-*"]
 suppress_paths = ["vendor/*"]
@@ -34,7 +34,7 @@ max_findings_to_enrich = 25   # caps every provider call, not just per-finding o
 
 !!! danger "API keys are environment-only"
     `AIConfig` has **no `api_key` field**, so there is nowhere in a file to put one. Set
-    `AIRLOCK_AI_API_KEY` instead. A config file gets committed, appears in diffs, and
+    `BARTIZAN_AI_API_KEY` instead. A config file gets committed, appears in diffs, and
     ends up pasted into issue reports — removing the option entirely is a stronger
     control than warning about it.
 
@@ -45,15 +45,15 @@ disabling the control or crashing the scan.
 
 | Variable | Default | Bounds |
 |---|---|---|
-| `AIRLOCK_LIMIT_PICKLE_OPCODES` | 2,000,000 | opcode flood |
-| `AIRLOCK_LIMIT_ARCHIVE_MEMBERS` | 20,000 | member flood |
-| `AIRLOCK_LIMIT_UNCOMPRESSED_BYTES` | 4 GiB | zip bomb, absolute size |
-| `AIRLOCK_LIMIT_COMPRESSION_RATIO` | 100 | zip bomb, ratio |
-| `AIRLOCK_LIMIT_MEMBER_BYTES` | 512 MiB | oversized archive member |
-| `AIRLOCK_LIMIT_NESTED_BLOB_BYTES` | 8 MiB | base64-staged payload expansion |
-| `AIRLOCK_LIMIT_MAX_FILES` | 100,000 | directory traversal |
-| `AIRLOCK_LIMIT_CONNECT_TIMEOUT` | 20s | a hung MCP server |
-| `AIRLOCK_STATE_DIR` | `~/.airlock` | rug-pull baseline store — **set this in CI** |
+| `BARTIZAN_LIMIT_PICKLE_OPCODES` | 2,000,000 | opcode flood |
+| `BARTIZAN_LIMIT_ARCHIVE_MEMBERS` | 20,000 | member flood |
+| `BARTIZAN_LIMIT_UNCOMPRESSED_BYTES` | 4 GiB | zip bomb, absolute size |
+| `BARTIZAN_LIMIT_COMPRESSION_RATIO` | 100 | zip bomb, ratio |
+| `BARTIZAN_LIMIT_MEMBER_BYTES` | 512 MiB | oversized archive member |
+| `BARTIZAN_LIMIT_NESTED_BLOB_BYTES` | 8 MiB | base64-staged payload expansion |
+| `BARTIZAN_LIMIT_MAX_FILES` | 100,000 | directory traversal |
+| `BARTIZAN_LIMIT_CONNECT_TIMEOUT` | 20s | a hung MCP server |
+| `BARTIZAN_STATE_DIR` | `~/.bartizan` | rug-pull baseline store — **set this in CI** |
 
 ## Noise control
 
@@ -66,8 +66,8 @@ Three mechanisms for three different questions. Confusing them causes real probl
 | **Policy profile** | "how strict a posture?" | severity + confidence floors | per run |
 
 ```bash
-airlock scan model ./m --baseline prev.json     # regressions only
-warden audit agent.yaml --profile permissive    # blockers only
+bartizan scan model ./m --baseline prev.json     # regressions only
+keepward audit agent.yaml --profile permissive    # blockers only
 ```
 
 | Profile | Severity floor | Min confidence |
@@ -88,8 +88,8 @@ on real ones.
 ## Logging
 
 ```bash
-airlock -v  scan model ./m     # INFO  — progress
-airlock -vv scan model ./m     # DEBUG — with file:line
+bartizan -v  scan model ./m     # INFO  — progress
+bartizan -vv scan model ./m     # DEBUG — with file:line
 ```
 
 `-v` is a group-level option, so it precedes the subcommand (like `docker -D run`).

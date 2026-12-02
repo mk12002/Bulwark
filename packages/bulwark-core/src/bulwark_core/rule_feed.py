@@ -81,7 +81,7 @@ def _extract_zip(data: bytes, limits: Limits = DEFAULT_LIMITS) -> str:
     """
     import tempfile
 
-    dest = Path(tempfile.mkdtemp(prefix="airlock-rules-"))
+    dest = Path(tempfile.mkdtemp(prefix="bartizan-rules-"))
     dest_resolved = dest.resolve()
     total = 0
     with zipfile.ZipFile(io.BytesIO(data)) as zf:

@@ -1,9 +1,9 @@
 # Contributing to Bulwark
 
 Thanks for helping secure the AI agent supply chain. Bulwark is a monorepo of five packages
-(`bulwark-core`, `airlock`, `warden`, `manifest`, `bulwark`); this guide covers the whole workspace.
-For Airlock's rule-pack format specifically, see
-[`packages/airlock/CONTRIBUTING.md`](packages/airlock/CONTRIBUTING.md).
+(`bulwark-core`, `bartizan`, `keepward`, `muniment`, `bulwark`); this guide covers the whole workspace.
+For Bartizan's rule-pack format specifically, see
+[`packages/bartizan/CONTRIBUTING.md`](packages/bartizan/CONTRIBUTING.md).
 
 ## Ground rules (non-negotiable)
 
@@ -31,7 +31,7 @@ One command runs ruff + mypy + pytest across every package (each with its own co
 ```bash
 python check.py            # all packages
 python check.py --fast     # skip mypy
-python check.py airlock    # one package
+python check.py bartizan    # one package
 ```
 
 CI runs the same matrix. **A PR must be green** before review. `nox` runs the same sessions if you
@@ -44,7 +44,10 @@ Every new check ships with **three things**: a rule, a fixture, and a test.
 1. **Emit a signal** from an analyzer (or reuse an existing one).
 2. **Write a YAML rule** under the tool's `rules/` dir that maps the signal → a finding with a category,
    severity, rationale, remediation, and a reference (OWASP LLM Top 10 / MITRE ATLAS / CWE / NIST).
-3. **Ship a benign fixture** that triggers it and a **clean fixture** that does not.
+3. **Ship a benign fixture** that triggers it and a **clean fixture** that does not. For agent-context
+   rules, extend the fixture *builder* (`packages/bartizan/fixtures/context/build_fixtures.py`) instead
+   of committing poisoned instruction files, and pin the rule in
+   `packages/bartizan/tests/test_context_precision.py` with a benign and a hostile line.
 4. **Add a test** asserting on `category` + `severity` (not on prose).
 
 Run `python check.py` and open a PR.
@@ -60,11 +63,11 @@ Run `python check.py` and open a PR.
 
 | Package | Contents |
 | --- | --- |
-| `bulwark-core` | shared spine: findings, rule engine, signals, reporters, AI layer, limits |
-| `airlock` | model / MCP / tool-spec scanners (M/P codes) |
-| `warden` | agent least-privilege auditor (A codes) |
-| `manifest` | AI-BOM generator + governance (B codes) |
-| `bulwark` | the meta-CLI over all three |
+| `bulwark-core` | shared spine: findings, rule engine, signals, reporters, AI layer, limits, agent-client discovery (`clients`), text canonicalization (`textnorm`) |
+| `bartizan` | model / MCP / tool-spec / agent-context scanners (M/P/S codes), `bartizan lock` |
+| `keepward` | agent least-privilege auditor (A codes), MCP server catalog |
+| `muniment` | AI-BOM generator + governance (B codes) |
+| `bulwark` | the meta-CLI over all three, machine audit, `bulwark hook` |
 
 ## Code of Conduct
 

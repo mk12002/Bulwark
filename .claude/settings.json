@@ -1,13 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(./.venv/Scripts/python.exe -m pytest packages/warden/tests -p no:cacheprovider --color=no -q)",
-      "Bash(./.venv/Scripts/python.exe packages/warden/scripts/study.py)",
-      "Bash(./.venv/Scripts/python.exe packages/manifest/scripts/study.py)",
+      "Bash(./.venv/Scripts/python.exe -m pytest packages/keepward/tests -p no:cacheprovider --color=no -q)",
+      "Bash(./.venv/Scripts/python.exe packages/keepward/scripts/study.py)",
+      "Bash(./.venv/Scripts/python.exe packages/muniment/scripts/study.py)",
       "WebFetch(domain:pypi.org)",
       "Bash(./.venv/Scripts/python.exe -c ' *)",
       "Bash(./.venv/Scripts/python.exe -)",
-      "Bash(./.venv/Scripts/python.exe -m ruff check packages/bulwark)",
+      "Bash(./.venv/Scripts/python.exe -m ruff check packages/bulwarkai)",
       "Bash(mkdir -p space)",
       "Bash(git rev-list *)",
       "Bash(awk '{print \"behind:\"$1\"  ahead:\"$2}')"

@@ -3,7 +3,7 @@
 Identical (system, prompt) pairs — e.g. the same tool description across many
 scans — are answered from disk instead of re-calling the model, capping cost and
 latency. The cache is keyed by a hash of provider+system+prompt and stored as JSON
-in the Airlock state dir.
+in the Bartizan state dir.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ from bulwark_core.ai.provider import AIProvider
 
 
 def state_dir() -> Path:
-    """Return the Airlock state dir (``AIRLOCK_STATE_DIR`` or ``~/.airlock``)."""
-    base = os.environ.get("AIRLOCK_STATE_DIR")
-    return Path(base) if base else Path.home() / ".airlock"
+    """Return the Bartizan state dir (``BARTIZAN_STATE_DIR`` or ``~/.bartizan``)."""
+    base = os.environ.get("BARTIZAN_STATE_DIR")
+    return Path(base) if base else Path.home() / ".bartizan"
 
 
 class CachingProvider:

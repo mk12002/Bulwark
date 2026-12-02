@@ -7,7 +7,7 @@ name: Release
 #
 # Ordering is *enforced*, not documentary: bulwark-core publishes first, because the
 # other four declare it as a dependency. Publishing them in parallel would leave PyPI
-# briefly holding an `airlock` that depends on a `bulwark-core` version which does not
+# briefly holding an `bartizan` that depends on a `bulwark-core` version which does not
 # exist yet.
 
 on:
@@ -64,7 +64,7 @@ jobs:
       # One tool's hiccup should not block the others; core has already published.
       fail-fast: false
       matrix:
-        package: [airlock, warden, manifest, bulwark]
+        package: [bartizan, keepward, muniment, bulwarkai]
     environment: pypi
     permissions:
       id-token: write
@@ -114,13 +114,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e packages/bulwark-core
-          pip install -e packages/airlock -e packages/warden -e packages/manifest -e packages/bulwark
+          pip install -e packages/bartizan -e packages/keepward -e packages/muniment -e packages/bulwarkai
 
       - name: Generate Bulwark's own AI-BOM
         run: |
-          manifest scan . --format cyclonedx > bulwark-bom.cyclonedx.json
-          manifest scan . --format spdx      > bulwark-bom.spdx.json
-          manifest scan . --govern --format md > bulwark-governance.md
+          muniment scan . --format cyclonedx > bulwark-bom.cyclonedx.json
+          muniment scan . --format spdx      > bulwark-bom.spdx.json
+          muniment scan . --govern --format md > bulwark-governance.md
 
       - uses: actions/upload-artifact@v4
         with:

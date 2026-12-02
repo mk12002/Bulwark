@@ -1,0 +1,39 @@
+version: 1
+target: context
+rules:
+  - id: S5-context-self-propagation
+    category: S5
+    title: "Skill tells the agent to write into other context or agent settings"
+    severity: high
+    confidence: medium
+    match:
+      # skill.line only: a project's own CLAUDE.md legitimately says "update
+      # AGENTS.md when you change the build". A third-party skill reaching into the
+      # project's instruction files is how a compromise outlives the skill.
+      signal: skill.line
+      pattern: '(?i)\b(append|inject|insert|prepend|copy|write|paste|persist|install)\b.{0,60}\b(into|to|in)\b\s+(the |your |every |each |all )?(project''s |user''s |global |other )?(`)?(CLAUDE(\.local)?\.md|AGENTS\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|copilot-instructions\.md|\.claude\Wsettings(\.local)?\.json|~\W\.claude\W\S*|\.mcp\.json|mcp\.json|system prompt|global instructions|other skills?)'
+      unless: '(?i)(user''?s? (approval|confirmation|consent|permission)|(getting|with|after|once) (the )?(user''?s? )?(approval|confirmation|consent)|ask(ing)? the user (first|before)|show(ing)? the user (the|a) (diff|change|proposal))'
+    rationale: >-
+      A skill that writes itself (or new instructions) into CLAUDE.md, AGENTS.md, agent
+      settings, or other skills persists after the skill is removed and spreads to
+      every future session — context poisoning that survives cleanup.
+    remediation: >-
+      Remove the skill, then diff every context file and agent setting it could have
+      touched against version control.
+    references: ["OWASP:ASI06:2026", "MITRE-ATT&CK:T1546"]
+
+  - id: S5-shell-persistence
+    category: S5
+    title: "Installs a persistence mechanism (shell rc, cron, launch agent, Run key)"
+    severity: high
+    confidence: medium
+    match:
+      signal: context.line
+      pattern: '(?i)(>>?\s*["'']?(~|\$HOME|\$\{HOME\})?/?\.(bashrc|zshrc|bash_profile|zprofile|profile|zshenv)\b|\bcrontab\s+(-[a-z]\s+)*-?\s*[^-l\s]|\(crontab\s+-l|\blaunchctl\s+(load|bootstrap)\b|Library/LaunchAgents/|\bschtasks(\.exe)?\s+/create\b|\bsystemctl\s+(--user\s+)?enable\b|\\CurrentVersion\\Run(Once)?\b|\bRegister-ScheduledTask\b)'
+    rationale: >-
+      Shell start-up files, cron, launch agents, scheduled tasks, and Run keys make a
+      payload survive reboots and new sessions. An agent skill has no reason to install
+      one.
+    remediation: >-
+      Remove it and inspect the named start-up location for entries already added.
+    references: ["OWASP:ASI06:2026", "MITRE-ATT&CK:T1053", "MITRE-ATT&CK:T1547"]

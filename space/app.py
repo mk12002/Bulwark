@@ -38,9 +38,9 @@ Bulwark audits that at three levels. This Space demos two of them.
 """
 
 AGENT_BLURB = """
-### ⚖️ Warden — scan the assembly
+### ⚖️ Keepward — scan the assembly
 
-Paste an agent config. Warden normalizes it into one internal shape — it accepts its own
+Paste an agent config. Keepward normalizes it into one internal shape — it accepts its own
 manifest YAML, an **OpenAI Assistants** payload, a **CrewAI** `agents.yaml`, or an
 `.mcp.json` — then builds a capability graph and looks for **source → sink reachability**.
 
@@ -51,9 +51,9 @@ and it escalates to **CRITICAL** when all three are present.
 """
 
 MODEL_BLURB = """
-### 🔒 Airlock — scan the parts
+### 🔒 Bartizan — scan the parts
 
-Upload a model artifact. Airlock disassembles pickle opcodes and reads format headers to
+Upload a model artifact. Bartizan disassembles pickle opcodes and reads format headers to
 find code-execution payloads, `trust_remote_code`, archive smuggling, and provenance gaps.
 
 **It never unpickles, imports, or executes anything** — which is exactly why it's safe to

@@ -3,9 +3,9 @@
 
     python examples/03_generate_an_ai_bom.py [PROJECT_DIR]
 
-Manifest discovers models, datasets, MCP servers, prompts, tools, dependencies,
+Muniment discovers models, datasets, MCP servers, prompts, tools, dependencies,
 notebooks, and agent assemblies by static parsing — it never runs the project. With
-``scan_risk=True`` it also calls Airlock and Warden as libraries and folds their
+``scan_risk=True`` it also calls Bartizan and Keepward as libraries and folds their
 findings into the same document, which is what makes the BOM a governance artifact
 rather than a list.
 """
@@ -17,19 +17,19 @@ import sys
 import tempfile
 from pathlib import Path
 
-from manifest.bom.cyclonedx import to_cyclonedx
-from manifest.bom.model import AIBOM
-from manifest.rules import RuleEngine, load_rules
-from manifest.scanner import ManifestScanner
+from muniment.bom.cyclonedx import to_cyclonedx
+from muniment.bom.model import AIBOM
+from muniment.rules import RuleEngine, load_rules
+from muniment.scanner import MunimentScanner
 
-DEFAULT_PROJECT = "packages/manifest/fixtures/sample_project_risky"
+DEFAULT_PROJECT = "packages/muniment/fixtures/sample_project_risky"
 
 
 def main(project: str = DEFAULT_PROJECT) -> int:
-    scanner = ManifestScanner(
+    scanner = MunimentScanner(
         RuleEngine(load_rules()),
         offline=True,  # no network: OSV uses the bundled advisory seed
-        scan_risk=True,  # fold in Airlock (parts) + Warden (assemblies)
+        scan_risk=True,  # fold in Bartizan (parts) + Keepward (assemblies)
         govern=True,  # add NIST AI RMF + EU AI Act mapping and a risk register
     )
     result = scanner.scan(project)
@@ -54,9 +54,10 @@ def main(project: str = DEFAULT_PROJECT) -> int:
 
     cyclonedx = to_cyclonedx(bom)
     print(f"\nCycloneDX {cyclonedx['specVersion']}: {len(cyclonedx['components'])} components")
-    with open("bom.json", "w", encoding="utf-8") as fh:
-        json.dump(cyclonedx, fh, indent=2)
-    print("wrote bom.json")
+    # Write outside the checkout: an example must never leave artifacts in the repo.
+    out = Path(tempfile.gettempdir()) / "bulwark-example-bom.json"
+    out.write_text(json.dumps(cyclonedx, indent=2), encoding="utf-8")
+    print(f"wrote {out}")
     return 0
 
 

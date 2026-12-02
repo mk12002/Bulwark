@@ -1,7 +1,7 @@
 """Signals: the intermediate representation between analyzers and the rule engine.
 
 Analyzers are pure functions that inspect an artifact and emit :class:`Signal`
-records. The rule engine then maps signals to :class:`~airlock.core.findings.Finding`
+records. The rule engine then maps signals to :class:`~bartizan.core.findings.Finding`
 objects. Keeping signals separate from findings means detection *logic* lives in
 YAML rules while detection *evidence gathering* lives in typed Python.
 """

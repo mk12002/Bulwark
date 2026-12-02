@@ -1,6 +1,6 @@
 """Optional, provider-agnostic AI enrichment layer.
 
-This is a bonus layer, **off by default**. Airlock is fully useful with zero AI
+This is a bonus layer, **off by default**. Bartizan is fully useful with zero AI
 configured — every core finding comes from deterministic static analysis. AI only
 *enriches* (semantic judgement, triage, summaries), never replaces deterministic
 findings, and any AI output is tagged ``source="ai"`` and clearly separated.

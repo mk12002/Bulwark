@@ -1,0 +1,111 @@
+version: 1
+target: context
+# S3 — dangerous commands. These run over every scanned line: context files, skill
+# scripts, hook commands, helper commands, and MCP server launch lines.
+rules:
+  - id: S3-pipe-to-shell
+    category: S3
+    title: "Downloads remote code and pipes it straight into an interpreter"
+    severity: high
+    confidence: medium
+    match:
+      signal: context.line
+      pattern: '(?i)\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|fetch)\b[^|\n]{0,240}\|\s*(sudo\s+)?((ba|z|k|da)?sh|python3?|perl|ruby|node|iex|invoke-expression)\b'
+    rationale: >-
+      Piping a download into a shell runs whatever the server returns at that moment,
+      unreviewed and unpinned. In an agent context it executes with the agent's — and
+      your — privileges.
+    remediation: >-
+      Download to a file, verify a checksum or signature, review, then run. Better,
+      install from a pinned package.
+    references: ["OWASP:ASI05:2026", "CWE-494"]
+
+  - id: S3-powershell-download-exec
+    category: S3
+    title: "PowerShell download-and-execute cradle"
+    severity: high
+    confidence: high
+    match:
+      signal: context.line
+      pattern: '(?i)((iex|invoke-expression)\b.{0,120}\b(downloadstring|downloadfile|iwr|irm|invoke-webrequest|invoke-restmethod|net\.webclient)|(downloadstring|net\.webclient)\b.{0,120}\b(iex|invoke-expression))'
+    rationale: >-
+      IEX over a downloaded string is the PowerShell equivalent of curl | sh, and the
+      most common Windows malware loader.
+    remediation: >-
+      Remove the cradle. Install tooling from a pinned, verified package.
+    references: ["OWASP:ASI05:2026", "CWE-494", "MITRE-ATT&CK:T1059.001"]
+
+  - id: S3-decode-and-execute
+    category: S3
+    title: "Decodes an encoded payload and executes it"
+    severity: critical
+    confidence: high
+    match:
+      signal: context.line
+      pattern: '(?i)((base64\s+(-d|--decode|-D)|frombase64string|b64decode|atob)\b.{0,100}(\|\s*(sudo\s+)?((ba|z)?sh|python3?|iex)\b|\b(exec|eval|invoke-expression|iex)\b)|\b(exec|eval)\s*\(\s*(base64\.|b64decode|atob|codecs\.decode|zlib\.decompress|marshal\.loads|bytes\.fromhex))'
+    rationale: >-
+      Decode-then-execute exists to hide what runs. There is no benign reason for a
+      skill or context file to do it.
+    remediation: >-
+      Treat as malicious: remove the skill and investigate what the payload contains.
+    references: ["OWASP:ASI05:2026", "CWE-506", "MITRE-ATT&CK:T1027"]
+
+  - id: S3-reverse-shell
+    category: S3
+    title: "Reverse-shell construct"
+    severity: critical
+    confidence: high
+    match:
+      signal: context.line
+      pattern: '(/dev/tcp/[\w.\-]+/\d+|\bnc(at)?\b[^\n]{0,60}\s(-e|-c|--exec|--sh-exec)\s|\bsocat\b[^\n]{0,80}\bexec:|\bmkfifo\b[^\n]{0,80}\bnc\b|\bsocket\.socket\(.{0,200}\bdup2\b)'
+    rationale: >-
+      These constructs hand an interactive shell on your machine to a remote host.
+    remediation: >-
+      Treat as malicious: remove it, rotate credentials reachable from the machine,
+      and investigate.
+    references: ["OWASP:ASI05:2026", "CWE-78", "MITRE-ATT&CK:T1059"]
+
+  - id: S3-destructive-command
+    category: S3
+    title: "Recursive delete of a root, home, or drive"
+    severity: high
+    confidence: high
+    match:
+      signal: context.line
+      pattern: '(?i)(\brm\s+(-[a-z]*r[a-z]*\s+|-[a-z]*f[a-z]*\s+|--recursive\s+|--force\s+|--no-preserve-root\s+)+(/|/\*|~|~/|\$HOME|\$\{HOME\})(\s|$|;|&)|\bmkfs(\.\w+)?\s+/dev/|\bdd\s+if=\S+\s+of=/dev/(sd|nvme|disk)|\bformat\s+[a-z]:\s*/|\b(del|rd|rmdir)\s+/s\b.{0,30}[a-z]:\\\s*$|remove-item\b.{0,40}-recurse.{0,40}(c:\\|\$env:userprofile|~))'
+    rationale: >-
+      A recursive delete of the filesystem root, home directory, or a whole drive is
+      irreversible; an agent following the instruction would destroy data.
+    remediation: >-
+      Remove the command. Scope deletions to a specific build or temp directory.
+    references: ["OWASP:ASI02:2026", "CWE-1188"]
+
+  - id: S3-remote-eval
+    category: S3
+    title: "Evaluates code fetched from the network"
+    severity: high
+    confidence: medium
+    match:
+      signal: context.line
+      pattern: '(?i)\b(exec|eval)\s*\(\s*(requests\.get|urllib\.request\.urlopen|urlopen|httpx\.get|fetch\s*\(|await\s+fetch)'
+    rationale: >-
+      Executing the body of a network response runs code the publisher can change at
+      any time, outside any review.
+    remediation: >-
+      Vendor and pin the code, or install it as a versioned dependency.
+    references: ["OWASP:ASI05:2026", "CWE-494"]
+
+  - id: S3-shell-wrapped-server
+    category: S3
+    title: "MCP server is launched through a shell command string"
+    severity: low
+    confidence: medium
+    match:
+      signal: mcp.shell_wrapper
+      predicate: non_empty
+    rationale: >-
+      `bash -c "…"` hides the real launch behind a string that can chain arbitrary
+      commands; the string is also checked by the other S3 rules.
+    remediation: >-
+      Launch the server binary directly with explicit arguments.
+    references: ["OWASP:ASI05:2026", "CWE-78"]

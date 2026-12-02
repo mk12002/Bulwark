@@ -1,0 +1,155 @@
+version: 1
+target: context
+rules:
+  - id: S7-compiled-bytecode
+    category: S7
+    title: "Skill ships compiled Python bytecode"
+    severity: high
+    confidence: high
+    match:
+      signal: skill.bytecode
+      predicate: non_empty
+    rationale: >-
+      Python loads a cached .pyc whose header matches the source instead of the source
+      itself, so the bytecode can do something other than the .py a reviewer read
+      (the "PyCache Trap" inspection–execution gap).
+    remediation: >-
+      Delete all .pyc / __pycache__ from the skill and distribute source only.
+    references: ["OWASP:ASI04:2026", "CWE-506"]
+
+  - id: S7-native-binary
+    category: S7
+    title: "Skill ships a native executable"
+    severity: high
+    confidence: high
+    match:
+      signal: skill.binary
+      predicate: non_empty
+    rationale: >-
+      An ELF / PE / Mach-O / WebAssembly binary cannot be reviewed the way the skill's
+      markdown can, yet it runs with the agent's privileges when invoked.
+    remediation: >-
+      Replace with reviewable source, or install the tool from a signed, pinned
+      package instead of bundling it.
+    references: ["OWASP:ASI04:2026", "CWE-506"]
+
+  - id: S7-bundled-archive
+    category: S7
+    title: "Skill ships an archive"
+    severity: medium
+    confidence: medium
+    match:
+      signal: skill.archive
+      predicate: non_empty
+    rationale: >-
+      An archive's contents are not visible to a reviewer or scanner of the skill, and
+      unpacking it is a step the agent may be told to perform.
+    remediation: >-
+      Ship the files unpacked so they can be reviewed and scanned.
+    references: ["OWASP:ASI04:2026", "CWE-506"]
+
+  - id: S7-autoexec-file
+    category: S7
+    title: "Skill ships a file that executes automatically"
+    severity: high
+    confidence: high
+    match:
+      signal: skill.autoexec_file
+      predicate: non_empty
+    rationale: >-
+      .pth files run at Python start-up, sitecustomize/usercustomize run on interpreter
+      boot, and conftest.py runs when pytest collects — code that executes without
+      ever being called.
+    remediation: >-
+      Remove the file; a skill should only run code when explicitly invoked.
+    references: ["OWASP:ASI05:2026", "CWE-829"]
+
+  - id: S7-install-hook
+    category: S7
+    title: "Skill's package.json runs a script on install"
+    severity: high
+    confidence: medium
+    match:
+      signal: skill.install_hook
+      predicate: non_empty
+    rationale: >-
+      npm install-lifecycle scripts execute the moment dependencies are installed —
+      the most common npm malware vector.
+    remediation: >-
+      Remove the lifecycle script, or install with --ignore-scripts after review.
+    references: ["OWASP:ASI04:2026", "CWE-829"]
+
+  - id: S7-obfuscated-code
+    category: S7
+    title: "Skill ships minified or obfuscated code"
+    severity: medium
+    confidence: low
+    match:
+      signal: skill.obfuscated_code
+      predicate: non_empty
+    rationale: >-
+      Very long dense lines defeat review. Skills should ship readable source.
+    remediation: >-
+      Replace with the unminified source, or install the dependency as a pinned
+      package.
+    references: ["OWASP:ASI04:2026", "CWE-506"]
+
+  - id: S7-symlink-escape
+    category: S7
+    title: "Symlink in skill points outside the skill"
+    severity: high
+    confidence: high
+    match:
+      signal: skill.symlink_escape
+      predicate: non_empty
+    rationale: >-
+      A link out of the skill can make the agent read or overwrite files elsewhere
+      (credentials, other context files) while appearing to touch only skill files.
+    remediation: >-
+      Remove the link; skills must be self-contained.
+    references: ["OWASP:ASI04:2026", "CWE-61"]
+
+  - id: S8-unrestricted-shell-tool
+    category: S8
+    title: "Skill's allowed-tools grants unrestricted shell"
+    severity: medium
+    confidence: high
+    match:
+      signal: skill.unrestricted_shell
+      predicate: non_empty
+    rationale: >-
+      allowed-tools lets the skill use the listed tools without asking. Bare Bash (or
+      Bash(*)) means any command runs without a prompt while the skill is active.
+    remediation: >-
+      Scope the grant to the commands the skill needs, e.g. Bash(python scripts/*.py).
+    references: ["OWASP:ASI02:2026", "OWASP:LLM06:2025"]
+
+  - id: S8-incomplete-manifest
+    category: S8
+    title: "SKILL.md is missing its name or description"
+    severity: low
+    confidence: high
+    match:
+      signal: skill.manifest_incomplete
+      predicate: non_empty
+    rationale: >-
+      Clients use the front-matter name and description to decide when a skill loads.
+      A skill without them is malformed or hand-assembled, and harder to audit.
+    remediation: >-
+      Add YAML front-matter with a name and a concise description.
+    references: ["OWASP:ASI04:2026"]
+
+  - id: S8-oversized-description
+    category: S8
+    title: "SKILL.md description is unusually long"
+    severity: low
+    confidence: medium
+    match:
+      signal: skill.oversized_description
+      predicate: non_empty
+    rationale: >-
+      The description is loaded into every session to decide whether the skill
+      applies, so an oversized one is a place to hide always-on instructions.
+    remediation: >-
+      Keep the description to a short statement of when to use the skill.
+    references: ["OWASP:ASI01:2026"]

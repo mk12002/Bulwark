@@ -19,11 +19,11 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Airlock local state (MCP rug-pull baselines) + generated scan reports
-.airlock/
+# Bartizan local state (MCP rug-pull baselines) + generated scan reports
+.bartizan/
 *.sarif
-airlock.json
-airlock-*.sarif
+bartizan.json
+bartizan-*.sarif
 
 # Editor / OS
 .vscode/

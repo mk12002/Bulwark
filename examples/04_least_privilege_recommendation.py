@@ -14,11 +14,11 @@ The recommender splits its output deliberately:
 
 from __future__ import annotations
 
-from warden.recommend.least_privilege import recommend
-from warden.rules import RuleEngine, load_rules
-from warden.scanner import WardenScanner
-from warden.spec.model import AgentSpec, Tool
-from warden.spec.normalize import normalize
+from keepward.recommend.least_privilege import recommend
+from keepward.rules import RuleEngine, load_rules
+from keepward.scanner import KeepwardScanner
+from keepward.spec.model import AgentSpec, Tool
+from keepward.spec.normalize import normalize
 
 
 def main() -> int:
@@ -36,7 +36,7 @@ def main() -> int:
         )
     )
 
-    scanner = WardenScanner(RuleEngine(load_rules()))
+    scanner = KeepwardScanner(RuleEngine(load_rules()))
     before = scanner.audit_spec(spec)
 
     rec = recommend(spec)

@@ -3,7 +3,7 @@
 Every diagnostic the suite emits — warnings, AI notes, log records — goes to stderr,
 because stdout carries the report and is routinely redirected:
 
-    airlock scan model X --format json > out.json
+    bartizan scan model X --format json > out.json
 
 A single stray byte on stdout corrupts that document. Keeping one console object here
 rather than constructing ``Console(stderr=True)`` in four CLIs means the decision is

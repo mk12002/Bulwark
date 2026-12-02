@@ -1,0 +1,84 @@
+version: 1
+target: context
+# MCP client configs, analyzed statically (no server is started). These reuse the
+# MCP taxonomy (P4/P6/P7/P8) because they are the same risks, seen from the launch
+# line rather than the live tool listing.
+rules:
+  - id: P7-unpinned-server-package
+    category: P7
+    title: "MCP server launches an unpinned package or image"
+    severity: medium
+    confidence: high
+    match:
+      signal: mcp.unpinned_launch
+      predicate: non_empty
+    rationale: >-
+      `npx -y pkg`, `uvx pkg`, or an untagged image resolves to whatever was published
+      last, on every launch. A compromised or hijacked package reaches your machine
+      with no change on your side — a rug-pull at the package layer.
+    remediation: >-
+      Pin an exact version (pkg@1.2.3, pkg==1.2.3) or an image digest, and record it
+      with `bartizan lock`.
+    references: ["OWASP:ASI04:2026", "CWE-494", "CWE-1357"]
+
+  - id: P6-inline-credential-in-mcp-config
+    category: P6
+    title: "Credential hard-coded in an MCP client config"
+    severity: high
+    confidence: high
+    match:
+      signal: mcp.inline_secret
+      predicate: non_empty
+    rationale: >-
+      MCP configs are synced, backed up, shared in screenshots, and committed. A token
+      in env, headers, or args is exposed wherever the file goes.
+    remediation: >-
+      Rotate the credential, then reference it from the environment or the client's
+      input/secret mechanism (e.g. "${env:GITHUB_TOKEN}") instead of the literal value.
+    references: ["OWASP:ASI03:2026", "CWE-798"]
+
+  - id: P8-plaintext-remote-server
+    category: P8
+    title: "Remote MCP server over plaintext HTTP"
+    severity: medium
+    confidence: high
+    match:
+      signal: mcp.insecure_url
+      predicate: non_empty
+    rationale: >-
+      Tool calls, results, and credentials cross the network unencrypted, and anyone
+      on the path can rewrite tool descriptions in transit.
+    remediation: >-
+      Use https:// for every non-local MCP server.
+    references: ["CWE-319"]
+
+  - id: P4-filesystem-root-exposed
+    category: P4
+    title: "Filesystem MCP server is rooted at the whole disk or home directory"
+    severity: high
+    confidence: high
+    match:
+      signal: mcp.broad_fs_root
+      predicate: non_empty
+    rationale: >-
+      Rooting a filesystem server at / or ~ puts SSH keys, cloud credentials, and every
+      other project within the agent's reach — one injection away from exfiltration.
+    remediation: >-
+      Root the server at the specific project directories the agent needs.
+    references: ["OWASP:LLM06:2025", "OWASP:ASI02:2026", "CWE-269"]
+
+  - id: P4-container-escape-flags
+    category: P4
+    title: "Containerized MCP server is launched with host-level access"
+    severity: high
+    confidence: high
+    match:
+      signal: mcp.container_escape
+      predicate: non_empty
+    rationale: >-
+      --privileged, host networking/PID, a host-root mount, or the docker socket give
+      the "sandboxed" server effective control of the host.
+    remediation: >-
+      Drop the flag; mount only the directories the server needs, read-only where
+      possible.
+    references: ["OWASP:ASI05:2026", "CWE-250"]

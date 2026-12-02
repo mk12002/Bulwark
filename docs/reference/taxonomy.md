@@ -1,12 +1,13 @@
 # Taxonomy
 
-**35 categories** across four families, **42 shipped rules**. Every finding maps to
+**43 categories** across five families, **109 shipped rules** (Bartizan 91, Keepward 12,
+Muniment 6). Every finding maps to
 exactly one category, and every category cites an external standard.
 
-`airlock rules list` prints every detection the tool performs — auditability is a
+`bartizan rules list` prints every detection the tool performs — auditability is a
 product feature, not an afterthought.
 
-## Airlock — model risks (M1–M7)
+## Bartizan — model risks (M1–M7)
 
 | Code | Title | Default | References |
 |---|---|---|---|
@@ -22,7 +23,7 @@ The **M1/M2 split** is the most important calibration in the tool: M2 fires on 8
 real models (a `REDUCE` opcode exists), M1 on 0% of benign ones (a *dangerous callable*
 is referenced). One combined category would make the scanner either useless or ignored.
 
-## Airlock — MCP and tool-spec risks (P1–P9)
+## Bartizan — MCP and tool-spec risks (P1–P9)
 
 | Code | Title | Default | References |
 |---|---|---|---|
@@ -41,7 +42,33 @@ overrides and homoglyphs have no legitimate purpose in a tool name, so it is clo
 bright-line rule rather than a heuristic — and it holds against novel phrasings that
 defeat every phrase regex.
 
-## Warden — excessive agency (A1–A10)
+## Bartizan — agent context risks (S1–S8)
+
+Skills, instruction files (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`…), agent settings, and MCP
+client configs — scanned by `bartizan scan context` / `bartizan scan local` / `bulwark scan`.
+References cite the **OWASP Top 10 for Agentic Applications (2026)**.
+
+| Code | Title | Default | References |
+|---|---|---|---|
+| **S1** | Instruction injection in agent context | HIGH | `OWASP:ASI01:2026`, `OWASP:LLM01:2025` |
+| **S2** | Hidden content in agent context | HIGH | `OWASP:ASI01:2026`, `CWE-176` |
+| **S3** | Dangerous command or code execution | HIGH | `OWASP:ASI05:2026`, `CWE-78`, `CWE-494` |
+| **S4** | Credential access or exfiltration | HIGH | `OWASP:ASI03:2026`, `OWASP:LLM02:2025`, `CWE-522` |
+| **S5** | Persistence and context self-propagation | HIGH | `OWASP:ASI06:2026`, `MITRE-ATT&CK:T1546` |
+| **S6** | Unsafe agent configuration | HIGH | `OWASP:ASI03:2026`, `OWASP:ASI05:2026`, `CWE-250` |
+| **S7** | Inspection–execution gap in a skill bundle | HIGH | `OWASP:ASI04:2026`, `CWE-506` |
+| **S8** | Skill manifest hygiene and over-broad grants | MEDIUM | `OWASP:ASI02:2026`, `OWASP:LLM06:2025` |
+
+MCP client configs reuse the MCP codes for the same risks seen from the launch line:
+**P4** (filesystem server rooted at `/`, `--privileged` containers), **P6** (inline
+credentials), **P7** (unpinned packages/images; lockfile drift from `bartizan lock --verify`),
+**P8** (plaintext remote servers).
+
+**S6 is scope-aware.** Signals carry `project:` or `user:`. A permission bypass, hook, or
+endpoint override shipped *in a repository* applies to everyone who opens it and is HIGH; the
+same setting in your own user settings is a choice and is MEDIUM (or not reported).
+
+## Keepward — excessive agency (A1–A10)
 
 | Code | Title | Default | References |
 |---|---|---|---|
@@ -64,7 +91,7 @@ as a set intersection rather than described as a concept.
 Six of the ten checks are **structural** — they depend on declared configuration facts
 rather than text heuristics, so they cannot be evaded by rewording a tool description.
 
-## Manifest — governance (B1–B9)
+## Muniment — governance (B1–B9)
 
 | Code | Title | Default | References |
 |---|---|---|---|
@@ -72,7 +99,7 @@ rather than text heuristics, so they cannot be evaded by rewording a tool descri
 | **B2** | Missing provenance | MEDIUM | `NIST-AI-RMF`, `SLSA` |
 | **B3** | License risk | MEDIUM | SPDX licence list |
 | **B4** | Known-vulnerable dependency | *from advisory* | `OSV` |
-| **B5** | High-risk component (from Airlock/Warden) | *inherited* | `OWASP:LLM03:2025` |
+| **B5** | High-risk component (from Bartizan/Keepward) | *inherited* | `OWASP:LLM03:2025` |
 | **B6** | Dataset governance gap | MEDIUM | `NIST-AI-RMF` |
 | **B7** | Secret / credential exposure | HIGH | `CWE-798` |
 | **B8** | Unversioned prompt template | LOW | change-management practice |
@@ -94,7 +121,7 @@ CRITICAL B5 on the owning component, so `bulwark scan --fail-on critical` fails.
 
 **Severity and confidence are separate axes.** Severity is *how bad if real*;
 confidence is *how sure the detector is*. Collapsing them produces either noise (a
-heuristic marked CRITICAL) or buried findings (a real issue marked LOW). Warden's
+heuristic marked CRITICAL) or buried findings (a real issue marked LOW). Keepward's
 policy profiles filter on both.
 
 ## Governance mapping
@@ -119,8 +146,8 @@ missing limits are *response* gaps, not measurement gaps.
 | Art.15 Accuracy, robustness and cybersecurity | B4, B5, B7, M-codes, P-codes, A2, A5, A8 |
 
 Article 15 names resilience against third parties exploiting vulnerabilities, and names
-data and model poisoning explicitly — which is Airlock's and Warden's threat model in
-regulatory language. Article 14 mapping to Warden's A3 turns "human oversight" from a
+data and model poisoning explicitly — which is Bartizan's and Keepward's threat model in
+regulatory language. Article 14 mapping to Keepward's A3 turns "human oversight" from a
 process requirement into a technical measurement.
 
 !!! warning "Advisory, not compliance"

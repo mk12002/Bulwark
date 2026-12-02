@@ -1,6 +1,6 @@
 """bulwark-core — the shared spine for the Bulwark security stack.
 
-Everything Airlock, Warden, and Manifest have in common lives here, and nothing
+Everything Bartizan, Keepward, and Muniment have in common lives here, and nothing
 tool-specific does:
 
 - ``findings``    — ``Severity``, ``Location``, ``Finding``, ``ScanResult`` (pydantic v2),
@@ -26,6 +26,6 @@ lets core validate tool-owned data (taxonomy codes) it can never import — see
 
 from __future__ import annotations
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = ["__version__"]

@@ -5,7 +5,7 @@ name: CodeQL
 # This project's whole argument is that people ship code they have not inspected. It
 # would be incoherent to make that argument without submitting to the same scrutiny —
 # so CodeQL runs on every change and weekly, and its findings land in the same Security
-# tab as Airlock's own SARIF output.
+# tab as Bartizan's own SARIF output.
 #
 # `security-and-quality` rather than the default query set: the default suite is tuned
 # for signal on large codebases, and on 10k lines the extra queries are affordable.

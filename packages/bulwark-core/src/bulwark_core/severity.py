@@ -1,6 +1,6 @@
 """Severity enum and normalization/scoring helpers.
 
-Kept separate from :mod:`airlock.core.findings` so that scoring logic and the
+Kept separate from :mod:`bartizan.core.findings` so that scoring logic and the
 severity ordering can be reused without importing the full finding model.
 """
 

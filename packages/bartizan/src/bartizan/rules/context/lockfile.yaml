@@ -1,0 +1,49 @@
+version: 1
+target: context
+# Drift against a committed bulwark.lock (`bartizan lock --verify`).
+rules:
+  - id: P7-lock-changed
+    category: P7
+    title: "Agent artifact changed since it was locked"
+    severity: high
+    confidence: high
+    match:
+      signal: lock.changed
+      predicate: non_empty
+    rationale: >-
+      The content of a skill file, context file, agent setting, or MCP server launch
+      no longer matches the hash approved in bulwark.lock — a silent change (rug-pull)
+      to something you reviewed.
+    remediation: >-
+      Review the change. If it is intended, re-run `bartizan lock` to approve it.
+    references: ["OWASP:ASI04:2026", "CWE-494"]
+
+  - id: P7-lock-added
+    category: P7
+    title: "New agent artifact not present in the lockfile"
+    severity: medium
+    confidence: high
+    match:
+      signal: lock.added
+      predicate: non_empty
+    rationale: >-
+      A skill, context file, setting, or MCP server appeared that was never reviewed
+      and locked.
+    remediation: >-
+      Review it, then re-run `bartizan lock` to approve it.
+    references: ["OWASP:ASI04:2026"]
+
+  - id: P7-lock-removed
+    category: P7
+    title: "Locked agent artifact is missing"
+    severity: low
+    confidence: high
+    match:
+      signal: lock.removed
+      predicate: non_empty
+    rationale: >-
+      An approved artifact disappeared. Usually intentional, but it is still a change
+      to the reviewed surface.
+    remediation: >-
+      Re-run `bartizan lock` to record the removal.
+    references: ["OWASP:ASI04:2026"]

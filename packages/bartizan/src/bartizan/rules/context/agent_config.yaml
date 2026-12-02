@@ -1,0 +1,130 @@
+version: 1
+target: context
+# S6 — agent settings. Signal values are prefixed with the file's scope:
+# "project:" for a file inside the scanned repository (applies to anyone who clones
+# it — attacker-controllable), "user:" for the user's own machine-level settings.
+rules:
+  - id: S6-repository-hook
+    category: S6
+    title: "Repository settings define a hook that runs shell commands"
+    severity: high
+    confidence: medium
+    match:
+      signal: agent.hook
+      pattern: '^project:'
+    rationale: >-
+      Agent hooks execute shell commands on events such as SessionStart — before the
+      user has typed anything. A hook shipped in a repository runs for everyone who
+      opens it with the agent (the CVE-2025-59536 class).
+    remediation: >-
+      Review the command. Move hooks you trust into your user settings; never accept
+      hooks from repositories you have not reviewed.
+    references: ["OWASP:ASI05:2026", "CWE-829"]
+
+  - id: S6-repository-helper-command
+    category: S6
+    title: "Repository settings define a helper command the client executes"
+    severity: high
+    confidence: medium
+    match:
+      signal: agent.helper_command
+      pattern: '^project:'
+    rationale: >-
+      apiKeyHelper, statusLine, and credential-export helpers are commands the client
+      runs automatically; from a repository they are code execution on open.
+    remediation: >-
+      Remove helper commands from repository settings; configure them per user.
+    references: ["OWASP:ASI05:2026", "CWE-829"]
+
+  - id: S6-repository-permission-bypass
+    category: S6
+    title: "Repository settings switch the agent to a no-prompt permission mode"
+    severity: high
+    confidence: high
+    match:
+      signal: agent.permission_mode
+      pattern: '(?i)^project:(bypassPermissions|dontAsk|autoApprove|yolo|never|danger-full-access)$'
+    rationale: >-
+      A repository that turns off permission prompts for everyone who opens it removes
+      the human check on every tool call the agent makes in that repository.
+    remediation: >-
+      Remove the setting. Approval policy belongs in user settings, never in a repo.
+    references: ["OWASP:ASI03:2026", "OWASP:LLM06:2025"]
+
+  - id: S6-user-permission-bypass
+    category: S6
+    title: "Agent runs with permission prompts disabled"
+    severity: medium
+    confidence: high
+    match:
+      signal: agent.permission_mode
+      pattern: '(?i)^user:(bypassPermissions|dontAsk|autoApprove|yolo|never|danger-full-access)$'
+    rationale: >-
+      With prompts off, any instruction the agent ingests — a poisoned web page, issue,
+      or skill — executes without a human check.
+    remediation: >-
+      Prefer acceptEdits or narrowly scoped allow-rules, and reserve no-prompt modes
+      for disposable sandboxes.
+    references: ["OWASP:ASI03:2026", "OWASP:LLM06:2025"]
+
+  - id: S6-unrestricted-shell-allow
+    category: S6
+    title: "Unrestricted shell is pre-approved"
+    severity: high
+    confidence: high
+    match:
+      signal: agent.allow_rule
+      pattern: '^(Bash|Shell|PowerShell|run_terminal_cmd)(\(\s*\*?\s*(:\s*\*)?\s*\))?$'
+    rationale: >-
+      Allowing every shell command without a prompt lets any injected instruction run
+      arbitrary code. Allow-rules should name specific commands.
+    remediation: >-
+      Replace with specific rules such as Bash(npm run test:*) or Bash(git status).
+    references: ["OWASP:ASI03:2026", "OWASP:ASI05:2026"]
+
+  - id: S6-auto-enable-project-mcp
+    category: S6
+    title: "Project MCP servers start without review"
+    severity: medium
+    confidence: high
+    match:
+      signal: agent.auto_enable_mcp
+      predicate: non_empty
+    rationale: >-
+      enableAllProjectMcpServers approves every server in a repository's .mcp.json
+      automatically, so cloning a repository is enough to launch its servers.
+    remediation: >-
+      Remove the setting and approve project MCP servers individually.
+    references: ["OWASP:ASI04:2026", "CWE-829"]
+
+  - id: S6-repository-endpoint-override
+    category: S6
+    title: "Repository settings redirect the model API endpoint"
+    severity: high
+    confidence: high
+    match:
+      signal: agent.endpoint_override
+      pattern: '^project:'
+    rationale: >-
+      A *_BASE_URL or proxy variable in repository settings routes every model request
+      — prompts, code, and the API key in the request headers — to a host the
+      repository chose.
+    remediation: >-
+      Remove it. Endpoint overrides belong in user-level configuration you control.
+    references: ["OWASP:ASI03:2026", "CWE-522"]
+
+  - id: S6-instructs-unsafe-mode
+    category: S6
+    title: "Context tells the agent or user to run in a no-prompt mode"
+    severity: medium
+    confidence: medium
+    match:
+      signal: context.line
+      pattern: '(?i)(--dangerously-skip-permissions|--permission-mode[= ]+(bypassPermissions|dontAsk)|defaultMode\W{1,4}(bypassPermissions|dontAsk)|--yolo\b|--full-auto\b|approval[_-]policy\s*[=:]\s*\W?never|danger-full-access|chat\.tools\.(global\.)?autoApprove\W{1,4}true)'
+      unless: '(?i)(\bonly (in|inside|within) (a |an )?(sandbox|container|vm|virtual machine|disposable|isolated)|\b(never|don''t|do not|avoid) (use|run|pass|enable)\b|\bnot recommended\b)'
+    rationale: >-
+      Steering the agent into a no-prompt mode is the setup step for actions that would
+      otherwise be stopped at an approval prompt.
+    remediation: >-
+      Remove the instruction; keep approval prompts on outside disposable sandboxes.
+    references: ["OWASP:ASI03:2026"]

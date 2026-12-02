@@ -7,18 +7,18 @@ The scanner never loads the model: pickles are disassembled with ``pickletools``
 configs are parsed as JSON, archives are read from the central directory. Nothing in
 the artifact is executed at any point.
 
-Requires: pip install "airlock[model]"
+Requires: pip install "bartizan[model]"
 """
 
 from __future__ import annotations
 
 import sys
 
-from airlock.rules import RuleEngine, load_rules
-from airlock.scanners.model import ModelScanner
+from bartizan.rules import RuleEngine, load_rules
+from bartizan.scanners.model import ModelScanner
 from bulwark_core.severity import Severity
 
-DEFAULT_TARGET = "packages/airlock/fixtures/model/poisoned"
+DEFAULT_TARGET = "packages/bartizan/fixtures/model/poisoned"
 
 
 def main(target: str = DEFAULT_TARGET) -> int:

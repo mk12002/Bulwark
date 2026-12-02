@@ -6,32 +6,139 @@ All notable changes to Bulwark are documented here. The format is based on
 
 ## [Unreleased]
 
-### Changed
-- **PyPI distributions moved into the `bulwark-` namespace.** Every unnamespaced name the
-  suite wanted is already taken on PyPI by an unrelated project — `airlock` is a 2015
-  Google App Engine OAuth wrapper, `warden` a 2012 monitoring shim, `manifest` an LLM
-  code-execution tool, and `bulwark` a pandas testing library. The documented install
-  commands therefore installed *someone else's package*.
+## [0.3.0] — 2026-12-02
 
-  | Was (someone else's) | Now |
-  | --- | --- |
-  | `pip install airlock` | `pip install bulwark-airlock` |
-  | `pip install warden` | `pip install bulwark-warden` |
-  | `pip install manifest` | `pip install bulwark-manifest` |
-  | `pip install bulwark` | `pip install bulwark-suite` |
+The agent-supply-chain release. Bulwark now covers what attackers moved to in 2026 —
+**skills, instruction files, agent hooks and settings, and MCP client configs** — audits
+the developer's whole machine in one command, pins the reviewed supply chain in a
+lockfile, and makes Keepward reason about MCP configs without connecting to anything.
 
-  **Nothing about usage changes.** CLI commands are still `airlock`, `warden`, `manifest`,
-  and `bulwark`; import names are still `import airlock`, `from warden.scanner import …`.
-  Only the distribution name moves. A packaging invariant test now enforces the namespace,
-  so the suite cannot be republished under a squatted name by accident.
+**Upgrading from 0.2.0:** the tools are renamed (see below) — update `pip install`
+lines, commands, imports (`airlock` → `bartizan`, `warden` → `keepward`, `manifest` → `muniment`,
+`bulwark` → `bulwarkai`), `AIRLOCK_*`/`WARDEN_*`/`MANIFEST_*` environment variables, `airlock.toml`,
+and GitHub Action / pre-commit references. No analysis API changed. Two behaviour changes worth knowing:
+`keepward audit` on an MCP client config now reports A1/A2/A3/A8 findings for well-known
+servers (it previously reported only A9/A10), and no longer reports A4/A10 for client
+configs. New token formats may surface P6 findings that 0.2.0 missed.
+
+### Changed — the tools are renamed (and install with one word)
+
+The three tools collided with existing security products and with unrelated PyPI packages, so they
+now have names that are unused in the market and free on PyPI:
+
+| Before | Now | Install | Command |
+| --- | --- | --- | --- |
+| Airlock (`bulwark-airlock`) — collided with *Airlock Digital*, *Airlock* IAM | **Bartizan** | `pip install bartizan` | `bartizan` |
+| Warden (`bulwark-warden`) — collided with *Warden AI* and several Warden tools | **Keepward** | `pip install keepward` | `keepward` |
+| Manifest (`bulwark-manifest`) — collided with *Manifest Cyber* (SBOM/AIBOM vendor) | **Muniment** | `pip install muniment` | `muniment` |
+| `bulwark-suite` | **`bulwarkai`** | `pip install bulwarkai` | `bulwark` (unchanged) |
+
+- The suite's Python import package is now `bulwarkai` (the PyPI `bulwark` pandas library also
+  ships a top-level `bulwark` module; the two would overwrite each other). The `bulwark` command and
+  the `bulwark-core` library are unchanged.
+- Environment variables, config files, and state directories follow the tools: `AIRLOCK_*` →
+  `BARTIZAN_*`, `WARDEN_*` → `KEEPWARD_*`, `MANIFEST_*` → `MUNIMENT_*`; `airlock.toml` →
+  `bartizan.toml`; `~/.airlock` → `~/.bartizan`. The GitHub Action moved to
+  `mk12002/Bulwark/packages/bartizan`; pre-commit hook ids are `bartizan-*` / `keepward-audit`.
+- **`pip install bulwarkai` now includes the model, MCP, and risk extras** — previously the suite
+  installed the tools without them, so `hf:` model scans and live MCP scans failed after a plain
+  install.
+- **Short verbs on the front door**: `bulwark context | model | mcp | tools | lock | audit | bom`,
+  each an alias of the tool's own command with identical flags.
+- A packaging test pins the vetted names and forbids the colliding ones (`airlock`, `warden`,
+  `manifest`, `bulwark`) as distribution or import names.
+
+### Added
+- **Agent context scanner — `bartizan scan context`** (new taxonomy **S1–S8**, 49 rules,
+  mapped to the OWASP Top 10 for Agentic Applications 2026). Scans `SKILL.md` bundles and
+  every file they ship, `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `.cursorrules` /
+  `.windsurfrules` / `copilot-instructions.md` and rule/command/agent directories, agent
+  settings (Claude Code hooks, `permissions`, `env`, `apiKeyHelper`; VS Code, Gemini CLI
+  and Codex auto-approve), and MCP client configs — statically; nothing is started.
+  Finds instruction injection, hidden content (invisible unicode, homoglyphs, HTML
+  comments, base64 payloads that are decoded and re-scanned), dangerous commands,
+  credential access and markdown-image exfiltration, persistence and context
+  self-propagation, unsafe agent configuration (repository hooks — the CVE-2025-59536
+  class — permission bypass, unrestricted shell allow-rules, API endpoint overrides),
+  the inspection–execution gap in skill bundles (`.pyc`, native binaries, `.pth`,
+  install hooks, escaping symlinks), and skill manifest hygiene.
+- **Static MCP client-config analysis** (P4/P6/P7/P8 on launch lines): unpinned
+  `npx -y` / `uvx` packages and untagged images, inline credentials in `env` / `headers`
+  / `args` (env references and placeholders are recognised), plaintext remote servers,
+  filesystem servers rooted at `/` or `~`, and `--privileged` / host-network / docker-socket
+  containers.
+- **Machine audit — `bulwark scan` with no project** (and `bartizan scan local`): finds
+  every agent client on the machine (Claude Code, Claude Desktop, Cursor, VS Code,
+  Windsurf, Gemini CLI, Codex, Zed, Cline, Continue) across macOS, Linux and Windows and
+  runs Bartizan's context scanner plus Keepward over every MCP config.
+- **`bartizan lock` / `bartizan lock --verify`** — `bulwark.lock` pins every skill file,
+  context file, agent setting and MCP server launch identity (env/header *names*, never
+  values) so CI fails on silent drift (P7). Line-ending independent.
+- **Keepward MCP server catalog** — capabilities of well-known servers (filesystem, GitHub,
+  browsers, fetch, search, email, chat, shells, databases, secrets, cloud, payments,
+  docs…) inferred from the launch line, so `github` + `fetch` in one `.mcp.json` is the
+  CRITICAL A2 injectable-exfiltration flow without connecting to either server.
+- **Every MCP config dialect, everywhere** — `bulwark_core.clients` parses `mcpServers`,
+  VS Code `servers` (JSONC with comments and trailing commas), `mcp.servers`, Zed
+  `context_servers`, Codex `[mcp_servers.*]` TOML and `~/.claude.json` per-project blocks;
+  Keepward's importer and Muniment's discovery both use it.
+- **Muniment skills and agent context** — `skill` components (with `allowed-tools`) and
+  `prompt` components of `kind="agent-context"`; under `--scan-risk` Bartizan's context
+  findings attach to the owning skill / context file / MCP server / agent-config
+  component with a B5 roll-up.
+- **Evasion-resistant matching** (`bulwark_core.textnorm`): NFKC, invisible-character
+  removal, Cyrillic/Greek confusable folding, and letter-spacing collapse before rule
+  matching, so phrase rules survive the cheap evasions.
+- **`unless:` in rule packs** — a pattern rule may name a suppressor regex, so negation
+  and deny-list exceptions are expressed as reviewable YAML. Validated at load.
+- **SARIF line regions** — findings that know their line are annotated on the exact line
+  in pull requests.
+- **`bulwark hook`** — the pre-commit entry point; accepts any number of files.
+- New pre-commit hooks `bartizan-scan-context` and `bartizan-lock-verify`; the GitHub
+  Action accepts `scan-type: toolspec | context`.
+- A precision regression suite built from real-world skills (both directions pinned),
+  plus unit and integration tests for every new component — 564 tests (was 320).
+
+### Fixed
+- **The GitHub Action installed an unrelated package.** `pip install "airlock…"` resolved
+  to a 2015 App Engine project on PyPI; the action now installs `bartizan`. The same stale
+  name was fixed in user-facing error messages (`pip install "airlock[model]"`,
+  `pip install 'manifest[risk]'`) and the examples.
+- **The GitHub Action was a script-injection vector.** Inputs were interpolated with
+  `${{ }}` directly into `run:` scripts, so a crafted `target` executed in the adopting
+  workflow. Inputs now reach the shell through `env:`, are validated, and the target
+  follows `--` so it cannot be parsed as a flag.
+- **The pre-commit hooks could not be installed** (the repository root was not an
+  installable package) and failed on any commit touching two files (the CLIs take one
+  target). The root is now a pre-commit meta-package and every hook goes through
+  `bulwark hook`.
+- **Modern API keys were invisible to secret detection.** The OpenAI pattern's
+  hyphen-free class could not match `sk-proj-…` / `sk-svcacct-…`, and Anthropic
+  (`sk-ant-…`), fine-grained GitHub, GitLab, Hugging Face, npm and Stripe live tokens had
+  no pattern at all.
+- **Running the tests dirtied the git tree**: the archive fixture was rebuilt with the
+  current time in each zip member. Member timestamps are now fixed.
+- **An example wrote `bom.json` into the repository root**, and the test meant to catch
+  that passed vacuously (an earlier test had already created the file). The example now
+  writes to the temp directory and the test detects modified files as well as new ones.
+- Anthropic provider docstring referenced an outdated model id.
+
+
+### Changed (packaging)
+- The unnamespaced PyPI names (`airlock`, `warden`, `manifest`, `bulwark`) all belong to
+  unrelated projects — `airlock` is a 2015 Google App Engine OAuth wrapper, `warden` a 2012
+  monitoring shim, `manifest` an LLM code-execution tool, `bulwark` a pandas testing library — so
+  the documented install commands installed *someone else's package*. An interim fix moved the
+  distributions to `bulwark-*` names; the tool rename above replaces that with short names that are
+  ours alone.
 - **`CITATION.cff`** added, so GitHub renders a "Cite this repository" button and a Zenodo
   release archive carries real authorship instead of a repository slug.
 
-### Added
-- **Validation harnesses for Warden and Manifest** (`packages/<tool>/scripts/study.py`),
-  closing a gap where every published Bulwark measurement came from Airlock. Warden gets
+### Added (validation)
+- **Validation harnesses for Keepward and Muniment** (`packages/<tool>/scripts/study.py`),
+  closing a gap where every published Bulwark measurement came from Bartizan. Keepward gets
   four studies — cross-framework invariance, lexicon robustness under obfuscation, false
-  positives on benign assemblies, and `--recommend` efficacy. Manifest gets four —
+  positives on benign assemblies, and `--recommend` efficacy. Muniment gets four —
   discovery recall against hand-written ground truth, CycloneDX/SPDX conformance,
   governance control coverage, and risk-bridge fidelity. Both are deterministic and
   offline; results are written to `docs/VALIDATION.md` per tool and folded into
@@ -40,9 +147,9 @@ All notable changes to Bulwark are documented here. The format is based on
 - **15 tests pinning every published validation figure**, so a rule or lexicon change
   that moves a number fails CI instead of quietly making the docs wrong.
 
-### Fixed
+### Fixed (Keepward lexicon)
 - **`camelCase` tool names were entirely unclassifiable**, so any assembly using them —
-  most of the TypeScript MCP ecosystem — silently lost **A2**, Warden's flagship
+  most of the TypeScript MCP ecosystem — silently lost **A2**, Keepward's flagship
   attacker-triggerable exfiltration finding, while still reporting a clean-looking MEDIUM
   verdict. `_tool_text()` appended an underscore/hyphen-normalized copy so `\bbrowse\b`
   matched `browse_web`, but never split case transitions, so `browseWeb` matched nothing.

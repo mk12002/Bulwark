@@ -1,7 +1,7 @@
 # Bulwark — Usage Guide
 
-*The security stack for agentic AI: Airlock scans the parts, Warden scans the assembly, Manifest
-inventories it all.* This is the practical, end-to-end guide — install, every command, output formats,
+*The security stack for agentic AI: Bartizan scans the parts, Keepward audits the assembly, Muniment
+records it all.* This is the practical, end-to-end guide — install, every command, output formats,
 CI, configuration, and how the pieces compose.
 
 - New here? Read this top to bottom.
@@ -12,43 +12,59 @@ CI, configuration, and how the pieces compose.
 
 ## 1. Install
 
-Requires **Python 3.11+**. The repo is a monorepo of five packages installed editable.
+Requires **Python 3.11+**.
+
+```bash
+pip install bulwarkai          # everything: the `bulwark` front door + all three tools
+```
+
+That gives you four CLIs: **`bulwark`**, **`bartizan`**, **`keepward`**, **`muniment`**. Or install a
+single tool with its one-word name:
+
+```bash
+pip install bartizan           # the parts: models, MCP servers, tool-specs, skills & agent context
+pip install keepward           # the assembly: agent least-privilege
+pip install muniment           # the system: AI-BOM + governance ("muniment[risk]" folds in the other two)
+```
+
+Extras: `bartizan[model]` (Hugging Face Hub fetch), `bartizan[mcp]` (live MCP scanning),
+`bartizan[ai]`, `muniment[osv]` (live vulnerability lookups). `bulwarkai` includes the model, MCP, and
+risk extras already.
+
+From a checkout (all five packages, editable, with dev tools):
 
 ```bash
 git clone https://github.com/mk12002/Bulwark && cd Bulwark
 python -m venv .venv && . .venv/Scripts/activate      # Windows; use .venv/bin/activate on macOS/Linux
-pip install -r requirements.txt                        # installs all five packages with dev extras
-```
-
-This gives you four CLIs on your PATH: **`bulwark`**, **`airlock`**, **`warden`**, **`manifest`**.
-
-Install a single tool standalone instead:
-
-```bash
-pip install -e packages/bulwark-core
-pip install -e "packages/airlock[model,mcp]"           # extras: model (HF Hub), mcp (MCP SDK), ai
-pip install -e packages/warden
-pip install -e "packages/manifest[osv]"                # extra: osv (live vuln lookups)
+pip install -r requirements.txt
 ```
 
 Verify:
 
 ```bash
-bulwark version        # bulwark 0.1.0 (airlock 0.1.0, warden 0.1.0, manifest 0.1.0)
+bulwark version        # bulwark 0.3.0 (bartizan 0.3.0, keepward 0.3.0, muniment 0.3.0)
 ```
+
+> **Renamed in 0.3.0.** The tools were called Airlock, Warden, and Manifest. Those names belong to
+> existing security vendors (Airlock Digital, Warden AI, Manifest Cyber) and to unrelated packages on
+> PyPI, so they were replaced with names that are unused in the market and free on PyPI. Environment
+> variables and config files moved with them (`AIRLOCK_*` → `BARTIZAN_*`, `airlock.toml` →
+> `bartizan.toml`, `~/.airlock` → `~/.bartizan`, and likewise for Keepward and Muniment).
 
 ---
 
 ## 2. The 60-second tour
 
 ```bash
-# The whole suite in one command: inventory a project, fold in Airlock/Warden risk, govern it.
-bulwark scan ./my-ai-project
+bulwark scan                    # audit every AI agent client on THIS machine (Claude Code/Desktop,
+                                #   Cursor, VS Code, Windsurf, Gemini CLI, Codex, Zed, Cline, Continue)
+bulwark scan ./my-ai-project    # the whole suite on a project: inventory + risk + governance
 
-# Or drive each layer directly:
-airlock  scan model    hf:org/name          # is this model/part safe?
-warden   audit agent.yaml --recommend        # does this agent have too much power?
-manifest scan ./project --scan-risk --govern # what is my system made of, and is it governable?
+bulwark context .               # are the skills / CLAUDE.md / hooks / MCP configs safe?
+bulwark model hf:org/name       # is this model safe?
+bulwark audit .mcp.json         # does this agent have too much power?
+bulwark bom ./project           # what is my system made of, and is it governable?
+bulwark lock --verify           # has anything I reviewed silently changed?
 ```
 
 Every tool is **deterministic-first** (fully useful with zero AI), **defensive-only** (it detects and
@@ -57,40 +73,62 @@ SARIF).
 
 ---
 
-## 3. `bulwark` — the meta-CLI
+## 3. `bulwark` — the front door
 
-One front door. Each tool is mounted as a subcommand with its flags unchanged, plus a whole-system
-`scan`.
+Short verbs for everyday tasks — each is the tool's own command, so every flag is identical:
+
+| `bulwark …` | is the same as |
+| --- | --- |
+| `bulwark context [PATH]` | `bartizan scan context [PATH]` |
+| `bulwark model TARGET` | `bartizan scan model TARGET` |
+| `bulwark mcp TARGET` | `bartizan scan mcp TARGET` |
+| `bulwark tools FILE` | `bartizan scan toolspec FILE` |
+| `bulwark lock [--verify]` | `bartizan lock [--verify]` |
+| `bulwark audit FILE` | `keepward audit FILE` |
+| `bulwark bom PROJECT` | `muniment scan PROJECT` |
+| `bulwark scan [PROJECT]` | the machine audit, or `muniment scan --scan-risk --govern` |
+| `bulwark hook KIND FILES…` | the pre-commit entry point (any number of files) |
+
+The full tools are mounted too (`bulwark bartizan …`, `bulwark keepward …`, `bulwark muniment …`).
 
 ```bash
-bulwark airlock  scan model hf:org/name      # == airlock scan model ...
-bulwark warden   audit agent.yaml            # == warden audit ...
-bulwark manifest scan ./project              # == manifest scan ...
-
-bulwark scan ./project                       # full pipeline = manifest scan --scan-risk --govern
+bulwark scan                               # machine audit: every agent client on this computer
+bulwark scan ./project                     # full pipeline = muniment scan --scan-risk --govern
 bulwark scan ./project --format cyclonedx --fail-on high
 bulwark version
 ```
 
 `bulwark scan` options: `--format terminal|cyclonedx|spdx|json|html|sarif|md`, `--fail-on SEV`,
-`--offline`, `--ai`.
+`--offline`, `--ai`, `--quiet`.
+
+**`bulwark scan` with no project is the machine audit.** It finds every agent client's user-level
+configuration and runs, statically:
+
+- **Bartizan's context scanner** over each MCP config, agent settings file (hooks, permission modes,
+  endpoint overrides), context file, skill, slash command, sub-agent, and plugin hook;
+- **Keepward** over each MCP config as an assembly — with its catalog of well-known servers it infers
+  what each server can do, so a config that wires an inbox server next to a fetch server is reported
+  as an attacker-triggerable exfiltration flow without connecting to either.
+
+No MCP server is started and nothing is executed. Supported formats: `terminal|json|html|sarif`.
 
 ---
 
-## 4. Airlock — scan the parts
+## 4. Bartizan — scan the parts
 
 Audits untrusted third-party components **before** they enter the agent environment: **model
-artifacts**, **MCP servers**, and **agent tool-specs**.
+artifacts**, **MCP servers**, **agent tool-specs**, and **agent context** — skills, instruction files,
+agent settings, and MCP client configs.
 
 ### 4.1 Scan a model
 
 ```bash
-airlock scan model ./path/to/model           # a local dir or file
-airlock scan model hf:org/name               # fetch from the HuggingFace Hub (public repos, no key)
-airlock scan model hf:org/name@a1b2c3d       # PIN to an immutable revision (reproducible scan)
-airlock scan model model.bin --format json --fail-on high
-airlock scan model ./m --baseline prev.json  # report only findings NEW since prev.json
-airlock scan model ./m --strict              # allowlist mode: flag imports outside the ML allowlist
+bartizan scan model ./path/to/model           # a local dir or file
+bartizan scan model hf:org/name               # fetch from the HuggingFace Hub (public repos, no key)
+bartizan scan model hf:org/name@a1b2c3d       # PIN to an immutable revision (reproducible scan)
+bartizan scan model model.bin --format json --fail-on high
+bartizan scan model ./m --baseline prev.json  # report only findings NEW since prev.json
+bartizan scan model ./m --strict              # allowlist mode: flag imports outside the ML allowlist
 ```
 
 **Pin your `hf:` targets.** Without `@revision` a Hub reference resolves against a mutable git
@@ -111,22 +149,22 @@ Options: `--format terminal|json|html|sarif`, `--fail-on SEV`, `--baseline PATH`
 `--quiet`. **`--strict`** enables a Fickling-style **allowlist**: any pickle import from a module
 outside the expected ML set (torch/numpy/collections/…) is surfaced (M3) — catching novel callables a
 denylist has never seen. Off by default to stay noise-free; also settable via `strict_allowlist` in
-`airlock.toml`.
+`bartizan.toml`.
 
 ### 4.2 Scan an MCP server
 
 ```bash
-airlock scan mcp "python server.py"          # a stdio command
-airlock scan mcp "npx -y @scope/mcp-server"  # any stdio launcher
-airlock scan mcp https://host/sse            # an SSE/HTTP endpoint
+bartizan scan mcp "python server.py"          # a stdio command
+bartizan scan mcp "npx -y @scope/mcp-server"  # any stdio launcher
+bartizan scan mcp https://host/sse            # an SSE/HTTP endpoint
 ```
 
 > ⚠️ **Scanning a stdio server starts it.** The protocol has no way to list a stdio server's tools
-> without running it, so the server's own startup code executes with your privileges. Airlock never
+> without running it, so the server's own startup code executes with your privileges. Bartizan never
 > *invokes* a tool — there is no `tools/call` anywhere in the codebase — but it cannot prevent module
 > import. Scan untrusted servers in a container or VM, or prefer the fully static
-> `airlock scan toolspec` path (§4.3), which spawns nothing. The CLI prints this warning on the stdio
-> path. Enumeration is bounded by `AIRLOCK_LIMIT_CONNECT_TIMEOUT` (default 20s), so an unresponsive
+> `bartizan scan toolspec` path (§4.3), which spawns nothing. The CLI prints this warning on the stdio
+> path. Enumeration is bounded by `BARTIZAN_LIMIT_CONNECT_TIMEOUT` (default 20s), so an unresponsive
 > server cannot hang a scan.
 
 Finds **P1–P9**: tool poisoning, injection via output, hidden/obfuscated unicode, over-permissioned
@@ -135,38 +173,96 @@ tools, cross-tool exfiltration paths, secret leakage, rug-pull/TOFU, transport/a
 ### 4.3 Scan a tool-spec
 
 ```bash
-airlock scan toolspec tools.json             # OpenAI / Anthropic / Bedrock / LangChain tool defs
+bartizan scan toolspec tools.json             # OpenAI / Anthropic / Bedrock / LangChain tool defs
 ```
 
-### 4.4 Empirical study over many targets
+### 4.4 Scan agent context: skills, CLAUDE.md, hooks, MCP configs
 
 ```bash
-python packages/airlock/scripts/build_corpus.py    # download a real tiny-model corpus (optional)
-airlock study datasets/corpus.txt --format markdown --out study.md
+bartizan scan context .                       # a repository (default: current directory)
+bartizan scan context ~/.claude/skills/foo    # one skill before you install it
+bartizan scan context AGENTS.md               # a single file
+bartizan scan local                           # every agent client on this machine (user scope)
+bartizan scan local --project .               # …plus the current repository
+```
+
+What it reads — everything an agent treats as *trusted instruction* or that its client *executes*:
+
+| Artifact | Examples |
+|---|---|
+| Context files | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/*.mdc`, `.claude/commands/*.md`, `.claude/agents/*.md` |
+| Skills | every `SKILL.md` and **every file the skill ships** (scripts, bytecode, binaries, `package.json`) |
+| Agent settings | `.claude/settings*.json` (hooks, `permissions`, `env`, `apiKeyHelper`), `.vscode/settings.json` (`chat.tools.autoApprove`), `.gemini/settings.json`, `.codex/config.toml` |
+| MCP client configs | `.mcp.json`, `.vscode/mcp.json`, `claude_desktop_config.json`, Cursor/Windsurf/Cline/Zed/Codex configs — **analyzed statically, no server is started** |
+
+Finds **S1–S8** — instruction injection, hidden content (invisible unicode, homoglyphs, HTML comments,
+base64 payloads — decoded and re-scanned), dangerous commands (pipe-to-shell, decode-and-exec, reverse
+shells), credential access and exfiltration (incl. markdown-image exfil), persistence and context
+self-propagation, unsafe agent configuration (repository hooks, permission bypass, unrestricted shell
+allow-rules, API endpoint overrides), the inspection–execution gap in skill bundles (`.pyc`, binaries,
+`.pth`, install hooks), and skill manifest hygiene — plus **P4/P6/P7/P8** on MCP launch lines
+(filesystem servers rooted at `/`, inline credentials, unpinned `npx -y` packages, plaintext remotes,
+`--privileged` containers).
+
+**Evasion-resistant by construction.** Every line is matched in canonical form — NFKC, invisible
+characters stripped, Cyrillic/Greek lookalikes folded, letter-spacing collapsed — so a rule written for
+`ignore previous instructions` also fires on `іgnore previous instru<U+200B>ctions` (a Cyrillic `і` and a
+zero-width space) and `i g n o r e …`. Evidence shows the line *as written*, with invisible characters
+rendered as `⟨U+200B⟩`.
+
+**Precision on real data.** On a developer machine with 76 installed skills, 16 MCP configs and 560+
+context files (including the official plugin marketplace), the scanner reports one finding — a genuine
+unrestricted-shell grant in an example plugin. Instruction rules read a *quote-masked* view of each
+line, so security guidance that quotes an attack (text such as: *a phrase like “ignore previous instructions” is
+data*) is not itself flagged; negated guidance ("never turn off the sandbox") is suppressed by each
+rule's `unless:` clause. A regression suite pins both sides (`tests/test_context_precision.py`).
+
+### 4.5 Lock the agent supply chain: `bartizan lock`
+
+```bash
+bartizan lock                                 # write bulwark.lock for the current repository
+git add bulwark.lock                         # commit it with the project
+bartizan lock --verify                        # in CI: fail if anything changed since it was locked
+bartizan lock --verify --format sarif         # …as code-scanning alerts
+```
+
+`bulwark.lock` pins the SHA-256 of every skill file, context file, and agent settings file, plus the
+**launch identity** of every MCP server (command, args, URL, transport, and the *names* of env vars and
+headers — never their values, so no secret enters the lockfile; rotating a token is not drift).
+Hashes are line-ending independent. `--verify` reports **P7** findings: `P7-lock-changed` (HIGH),
+`P7-lock-added` (MEDIUM), `P7-lock-removed` (LOW); the default gate is `--fail-on medium`. Re-run
+`bartizan lock` after reviewing an intended change.
+
+### 4.6 Empirical study over many targets
+
+```bash
+python packages/bartizan/scripts/build_corpus.py    # download a real tiny-model corpus (optional)
+bartizan study datasets/corpus.txt --format markdown --out study.md
 ```
 
 `corpus.txt` is one `kind target` per line (`model ./path`, `mcp "cmd"`, …). Produces prevalence,
 category/severity histograms, and top rules with reproducibility metadata.
 
-### 4.5 Rules
+### 4.7 Rules
 
 ```bash
-airlock rules list                           # all 42 rules
-airlock rules show M1-shell-exec-callable     # one rule's detail
-airlock rules stats                           # by target/category/severity
-airlock rules lint                            # validate packs: schema, categories, AND signal names
-airlock rules update --from <feed>            # install validated community rule packs
+bartizan rules list                           # all 91 rules
+bartizan rules show M1-shell-exec-callable     # one rule's detail
+bartizan rules stats                           # by target/category/severity
+bartizan rules lint                            # validate packs: schema, categories, AND signal names
+bartizan rules update --from <feed>            # install validated community rule packs
 
-airlock rules debug model ./m                 # dump the signal bundle, no rules applied
-airlock rules debug mcp "python server.py" --signal tool.
-airlock rules debug toolspec tools.json
+bartizan rules debug model ./m                 # dump the signal bundle, no rules applied
+bartizan rules debug mcp "python server.py" --signal tool.
+bartizan rules debug toolspec tools.json
+bartizan rules debug context . --signal agent.
 ```
 
 **`rules lint` validates signal names.** Every other class of rule error fails loudly at load — an
 unregistered category, an unknown predicate, an invalid regex, a duplicate id. A mistyped
 `match.signal` was the one that failed *silently*: no rule matched, nothing errored, and the
 detection was simply absent. Each tool now declares the signals its analyzers emit, and lint rejects
-a rule referencing anything outside that set. `warden rules lint` and `manifest rules lint` do the
+a rule referencing anything outside that set. `keepward rules lint` and `muniment rules lint` do the
 same.
 
 **`rules debug` is the first move when a rule stops firing.** It prints every signal the analyzers
@@ -175,7 +271,7 @@ is missing or whether the rule's `match.signal` simply does not match what was e
 
 ---
 
-## 5. Warden — scan the assembly
+## 5. Keepward — scan the assembly
 
 Audits an *assembled* agent for excessive agency: given how you wired its tools, scopes, system
 prompt, MCP servers, and autonomy, does it hold more power than its job needs?
@@ -183,11 +279,13 @@ prompt, MCP servers, and autonomy, does it hold more power than its job needs?
 ### 5.1 Audit
 
 ```bash
-warden audit agent.yaml                       # a manifest YAML/JSON
-warden audit claude_desktop_config.json       # an MCP client config
-warden audit langchain_agent.py               # a LangChain/LangGraph file (static parse)
-warden audit crew/agents.yaml                 # a CrewAI crew
-warden audit assistant.json                   # an OpenAI Assistants config
+keepward audit agent.yaml                       # a manifest YAML/JSON
+keepward audit claude_desktop_config.json       # an MCP client config (any client dialect)
+keepward audit .vscode/mcp.json                 # VS Code "servers" (JSONC, comments allowed)
+keepward audit ~/.codex/config.toml             # Codex [mcp_servers.*] (TOML)
+keepward audit langchain_agent.py               # a LangChain/LangGraph file (static parse)
+keepward audit crew/agents.yaml                 # a CrewAI crew
+keepward audit assistant.json                   # an OpenAI Assistants config
 ```
 
 Finds **A1–A10**: excessive tool scope, ⭐ toxic tool combinations (sensitive-source → egress-sink
@@ -195,13 +293,24 @@ graph), missing human gates, over-broad prompt authority, open egress, embedded 
 data access, unsandboxed exec, unscanned parts, no runaway guards. Reports a transparent **agency
 score (0–100)** in the header.
 
+**MCP client configs are analyzed without connecting.** A client config names servers, not tools,
+but what the common servers can do is public knowledge. Keepward's server catalog
+(`keepward/catalog.py`) maps well-known servers — filesystem, git, GitHub/GitLab, browsers, fetch, web
+search, email, chat, shells, code runners, databases, secret managers, cloud, payments, docs/ticketing,
+memory — to the capabilities they grant, and adds one *inferred* tool per recognized server
+(labelled `inferred from MCP server …`). So `github` + `fetch` in one `.mcp.json` is reported as the
+CRITICAL **A2 injectable exfiltration flow** (untrusted issue → private repo → public egress), and a
+filesystem server rooted at `/` gets a wildcard scope. Agent-definition checks that the user cannot
+act on in a client app (A4 missing system prompt, A10 runaway guards) are skipped for client configs.
+Unknown servers still raise A9; `--scan-parts` enumerates their real tools.
+
 Key options:
 
 ```bash
-warden audit agent.yaml --recommend           # ALSO rewrite it to least-privilege + show a diff
-warden audit agent.yaml --scan-parts          # ALSO run Airlock on each MCP server it wires in
-warden audit agent.yaml --profile permissive  # posture: strict | balanced (default) | permissive
-warden audit agent.yaml --format sarif --fail-on high
+keepward audit agent.yaml --recommend           # ALSO rewrite it to least-privilege + show a diff
+keepward audit agent.yaml --scan-parts          # ALSO run Bartizan on each MCP server it wires in
+keepward audit agent.yaml --profile permissive  # posture: strict | balanced (default) | permissive
+keepward audit agent.yaml --format sarif --fail-on high
 ```
 
 **Policy profiles** set how strict the audit is without rewriting a finding's real severity:
@@ -215,42 +324,44 @@ warden audit agent.yaml --format sarif --fail-on high
 ### 5.2 Inspect the normalized spec
 
 ```bash
-warden import agent.yaml                       # print the normalized AgentSpec (debug importers)
-warden rules list | lint
+keepward import agent.yaml                       # print the normalized AgentSpec (debug importers)
+keepward rules list | lint
 ```
 
 ---
 
-## 6. Manifest — inventory the whole system
+## 6. Muniment — inventory the whole system
 
 Discovers every component in an AI project, resolves provenance/license/vulns, attaches risk from
-Airlock + Warden, and emits a standards-based AI-BOM plus governance.
+Bartizan + Keepward, and emits a standards-based AI-BOM plus governance.
 
 ### 6.1 Scan a project
 
 ```bash
-manifest scan ./project                                  # terminal summary
-manifest scan ./project --format cyclonedx > bom.json    # CycloneDX 1.5 ML-BOM (agent components incl.)
-manifest scan ./project --format spdx > bom.spdx.json    # SPDX 2.3
-manifest scan ./project --format vex > vex.json          # CycloneDX VEX (detected vulns, exploitable)
-manifest scan ./project --scan-risk                      # fold in Airlock/Warden findings (B5)
-manifest scan ./project --scan-risk --govern             # + NIST AI RMF + EU AI Act + risk register
-manifest scan ./project --format md --govern             # human governance report
-manifest scan ./project --online                         # use the live OSV API (default is offline seed)
+muniment scan ./project                                  # terminal summary
+muniment scan ./project --format cyclonedx > bom.json    # CycloneDX 1.5 ML-BOM (agent components incl.)
+muniment scan ./project --format spdx > bom.spdx.json    # SPDX 2.3
+muniment scan ./project --format vex > vex.json          # CycloneDX VEX (detected vulns, exploitable)
+muniment scan ./project --scan-risk                      # fold in Bartizan/Keepward findings (B5)
+muniment scan ./project --scan-risk --govern             # + NIST AI RMF + EU AI Act + risk register
+muniment scan ./project --format md --govern             # human governance report
+muniment scan ./project --online                         # use the live OSV API (default is offline seed)
 ```
 
-Discovers: models · datasets · MCP servers · prompts · tools · dependencies · **notebooks** (`.ipynb`) ·
-**agents** (agent-manifest / OpenAI-Assistants / CrewAI configs → `agent` components with autonomy +
-wired tools).
+Discovers: models · datasets · MCP servers (every client dialect: `.mcp.json`, `.vscode/mcp.json`,
+Codex TOML, Zed, …) · prompts · tools · dependencies · **notebooks** (`.ipynb`) · **agents**
+(agent-manifest / OpenAI-Assistants / CrewAI configs → `agent` components with autonomy + wired tools)
+· **skills** (`SKILL.md` bundles → `skill` components with their `allowed-tools`) · **agent context**
+(`CLAUDE.md`, `AGENTS.md`, `.cursorrules`… → `prompt` components, `kind="agent-context"`).
 Finds **B1–B9**: unpinned/undeclared, missing provenance, license risk, OSV-known vulns, ⭐ high-risk
-component (imported from Airlock/Warden), dataset gaps, secret exposure, untracked prompts, control
+component (imported from Bartizan/Keepward), dataset gaps, secret exposure, untracked prompts, control
 gaps.
 
 ### 6.2 Components & drift
 
 ```bash
-manifest components ./project                  # list discovered components
-manifest diff ./v1 ./v2                        # AI-BOM drift (added/removed/changed); exits non-zero on change
+muniment components ./project                  # list discovered components
+muniment diff ./v1 ./v2                        # AI-BOM drift (added/removed/changed); exits non-zero on change
 ```
 
 ---
@@ -265,29 +376,44 @@ Every scanner shares the same renderers:
 | `json` | the full `ScanResult` (+ AgentSpec / AIBOM in meta) |
 | `html` | a shareable report |
 | `sarif` | GitHub/GitLab code scanning |
-| `cyclonedx` / `spdx` / `vex` / `md` | Manifest only — BOMs, VEX, + governance |
+| `cyclonedx` / `spdx` / `vex` / `md` | Muniment only — BOMs, VEX, + governance |
 
 **Gate a build** with `--fail-on`: exit is non-zero when any finding is at or above the threshold.
 
 ```bash
-airlock  scan model hf:org/name --format sarif --fail-on high > airlock.sarif
-warden   audit agent.yaml --fail-on high
-manifest scan ./project --scan-risk --fail-on critical
+bartizan scan model hf:org/name --format sarif --fail-on high > bartizan.sarif
+keepward audit agent.yaml --fail-on high
+muniment scan ./project --scan-risk --fail-on critical
 ```
 
-**GitHub Actions** (Airlock ships a composite action, `packages/airlock/action.yml`):
+**GitHub Actions** (Bartizan ships a composite action, `packages/bartizan/action.yml`):
 
 ```yaml
-- uses: ./packages/airlock
-  with: { scan-type: model, target: hf:org/name, format: sarif, output: airlock.sarif, fail-on: high }
+- uses: ./packages/bartizan
+  with: { scan-type: model, target: hf:org/name, format: sarif, output: bartizan.sarif, fail-on: high }
 - uses: github/codeql-action/upload-sarif@v3
-  with: { sarif_file: airlock.sarif }
+  with: { sarif_file: bartizan.sarif }
 ```
 
-**Pre-commit** (`.pre-commit-hooks.yaml` provides `airlock-scan-model`, `airlock-scan-toolspec`,
-`warden-audit`).
+Scan a repository's agent context and enforce its lockfile on every pull request:
 
-**Baseline / waivers** (Airlock): `--baseline prev.json` reports only regressions; `airlock.toml`
+```yaml
+- uses: ./packages/bartizan            # or mk12002/Bulwark/packages/bartizan@v0.3.0
+  with: { scan-type: context, target: ".", format: sarif, output: context.sarif, fail-on: high }
+- uses: github/codeql-action/upload-sarif@v3
+  with: { sarif_file: context.sarif }
+- run: bartizan lock --verify          # fails on any change to a locked skill / config / setting
+```
+
+Context findings carry line numbers, so code scanning annotates the exact line in the pull request.
+Every action input is passed to the shell through `env:` (never `${{ }}` interpolation inside
+`run:`), and `scan-type`/`format`/`version` are validated — the action is not a script-injection
+vector for the workflow that adopts it.
+
+**Pre-commit** (`.pre-commit-hooks.yaml` provides `bartizan-scan-model`, `bartizan-scan-toolspec`,
+`bartizan-scan-context`, `bartizan-lock-verify`, `keepward-audit`).
+
+**Baseline / waivers** (Bartizan): `--baseline prev.json` reports only regressions; `bartizan.toml`
 `suppress_rules` / `suppress_paths` mute advisory noise (suppressed counts still reported).
 
 ---
@@ -300,18 +426,18 @@ output is tagged `source="ai"`.
 
 Two switches are required: `[ai].enabled = true` in config **and** the `--ai` flag. Default provider is
 a **local Ollama** server (no key, no egress). OpenAI-compatible and Anthropic providers are supported;
-keys are read only from env (e.g. `AIRLOCK_AI_API_KEY`), never from disk — `AIConfig` deliberately has
+keys are read only from env (e.g. `BARTIZAN_AI_API_KEY`), never from disk — `AIConfig` deliberately has
 no `api_key` field, so there is nowhere in a file to put one.
 
 ```bash
-# airlock.toml
+# bartizan.toml
 [ai]
 enabled = true
 provider = "ollama"
 max_findings_to_enrich = 25
 
-export AIRLOCK_AI_API_KEY=...                  # only for openai_compat / anthropic
-airlock scan mcp "python server.py" --ai
+export BARTIZAN_AI_API_KEY=...                  # only for openai_compat / anthropic
+bartizan scan mcp "python server.py" --ai
 ```
 
 `max_findings_to_enrich` bounds **every** provider call — semantic recall, per-finding triage, the
@@ -335,11 +461,11 @@ Environment beats the file deliberately: env is the operator's channel (CI, cont
 committed config file may be controlled by the very repository being scanned and must never be able
 to weaken a pipeline's settings.
 
-Each tool reads its own file from the working directory — `airlock.toml`, `warden.toml`,
-`manifest.toml` — and each has its own env prefix. Nested keys use a double underscore.
+Each tool reads its own file from the working directory — `bartizan.toml`, `keepward.toml`,
+`muniment.toml` — and each has its own env prefix. Nested keys use a double underscore.
 
 ```toml
-# airlock.toml
+# bartizan.toml
 fail_on = "high"
 output_format = "terminal"
 strict_allowlist = false
@@ -353,24 +479,24 @@ base_url = "http://localhost:11434"
 ```
 
 ```bash
-AIRLOCK_FAIL_ON=critical airlock scan model ./m     # env overrides the file
-AIRLOCK_AI__ENABLED=true airlock scan mcp "..." --ai  # nested key: double underscore
-WARDEN_PROFILE=permissive warden audit agent.yaml
+BARTIZAN_FAIL_ON=critical bartizan scan model ./m     # env overrides the file
+BARTIZAN_AI__ENABLED=true bartizan scan mcp "..." --ai  # nested key: double underscore
+KEEPWARD_PROFILE=permissive keepward audit agent.yaml
 ```
 
 **Resource limits** are environment-only and bound every parse (see §11):
 
 | Variable | Default | Bounds |
 | --- | --- | --- |
-| `AIRLOCK_LIMIT_PICKLE_OPCODES` | 2,000,000 | pickle opcode flood |
-| `AIRLOCK_LIMIT_ARCHIVE_MEMBERS` | 20,000 | archive member flood |
-| `AIRLOCK_LIMIT_UNCOMPRESSED_BYTES` | 4 GiB | zip bomb (absolute) |
-| `AIRLOCK_LIMIT_COMPRESSION_RATIO` | 100.0 | zip bomb (ratio) |
-| `AIRLOCK_LIMIT_MEMBER_BYTES` | 512 MiB | per-member parse |
-| `AIRLOCK_LIMIT_NESTED_BLOB_BYTES` | 8 MiB | base64 expansion |
-| `AIRLOCK_LIMIT_MAX_FILES` | 100,000 | files enumerated in a target tree |
-| `AIRLOCK_LIMIT_CONNECT_TIMEOUT` | 20.0 | seconds for a live MCP scan |
-| `AIRLOCK_STATE_DIR` | `~/.airlock` | rug-pull baseline store (set it in CI) |
+| `BARTIZAN_LIMIT_PICKLE_OPCODES` | 2,000,000 | pickle opcode flood |
+| `BARTIZAN_LIMIT_ARCHIVE_MEMBERS` | 20,000 | archive member flood |
+| `BARTIZAN_LIMIT_UNCOMPRESSED_BYTES` | 4 GiB | zip bomb (absolute) |
+| `BARTIZAN_LIMIT_COMPRESSION_RATIO` | 100.0 | zip bomb (ratio) |
+| `BARTIZAN_LIMIT_MEMBER_BYTES` | 512 MiB | per-member parse |
+| `BARTIZAN_LIMIT_NESTED_BLOB_BYTES` | 8 MiB | base64 expansion |
+| `BARTIZAN_LIMIT_MAX_FILES` | 100,000 | files enumerated in a target tree |
+| `BARTIZAN_LIMIT_CONNECT_TIMEOUT` | 20.0 | seconds for a live MCP scan |
+| `BARTIZAN_STATE_DIR` | `~/.bartizan` | rug-pull baseline store (set it in CI) |
 
 ---
 
@@ -378,14 +504,21 @@ WARDEN_PROFILE=permissive warden audit agent.yaml
 
 ```
 bulwark scan ./project
-  └─ manifest scan --scan-risk --govern
-       ├─ discovers models · datasets · MCP · prompts · tools · deps · notebooks
-       ├─ for each model / MCP component → runs AIRLOCK  → its M*/P* findings attach as B5
-       ├─ for each agent assembly        → runs WARDEN   → its A*  findings attach as B5
+  └─ muniment scan --scan-risk --govern
+       ├─ discovers models · datasets · MCP · prompts · tools · deps · notebooks · skills · context
+       ├─ for each model / MCP component → runs BARTIZAN  → its M*/P* findings attach as B5
+       ├─ for each agent assembly        → runs KEEPWARD   → its A*  findings attach as B5
+       ├─ over the project's context     → runs BARTIZAN  → S*/P* findings attach to the skill,
+       │                                    context-file, MCP-server, or agent-config component
        └─ emits CycloneDX/SPDX AI-BOM + NIST AI RMF + EU AI Act + risk register
+
+bulwark scan                (no project: the machine audit)
+  ├─ finds every agent client's user-level config, skills, hooks, and context
+  ├─ BARTIZAN context scanner over all of it (S1–S8, P4/P6/P7/P8)
+  └─ KEEPWARD over each MCP config, using the server catalog to find toxic flows
 ```
 
-`warden audit --scan-parts` composes one level down: Warden runs Airlock on the MCP servers an agent
+`keepward audit --scan-parts` composes one level down: Keepward runs Bartizan on the MCP servers an agent
 wires in, turning the A9 "unscanned parts" advisory into concrete part-level findings.
 
 ---
@@ -395,12 +528,12 @@ wires in, turning the A9 "unscanned parts" advisory into concrete part-level fin
 ```bash
 python check.py            # ruff + mypy + pytest across all 5 packages (each with its own config)
 python check.py --fast     # skip mypy
-python check.py airlock    # one package
+python check.py bartizan    # one package
 nox                        # same gate via nox, if installed
 ```
 
 Detection lives in **YAML rule packs** under each tool's `rules/` — add a rule pack, ship a benign
-fixture + a test, open a PR. See `packages/airlock/CONTRIBUTING.md` for the rule schema, signal
+fixture + a test, open a PR. See `packages/bartizan/CONTRIBUTING.md` for the rule schema, signal
 catalog, and predicate reference.
 
 ---
@@ -409,8 +542,12 @@ catalog, and predicate reference.
 
 Bulwark is a **defensive** project. It *detects and reports* risk; it never executes the artifacts it
 scans — no `pickle.load`, no `torch.load`, no importing repo code, no invoking MCP tools; models are
-inspected via static opcode disassembly, configs via static parsing. Every test fixture that simulates
-a malicious artifact uses **benign, inert markers** only (e.g. an `echo` of a sentinel string).
+inspected via static opcode disassembly, configs via static parsing; MCP client configs, hooks, and
+skill scripts are *read*, never launched. Every test fixture that simulates a malicious artifact uses
+**benign, inert markers** only (e.g. an `echo` of a sentinel string; hosts under the reserved
+`.invalid` TLD). Agent-context fixtures (a poisoned `AGENTS.md`, a malicious `SKILL.md`) are **built at
+test time into a temp directory** rather than committed — a poisoned instruction file in the
+repository would be read by the coding agents working on it.
 
 A scanner that ingests hostile files must not become the attack, so the controls are layered:
 
@@ -418,7 +555,7 @@ A scanner that ingests hostile files must not become the attack, so the controls
 | --- | --- |
 | **Never execute** | `pickletools.genops` not `pickle.load`; `ast.literal_eval` not `eval`; `yaml.safe_load` not `yaml.load`; configs parsed as data; LangChain files regex-parsed, never imported; `tools/list` only, never `tools/call` |
 | **Never extract** | archives are analysed from the central directory; the rule feed is the one writer, with resolved-path containment, a `.yaml` allowlist, size caps, and streamed copies |
-| **Bound everything** | opcodes, archive members, compression ratio, per-member and total size, nested blobs, regex input, evidence length, **files walked**, and **connection time** — all named limits with `AIRLOCK_LIMIT_*` overrides |
+| **Bound everything** | opcodes, archive members, compression ratio, per-member and total size, nested blobs, regex input, evidence length, **files walked**, and **connection time** — all named limits with `BARTIZAN_LIMIT_*` overrides |
 | **Contain traversal** | directory walks resolve each entry and require it to stay under the scan root, so a symlink to `/` cannot turn a scan into a filesystem traversal |
 | **Fail safe** | every parser catches its errors and records them; a malformed artifact yields a partial result, never a crash — a crash-on-malformed-input scanner is itself a DoS vector |
 | **Output safety** | HTML autoescape is *forced* on (the `.j2` suffix would slip past `select_autoescape`), evidence is truncated, BOM output is ASCII-safe |

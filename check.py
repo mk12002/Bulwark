@@ -7,7 +7,7 @@ mypy from the repo root reads the wrong config and mis-reports cross-tool import
 
     python check.py            # ruff + mypy + pytest, all packages
     python check.py --fast     # ruff + pytest only (skip mypy)
-    python check.py airlock    # only the named package(s)
+    python check.py bartizan    # only the named package(s)
 
 Exit code is non-zero if any step fails; a summary table prints at the end.
 """
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PACKAGES = ["bulwark-core", "airlock", "warden", "manifest", "bulwark"]
+PACKAGES = ["bulwark-core", "bartizan", "keepward", "muniment", "bulwarkai"]
 # Import package (directory to type-check) differs from the distribution name.
 # Packages use a src/ layout, so the module lives at src/<import name>.
 IMPORT_DIR = {"bulwark-core": "bulwark_core"}

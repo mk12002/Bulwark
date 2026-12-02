@@ -1,0 +1,110 @@
+name: "Bartizan Scan"
+description: "Scan ML models, MCP servers, tool-specs, and agent skills/context for AI supply-chain risks (SARIF/CI)."
+author: "Bulwark contributors"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  scan-type:
+    description: "What to scan: 'model', 'mcp', 'toolspec', or 'context' (skills, CLAUDE.md/AGENTS.md, agent settings, MCP configs)."
+    required: true
+  target:
+    description: >-
+      Scan target. model: a local path or 'hf:org/name'. mcp: a server command (stdio)
+      or an sse/http URL. toolspec: a tool-definition file. context: a file or directory
+      (e.g. '.' to scan the repository's skills, context files, and agent settings).
+    required: true
+  format:
+    description: "Report format: terminal | json | html | sarif."
+    required: false
+    default: "sarif"
+  output:
+    description: "File to write the report to (for json/html/sarif formats)."
+    required: false
+    default: "bartizan-results.sarif"
+  fail-on:
+    description: "Exit non-zero if any finding is at or above this severity (info|low|medium|high|critical)."
+    required: false
+    default: "high"
+  version:
+    description: >-
+      Optional pip version specifier for Bartizan (e.g. '==0.3.0'). When empty, the
+      action installs Bartizan from its own checked-out source.
+    required: false
+    default: ""
+
+outputs:
+  results-file:
+    description: "Path to the written report file."
+    value: ${{ inputs.output }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    # Every input reaches the shell through `env:`, never through `${{ }}` interpolation
+    # inside `run:`. Interpolation pastes the raw string into the script *before* bash
+    # parses it, so a target such as `x"; curl … | sh; "` would execute — a script-
+    # injection hole (GitHub Security Lab: "untrusted input"). A security scanner's own
+    # action must not be the weakest link in the pipeline that adopts it.
+    - name: Install Bartizan
+      shell: bash
+      env:
+        BARTIZAN_VERSION_SPEC: ${{ inputs.version }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        if [ -n "$BARTIZAN_VERSION_SPEC" ]; then
+          # Only a bare PEP 440 specifier is accepted — no extras, URLs, or options.
+          if ! printf '%s' "$BARTIZAN_VERSION_SPEC" | grep -Eq '^(==|>=|<=|~=|!=|>|<)[0-9A-Za-z.*+!-]+$'; then
+            echo "::error::invalid 'version' input: expected a specifier like '==0.3.0'"
+            exit 2
+          fi
+          # Pinned release from PyPI. (Before 0.3.0 this tool was "Airlock"; the bare
+          # `airlock` name on PyPI belongs to an unrelated 2015 project.)
+          pip install "bartizan${BARTIZAN_VERSION_SPEC}[model,mcp]"
+        elif [ -f "$ACTION_PATH/pyproject.toml" ]; then
+          # Running from a source checkout (this repo, or `owner/repo/packages/bartizan@ref`).
+          # Bartizan depends on bulwark-core, a sibling workspace package; install it from
+          # source first so pip does not try (and fail) to resolve it from an index.
+          CORE="$ACTION_PATH/../bulwark-core"
+          if [ -f "$CORE/pyproject.toml" ]; then
+            echo "installing bulwark-core from source: $CORE"
+            pip install "$CORE"
+          fi
+          pip install "$ACTION_PATH[model,mcp]"
+        else
+          pip install "bartizan[model,mcp]"
+        fi
+        bartizan version
+
+    - name: Run Bartizan scan
+      shell: bash
+      env:
+        SCAN_TYPE: ${{ inputs.scan-type }}
+        SCAN_TARGET: ${{ inputs.target }}
+        SCAN_FORMAT: ${{ inputs.format }}
+        SCAN_FAIL_ON: ${{ inputs.fail-on }}
+        SCAN_OUTPUT: ${{ inputs.output }}
+      run: |
+        set -euo pipefail
+        case "$SCAN_TYPE" in
+          model|mcp|toolspec|context) ;;
+          *) echo "::error::invalid 'scan-type': $SCAN_TYPE (expected model|mcp|toolspec|context)"; exit 2 ;;
+        esac
+        case "$SCAN_FORMAT" in
+          terminal|json|html|sarif) ;;
+          *) echo "::error::invalid 'format': $SCAN_FORMAT"; exit 2 ;;
+        esac
+        # Options first, then `--`, so a target beginning with '-' can never be parsed
+        # as a flag (argument injection).
+        bartizan scan "$SCAN_TYPE" \
+          --format "$SCAN_FORMAT" \
+          --fail-on "$SCAN_FAIL_ON" \
+          -- "$SCAN_TARGET" \
+          | tee "$SCAN_OUTPUT"

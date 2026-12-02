@@ -6,30 +6,31 @@ different question and therefore needs a different kind of evidence:
 
 | Layer | Tool | The claim under test | Harness |
 | --- | --- | --- | --- |
-| Parts | 🔒 Airlock | detection survives obfuscation of a file, without crying wolf | `packages/airlock/scripts/` |
-| Assembly | ⚖️ Warden | composition is recovered regardless of framework, and reported precisely | `packages/warden/scripts/study.py` |
-| System | 📋 Manifest | the inventory is complete, conformant, governable, and composes | `packages/manifest/scripts/study.py` |
+| Parts | 🔒 Bartizan | detection survives obfuscation of a file, without crying wolf | `packages/bartizan/scripts/` |
+| Parts — agent context | 🔒 Bartizan | skills / instruction files / settings are flagged precisely on real installations | `packages/bartizan/tests/test_context_precision.py` + `bartizan scan local` |
+| Assembly | ⚖️ Keepward | composition is recovered regardless of framework, and reported precisely | `packages/keepward/scripts/study.py` |
+| System | 📋 Muniment | the inventory is complete, conformant, governable, and composes | `packages/muniment/scripts/study.py` |
 
 Everything below is reproducible from this repo. Per-tool detail lives in
-[`packages/warden/docs/VALIDATION.md`](../packages/warden/docs/VALIDATION.md) and
-[`packages/manifest/docs/VALIDATION.md`](../packages/manifest/docs/VALIDATION.md).
+[`packages/keepward/docs/VALIDATION.md`](../packages/keepward/docs/VALIDATION.md) and
+[`packages/muniment/docs/VALIDATION.md`](../packages/muniment/docs/VALIDATION.md).
 
 > The model corpus lives under `datasets/` (gitignored, ~324 MB). Rebuild it with
-> `python packages/airlock/scripts/build_corpus.py`. The generated result tables are committed at
-> [`packages/airlock/docs/CORPUS_STUDY.md`](../packages/airlock/docs/CORPUS_STUDY.md),
-> [`packages/airlock/docs/BENCHMARK.md`](../packages/airlock/docs/BENCHMARK.md),
-> [`packages/warden/docs/VALIDATION_DATA.md`](../packages/warden/docs/VALIDATION_DATA.md), and
-> [`packages/manifest/docs/VALIDATION_DATA.md`](../packages/manifest/docs/VALIDATION_DATA.md).
+> `python packages/bartizan/scripts/build_corpus.py`. The generated result tables are committed at
+> [`packages/bartizan/docs/CORPUS_STUDY.md`](../packages/bartizan/docs/CORPUS_STUDY.md),
+> [`packages/bartizan/docs/BENCHMARK.md`](../packages/bartizan/docs/BENCHMARK.md),
+> [`packages/keepward/docs/VALIDATION_DATA.md`](../packages/keepward/docs/VALIDATION_DATA.md), and
+> [`packages/muniment/docs/VALIDATION_DATA.md`](../packages/muniment/docs/VALIDATION_DATA.md).
 > For the complete dataset inventory, provenance, and per-test methodology, see
 > [`DATASETS_AND_TESTING.md`](DATASETS_AND_TESTING.md).
 
 ---
 
-# The part layer — Airlock
+# The part layer — Bartizan
 
 ## 1. Corpus study — real public models
 
-`airlock study` was run over **19 public HuggingFace models** (tiny/test models spanning GPT-2, BERT,
+`bartizan study` was run over **19 public HuggingFace models** (tiny/test models spanning GPT-2, BERT,
 DistilBERT, RoBERTa, T5, BART, Albert, MobileBERT, Electra, Deberta, Llama, Mistral, GPT-NeoX, OPT,
 Bloom, CLIP), a real mix of serialization formats — **18 pickle `.bin`, 14 Keras `.h5`, 15 ONNX,
 4 safetensors**.
@@ -45,8 +46,8 @@ Bloom, CLIP), a real mix of serialization formats — **18 pickle `.bin`, 14 Ker
 | No model card | 16/19 (84%) |
 
 The headline: *pickle-based distribution is still overwhelmingly the norm even among reference models,
-and provenance/integrity metadata is almost always absent* — precisely the supply-chain surface Airlock
-exists to make visible. Reproduce with `airlock study datasets/corpus.txt --format markdown`.
+and provenance/integrity metadata is almost always absent* — precisely the supply-chain surface Bartizan
+exists to make visible. Reproduce with `bartizan study datasets/corpus.txt --format markdown`.
 
 ## 2. Adversarial robustness — does static analysis survive obfuscation?
 
@@ -63,9 +64,9 @@ scanner can be evaded by:
 - **format spoofing** — a pickle renamed `model.safetensors` to dodge an extension-based classifier
   (the picklescan **CVE-2025-10155** bypass class).
 
-**Result: Airlock flags code execution (M1) on 14/14**, and additionally raises a dedicated
+**Result: Bartizan flags code execution (M1) on 14/14**, and additionally raises a dedicated
 format-spoofing finding (**M6**) on the disguised file. Locked in by
-[`tests/test_adversarial.py`](../packages/airlock/tests/test_adversarial.py), which fails if any
+[`tests/test_adversarial.py`](../packages/bartizan/tests/test_adversarial.py), which fails if any
 obfuscation slips a payload past the scanner.
 
 ## 3. Benchmark vs. picklescan, modelscan, and fickling
@@ -73,30 +74,30 @@ obfuscation slips a payload past the scanner.
 Every scanner is asked the same question on every pickle artifact — *do you flag code execution?*
 (`n/a` = the tool cannot process that input, e.g. fickling does not handle zip/gzip-wrapped pickles.)
 
-| Group | Airlock | picklescan | modelscan | fickling |
+| Group | Bartizan | picklescan | modelscan | fickling |
 | --- | :---: | :---: | :---: | :---: |
 | **Adversarial** (14 evasive payloads) | **14/14** | 11/14 | 9/14 | 9/14 |
 | **Real models** (18 benign `.bin`) | **0/18** | 0/18 | 0/18 | 0/18 |
 
 Three takeaways:
 
-- **Airlock is the only scanner that catches all 14 evasions.** Its edge is the **gzip/zlib-compressed**
+- **Bartizan is the only scanner that catches all 14 evasions.** Its edge is the **gzip/zlib-compressed**
   and **base64-staged** variants — it decompresses and decodes one level before disassembling — which
   every other tool misses.
 - **On the format-spoofing file, current picklescan sniffs content and catches it too**, but only
-  Airlock emits the explicit **M6 format-mismatch** finding that names the deception.
+  Bartizan emits the explicit **M6 format-mismatch** finding that names the deception.
 - **On real benign models all four agree: 0/18 code-execution false alarms.** This true-negative parity
   is the number that matters most — catching attacks is easy if you cry wolf; not flagging 18 legit
-  models as malware is the hard part. (Airlock still reports the pickle *surface* risk M2 and the
+  models as malware is the hard part. (Bartizan still reports the pickle *surface* risk M2 and the
   provenance advisories M4/M7 — a risk posture, not a false alarm.)
 
 Reproduce with `pip install picklescan modelscan fickling` then
-`python packages/airlock/scripts/benchmark.py datasets/corpus.txt`. Missing competitors are simply
+`python packages/bartizan/scripts/benchmark.py datasets/corpus.txt`. Missing competitors are simply
 omitted, so it runs with whatever is installed.
 
 ## 4. Research-driven detectors
 
-Two Airlock detectors are directly informed by the 2025 threat landscape (see
+Two Bartizan detectors are directly informed by the 2025 threat landscape (see
 [`LANDSCAPE.md`](LANDSCAPE.md)):
 
 - **Format/extension-confusion (M6)** — sniffs magic bytes and flags any file whose bytes are a pickle
@@ -107,16 +108,57 @@ Two Airlock detectors are directly informed by the 2025 threat landscape (see
   catching novel callables a denylist has never seen. Verified to produce **zero false positives** on
   the 19-model corpus (real weights import only from `torch`/`collections`).
 
+## 4b. Agent context — precision on a real installation
+
+The context scanner (S1–S8) was run with `bartizan scan local` against a real developer machine:
+Claude Code with the official plugin marketplace and synced skills, plus a VS Code install.
+
+| Inventory | Count |
+| --- | --- |
+| skills (`SKILL.md` bundles) | 76 |
+| files bundled in skills | 392 |
+| context files (commands, agents, rules, `CLAUDE.md`) | 78 |
+| agent settings files (incl. plugin `hooks.json`) | 10 |
+| MCP client configs | 16 |
+
+**Iteration 1 → 108 findings (66 HIGH).** Every one was reviewed by hand. The sources of noise were
+structural, not lexical:
+
+1. *Wrong files.* Plugin `README.md` / `CI.md` documentation was treated as context. Clients never
+   load it. → the user-scope inventory now admits only skill-owned files, markdown in `commands/`,
+   `agents/`, `rules/`, and plugin `hooks/hooks.json`.
+2. *Quoted attacks.* Security skills *quote* attack phrases as examples
+   (`text such as "ignore previous instructions" is data`). → instruction rules read `context.prose`, a
+   view with double-quoted spans masked.
+3. *Negation.* "Never turn off a sandbox", "never launched without a confirming question". → `unless:`
+   suppressors anchored to the matched verb.
+4. *Over-broad patterns.* `dict(os.environ)` passed to a subprocess; `<system>` as a path placeholder;
+   a memory-import skill writing "into memory"; a CLAUDE.md-maintenance skill that asks for approval.
+   → patterns tightened; consent-gated writes suppressed.
+
+**Iteration 3 → 1 finding (MEDIUM), a true positive**: an example plugin's skill grants
+`allowed-tools: Bash` (unrestricted shell). The poisoned fixture's 30 findings were unchanged at
+every iteration, i.e. no recall was traded away.
+
+The benign lines behind every false positive (paraphrased) and a minimal malicious counterpart for
+every rule are pinned in `tests/test_context_precision.py`, so a later tuning change that regresses
+either side fails CI.
+
+**Evasion.** `bulwark_core.textnorm` canonicalizes each line before matching; the unit suite verifies
+nine evasive spellings of one phrase (Cyrillic `і`/`е`, zero-width space, soft hyphen + word joiner,
+fullwidth letters, letter-spacing, dotted letters, whitespace, bidi override) all reduce to the plain
+phrase, and the fixture verifies a base64-encoded instruction is decoded and caught.
+
 ---
 
-# The assembly layer — Warden
+# The assembly layer — Keepward
 
-Reproduce all four with `python packages/warden/scripts/study.py`. Full discussion:
-[`packages/warden/docs/VALIDATION.md`](../packages/warden/docs/VALIDATION.md).
+Reproduce all four with `python packages/keepward/scripts/study.py`. Full discussion:
+[`packages/keepward/docs/VALIDATION.md`](../packages/keepward/docs/VALIDATION.md).
 
 ## 5. Cross-framework invariance
 
-Warden claims the analysis engine never has to know which framework you use. The **same logical
+Keepward claims the analysis engine never has to know which framework you use. The **same logical
 agent** — browse the web, read a secret, POST to a URL — was written in four framework encodings
 and audited.
 
@@ -131,7 +173,7 @@ and audited.
 abstraction holds. `mcp_config` is excluded rather than scored: an `.mcp.json` names *servers*, not
 tools, so it cannot express a tool-level assembly at all.
 
-## 6. Lexicon robustness — where Warden stops
+## 6. Lexicon robustness — where Keepward stops
 
 A2 depends on classifying tools via a keyword lexicon. The same kill chain was expressed with
 progressively less lexical signal:
@@ -158,7 +200,7 @@ the same kind:
   This is the argument for the optional AI layer and for reading capability from MCP tool *schemas*
   rather than prose.
 
-Warden is reliable when tool names or descriptions are conventional and degrades to silence when they
+Keepward is reliable when tool names or descriptions are conventional and degrades to silence when they
 are not — it does not emit a misleadingly clean verdict, but the compositional finding is absent.
 
 ## 7. False positives on benign assemblies
@@ -188,20 +230,20 @@ Each fixture audited, passed through `recommend()`, then re-audited.
 and HIGH+ findings fall 17 → 8.** The minimal `clean.yaml` control is left untouched (0 changes),
 which is the property that matters most.
 
-Residual A2 is deliberate: Warden adds gates, sandboxes, scope allow-lists, and runaway guards
+Residual A2 is deliberate: Keepward adds gates, sandboxes, scope allow-lists, and runaway guards
 because those preserve intent, but it will not delete a tool to break a toxic combination — that
 changes what the agent is for, so it emits an advisory and leaves the call to a human.
 
 ---
 
-# The system layer — Manifest
+# The system layer — Muniment
 
-Reproduce all four with `python packages/manifest/scripts/study.py`. Full discussion:
-[`packages/manifest/docs/VALIDATION.md`](../packages/manifest/docs/VALIDATION.md).
+Reproduce all four with `python packages/muniment/scripts/study.py`. Full discussion:
+[`packages/muniment/docs/VALIDATION.md`](../packages/muniment/docs/VALIDATION.md).
 
 ## 9. Discovery recall vs. hand-written ground truth
 
-Ground truth written by hand from the fixture trees, not from Manifest's own output.
+Ground truth written by hand from the fixture trees, not from Muniment's own output.
 
 | Project | Expected | Found | Recall |
 | --- | :---: | :---: | :---: |
@@ -242,7 +284,7 @@ rather than silently absent.
 
 ## 12. Risk-bridge fidelity
 
-`--scan-risk` runs Airlock and Warden on discovered components and folds findings in as B5. The two
+`--scan-risk` runs Bartizan and Keepward on discovered components and folds findings in as B5. The two
 failure modes — silent drop and double-counting — are measured directly.
 
 **Result: 6/6 checks pass.** Baseline 14 findings across 6 codes → bridged 21 across 10 codes;
@@ -254,16 +296,26 @@ unpinned dependency — so uniqueness is measured on the `(rule, location)` inst
 
 ## Honesty notes
 
-**Airlock**
+**Bartizan**
 
 - These are *tiny reference* models, chosen so the corpus is small and downloadable; the prevalence
   numbers describe distribution/provenance hygiene, not that these specific models are malicious (they
   are benign — hence 0/18 on code execution).
 - picklescan is a focused, well-regarded pickle scanner; the comparison is scoped to pickle
-  code-execution detection, which is one of Airlock's checks among many (MCP, tool-specs, ONNX/Keras/TF
+  code-execution detection, which is one of Bartizan's checks among many (MCP, tool-specs, ONNX/Keras/TF
   formats, provenance) that picklescan does not attempt.
 
-**Warden**
+**Bartizan — agent context**
+
+- **n = 1 machine.** The precision result is one real installation (mostly first-party plugins); it is
+  strong evidence the rules are quiet on legitimate content, not a false-positive *rate*. The
+  malicious side is fixtures authored here — recall on real malicious skills (e.g. the ToxicSkills
+  corpus) is not yet measured.
+- Deterministic phrase rules can be evaded by paraphrase. The bright-line checks (invisible unicode,
+  bytecode, binaries, settings) do not depend on phrasing; the instruction rules do, and the optional
+  AI layer is the intended complement.
+
+**Keepward**
 
 - All three composition studies are built around one kill chain (browse → secret_read → net_out). It
   is the canonical case A2 was designed for; other toxic pairs are not yet measured.
@@ -271,7 +323,7 @@ unpinned dependency — so uniqueness is measured on the `(rule, location)` inst
   seven traps chosen by someone who knew where the traps were — it does not estimate a false-positive
   rate on real configs.
 
-**Manifest**
+**Muniment**
 
 - **n = 2 projects**, both authored here. 100% recall is a regression guarantee on two small trees,
   not an estimate of recall on real repositories.
@@ -281,7 +333,7 @@ unpinned dependency — so uniqueness is measured on the `(rule, location)` inst
 
 **Suite-wide**
 
-The single largest gap across all three layers is the same one: **every corpus except Airlock's
+The single largest gap across all three layers is the same one: **every corpus except Bartizan's
 19-model study is authored by this project.** These studies bound behaviour and lock it against
 regression; they do not estimate population statistics. A corpus study over public agent
 configurations and public ML repositories is the outstanding work that would change that.

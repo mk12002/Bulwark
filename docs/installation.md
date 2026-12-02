@@ -10,15 +10,15 @@ inherit an SBOM generator.
 === "One tool"
 
     ```bash
-    pip install bulwark-airlock      # models, MCP servers, tool-specs
-    pip install bulwark-warden       # agent assemblies
-    pip install bulwark-manifest     # AI-BOM + governance
+    pip install bartizan      # models, MCP servers, tool-specs
+    pip install keepward       # agent assemblies
+    pip install muniment     # AI-BOM + governance
     ```
 
 === "Everything"
 
     ```bash
-    pip install bulwark-suite        # mounts all three behind one CLI
+    pip install bulwarkai        # mounts all three behind one CLI
     ```
 
 === "From source"
@@ -36,35 +36,35 @@ them never pays for them.
 
 | Extra | Pulls in | Needed for |
 |---|---|---|
-| `airlock[model]` | `huggingface_hub` | `hf:` targets |
-| `airlock[mcp]` | `mcp` SDK | live MCP server scans |
-| `airlock[ai]` | `httpx` | the optional AI layer, community rule feed over HTTP |
-| `warden[bridge]` | `airlock` | `warden audit --scan-parts` |
-| `manifest[risk]` | `airlock`, `warden` | `manifest scan --scan-risk` |
-| `manifest[osv]` | `httpx` | live OSV vulnerability lookups |
+| `bartizan[model]` | `huggingface_hub` | `hf:` targets |
+| `bartizan[mcp]` | `mcp` SDK | live MCP server scans |
+| `bartizan[ai]` | `httpx` | the optional AI layer, community rule feed over HTTP |
+| `keepward[bridge]` | `bartizan` | `keepward audit --scan-parts` |
+| `muniment[risk]` | `bartizan`, `keepward` | `muniment scan --scan-risk` |
+| `muniment[osv]` | `httpx` | live OSV vulnerability lookups |
 
 ```bash
-pip install "bulwark-airlock[model,mcp]"
-pip install "bulwark-manifest[risk,osv]"
+pip install "bartizan[model,mcp]"
+pip install "muniment[risk,osv]"
 ```
 
 Without an extra, the feature degrades with a clear message rather than a traceback:
 
 ```console
-$ manifest scan ./project --scan-risk
-WARNING  airlock is not installed; skipping model risk (pip install 'bulwark-manifest[risk]')
+$ muniment scan ./project --scan-risk
+WARNING  bartizan is not installed; skipping model risk (pip install 'muniment[risk]')
 ```
 
 ## Verify
 
 ```bash
 bulwark version
-airlock rules stats     # 42 rules loaded
+bartizan rules stats     # 91 rules loaded (Bartizan); keepward 12, muniment 6
 ```
 
 ## What gets installed
 
-Four console scripts: `bulwark`, `airlock`, `warden`, `manifest`.
+Four console scripts: `bulwark`, `bartizan`, `keepward`, `muniment`.
 
 Rule packs ship **inside** the wheels, so detections work from a `pip install` with no
 extra data files to fetch.

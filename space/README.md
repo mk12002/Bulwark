@@ -23,16 +23,16 @@ tags:
 **Security for the AI agent supply chain.** This Space demos two of the three tools in the
 [Bulwark](https://github.com/mk12002/Bulwark) suite.
 
-## ⚖️ Audit an agent (Warden)
+## ⚖️ Audit an agent (Keepward)
 
-Paste an agent config — Warden's own manifest YAML, an OpenAI Assistants payload, a CrewAI
+Paste an agent config — Keepward's own manifest YAML, an OpenAI Assistants payload, a CrewAI
 `agents.yaml`, or an `.mcp.json`. It normalizes all of them into one internal shape, builds
 a capability graph, and looks for **source → sink reachability**.
 
 The point is *composition*. A tool that reads secrets is fine. A tool that sends HTTP is
 fine. Both wired into one agent is an exfiltration path that neither tool has alone — and
 if the agent also ingests untrusted content, an attacker can trigger it by planting
-instructions on a web page it visits. Warden calls that `A2`, and escalates it to CRITICAL
+instructions on a web page it visits. Keepward calls that `A2`, and escalates it to CRITICAL
 when all three conditions hold.
 
 "Harden it" then rewrites the config to least privilege: gate high-impact tools, sandbox
@@ -40,27 +40,27 @@ execution, replace wildcard scopes, add runaway guards. It will *not* delete a t
 break a toxic combination — that changes what the agent is for, so it raises an advisory
 and leaves the decision to you.
 
-## 🔒 Scan a model (Airlock)
+## 🔒 Scan a model (Bartizan)
 
-Upload a model artifact. Airlock disassembles pickle opcodes and reads format headers to
+Upload a model artifact. Bartizan disassembles pickle opcodes and reads format headers to
 find code-execution payloads, `trust_remote_code`, archive smuggling, and provenance gaps.
 
-**Airlock never unpickles, imports, or executes what it scans.** It is a static analyzer —
+**Bartizan never unpickles, imports, or executes what it scans.** It is a static analyzer —
 which is what makes it safe to point at a file you don't trust, and why this public Space
 can accept uploads at all. Uploads are capped at 25 MB; run it locally for real models.
 
 On a benchmark of 14 evasive-but-benign pickle payloads — protocol variants,
 `STACK_GLOBAL`, gzip/zlib compression, base64 staging, `.npy` object arrays, torch-style
-zips, and extension spoofing — Airlock catches **14/14**, against 11 for picklescan, 9 for
+zips, and extension spoofing — Bartizan catches **14/14**, against 11 for picklescan, 9 for
 modelscan, and 9 for fickling. All four post **0/18** false alarms on real benign models.
 
 ## Run it yourself
 
 ```bash
-pip install bulwark-airlock bulwark-warden
+pip install bartizan keepward
 
-airlock scan model hf:org/name@revision
-warden audit agent.yaml --recommend
+bartizan scan model hf:org/name@revision
+keepward audit agent.yaml --recommend
 ```
 
 [GitHub](https://github.com/mk12002/Bulwark) ·

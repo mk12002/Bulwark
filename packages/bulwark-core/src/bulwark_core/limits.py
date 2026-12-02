@@ -1,10 +1,10 @@
 """Resource limits that keep the scanner safe against hostile input.
 
-Airlock ingests untrusted archives and pickle streams. Without bounds, a zip
+Bartizan ingests untrusted archives and pickle streams. Without bounds, a zip
 bomb or a pickle crafted to explode ``genops`` could hang or OOM the scanner —
 turning a defensive tool into a denial-of-service vector. These limits cap what
 any single artifact can cost. Defaults are generous for real models but fatal to
-bombs; override via ``AIRLOCK_LIMIT_*`` environment variables.
+bombs; override via ``BARTIZAN_LIMIT_*`` environment variables.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def walk_files(root: Path, limits: Limits | None = None) -> list[Path]:
     - **containment** — each entry is resolved and must remain under the resolved
       root, which rejects escaping symlinks the same way the rule feed rejects
       zip-slip (``..`` *and* absolute/drive paths);
-    - **a file cap** — ``max_files``, overridable via ``AIRLOCK_LIMIT_MAX_FILES``.
+    - **a file cap** — ``max_files``, overridable via ``BARTIZAN_LIMIT_MAX_FILES``.
 
     Results are sorted for deterministic, reproducible output across machines.
     """
@@ -101,25 +101,25 @@ def _env_float(name: str, default: float) -> float:
 
 
 def from_env() -> Limits:
-    """Build limits, applying any ``AIRLOCK_LIMIT_*`` overrides."""
+    """Build limits, applying any ``BARTIZAN_LIMIT_*`` overrides."""
     base = Limits()
     return Limits(
-        max_pickle_opcodes=_env_int("AIRLOCK_LIMIT_PICKLE_OPCODES", base.max_pickle_opcodes),
-        max_archive_members=_env_int("AIRLOCK_LIMIT_ARCHIVE_MEMBERS", base.max_archive_members),
+        max_pickle_opcodes=_env_int("BARTIZAN_LIMIT_PICKLE_OPCODES", base.max_pickle_opcodes),
+        max_archive_members=_env_int("BARTIZAN_LIMIT_ARCHIVE_MEMBERS", base.max_archive_members),
         max_uncompressed_bytes=_env_int(
-            "AIRLOCK_LIMIT_UNCOMPRESSED_BYTES", base.max_uncompressed_bytes
+            "BARTIZAN_LIMIT_UNCOMPRESSED_BYTES", base.max_uncompressed_bytes
         ),
         max_compression_ratio=_env_float(
-            "AIRLOCK_LIMIT_COMPRESSION_RATIO", base.max_compression_ratio
+            "BARTIZAN_LIMIT_COMPRESSION_RATIO", base.max_compression_ratio
         ),
-        max_member_bytes=_env_int("AIRLOCK_LIMIT_MEMBER_BYTES", base.max_member_bytes),
+        max_member_bytes=_env_int("BARTIZAN_LIMIT_MEMBER_BYTES", base.max_member_bytes),
         max_nested_blob_bytes=_env_int(
-            "AIRLOCK_LIMIT_NESTED_BLOB_BYTES", base.max_nested_blob_bytes
+            "BARTIZAN_LIMIT_NESTED_BLOB_BYTES", base.max_nested_blob_bytes
         ),
-        max_strings=_env_int("AIRLOCK_LIMIT_STRINGS", base.max_strings),
-        max_string_len=_env_int("AIRLOCK_LIMIT_STRING_LEN", base.max_string_len),
-        max_files=_env_int("AIRLOCK_LIMIT_MAX_FILES", base.max_files),
-        connect_timeout_s=_env_float("AIRLOCK_LIMIT_CONNECT_TIMEOUT", base.connect_timeout_s),
+        max_strings=_env_int("BARTIZAN_LIMIT_STRINGS", base.max_strings),
+        max_string_len=_env_int("BARTIZAN_LIMIT_STRING_LEN", base.max_string_len),
+        max_files=_env_int("BARTIZAN_LIMIT_MAX_FILES", base.max_files),
+        connect_timeout_s=_env_float("BARTIZAN_LIMIT_CONNECT_TIMEOUT", base.connect_timeout_s),
     )
 
 

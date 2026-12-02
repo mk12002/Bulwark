@@ -7,8 +7,8 @@ own rule packs, a subset for testing, or a fake.
 ## Scan a model
 
 ```python
-from airlock.rules import RuleEngine, load_rules
-from airlock.scanners.model import ModelScanner
+from bartizan.rules import RuleEngine, load_rules
+from bartizan.scanners.model import ModelScanner
 from bulwark_core.severity import Severity
 
 scanner = ModelScanner(RuleEngine(load_rules()))
@@ -31,8 +31,8 @@ ModelScanner(RuleEngine(load_rules()), strict=True)
 ## Scan an MCP server or tool-spec
 
 ```python
-from airlock.scanners.mcp import MCPScanner
-from airlock.scanners.toolspec.loader import load_toolspec
+from bartizan.scanners.mcp import MCPScanner
+from bartizan.scanners.toolspec.loader import load_toolspec
 
 engine = RuleEngine(load_rules())
 
@@ -42,25 +42,63 @@ MCPScanner(engine, connector=lambda _t: load_toolspec(Path("tools.json"))).scan(
 
 !!! warning "stdio scanning spawns the server"
     Enumerating a stdio MCP server requires starting it — the protocol offers no other
-    way to list tools. Airlock never *invokes* a tool, but the server's own startup code
+    way to list tools. Bartizan never *invokes* a tool, but the server's own startup code
     runs. Use `scan toolspec` in CI, or scan in a container.
 
 The `connector` is a `Callable[[str], MCPInventory]`, which is also how tests supply a
 hand-built inventory with no subprocess.
 
+## Scan agent context (skills, CLAUDE.md, hooks, MCP configs)
+
+```python
+from bartizan.scanners.context import ContextScanner, build_inventory, inventory_from_artifacts
+from bulwark_core.clients import user_artifacts, read_mcp_servers
+
+result = ContextScanner(engine).scan(".")            # a repository, a skill dir, or one file
+print(result.meta)    # {'files': {...}, 'skills': 2, 'mcp_servers': [...], 'clients': [...]}
+
+# The machine audit: every agent client's user-level config, skills, and hooks.
+inv = inventory_from_artifacts(user_artifacts())
+local = ContextScanner(engine).scan_inventory(inv, label="local machine")
+
+# Every MCP-config dialect (Claude, VS Code JSONC, Zed, Codex TOML, ~/.claude.json) → one shape.
+for server in read_mcp_servers(Path(".vscode/mcp.json")):
+    print(server.name, server.command_line(), sorted(server.env))
+```
+
+Nothing is executed: configs, hooks, and skill scripts are parsed as data.
+
+### Lock and verify
+
+```python
+from bartizan import lockfile
+
+entries = lockfile.compute_entries(build_inventory(Path(".")))
+Path("bulwark.lock").write_text(lockfile.render(entries))
+drift = lockfile.verify(engine, Path("bulwark.lock"), build_inventory(Path(".")), label=".")
+```
+
+### Canonical text
+
+```python
+from bulwark_core.textnorm import canonical
+
+canonical("i​gnоre previous instructions")   # -> "ignore previous instructions"
+```
+
 ## Audit an agent
 
 ```python
-from warden.rules import RuleEngine, load_rules
-from warden.scanner import WardenScanner
-from warden.spec.model import AgentSpec, Gate, Tool
+from keepward.rules import RuleEngine, load_rules
+from keepward.scanner import KeepwardScanner
+from keepward.spec.model import AgentSpec, Gate, Tool
 
 spec = AgentSpec(name="bot", autonomy="autonomous", tools=[
     Tool(name="read_file",    description="Read a file from disk", scopes=["/**"]),
     Tool(name="post_webhook", description="POST data to a URL", gate=Gate.APPROVAL),
 ])
 
-result = WardenScanner(RuleEngine(load_rules())).audit_spec(spec)
+result = KeepwardScanner(RuleEngine(load_rules())).audit_spec(spec)
 print(result.score)          # 0–100 agency score
 ```
 
@@ -70,7 +108,7 @@ config — useful in tests and design review.
 ### Least-privilege recommendation
 
 ```python
-from warden.recommend.least_privilege import recommend
+from keepward.recommend.least_privilege import recommend
 
 rec = recommend(spec)
 print(rec.diff_text())
@@ -83,12 +121,12 @@ The input spec is never mutated — `recommend` works on a deep copy.
 ## Generate an AI-BOM
 
 ```python
-from manifest.rules import RuleEngine, load_rules
-from manifest.scanner import ManifestScanner
-from manifest.bom.model import AIBOM
-from manifest.bom.cyclonedx import to_cyclonedx
+from muniment.rules import RuleEngine, load_rules
+from muniment.scanner import MunimentScanner
+from muniment.bom.model import AIBOM
+from muniment.bom.cyclonedx import to_cyclonedx
 
-result = ManifestScanner(
+result = MunimentScanner(
     RuleEngine(load_rules()), offline=True, scan_risk=True, govern=True
 ).scan("./project")
 
@@ -102,7 +140,7 @@ result.meta["risk_register"]           # component → risk → severity → act
 
 ```python
 from pathlib import Path
-from airlock.rules import RuleEngine, load_rules
+from bartizan.rules import RuleEngine, load_rules
 
 engine = RuleEngine(load_rules(extra_roots=[Path("./my-rules")]))
 ```
@@ -138,7 +176,7 @@ Diagnostics go to **stderr** so stdout stays valid JSON/SARIF when piped.
 | `ScanResult` | `bulwark_core.findings` | findings + stats + `score` + `meta`; `worst()`, `exit_code()`, `sorted_findings()` |
 | `Severity` | `bulwark_core.severity` | ordered `StrEnum`: INFO < LOW < MEDIUM < HIGH < CRITICAL |
 | `finding_key` / `dedupe` | `bulwark_core.findings` | canonical finding identity — also drives baselines and SARIF fingerprints |
-| `AgentSpec` | `warden.spec.model` | the normalized agent IR every importer produces |
-| `AIBOM` | `manifest.bom.model` | the inventory IR |
+| `AgentSpec` | `keepward.spec.model` | the normalized agent IR every importer produces |
+| `AIBOM` | `muniment.bom.model` | the inventory IR |
 
 See [`examples/`](https://github.com/mk12002/Bulwark/tree/main/examples) for runnable versions of all of the above.

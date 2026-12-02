@@ -1,7 +1,7 @@
 """Shared configuration models and the TOML/env layering used by every tool.
 
 ``AIConfig`` is the provider-agnostic AI enrichment config reused by every tool
-(Airlock, Warden, Manifest). ``BulwarkSettings`` is the base every tool's settings
+(Bartizan, Keepward, Muniment). ``BulwarkSettings`` is the base every tool's settings
 class extends so that all three layer configuration identically.
 
 **Precedence** (highest first): explicit init kwargs, environment variables, the
@@ -31,7 +31,7 @@ class AIConfig(BaseModel):
     """Optional AI enrichment settings. Disabled by default.
 
     The API key is intentionally NOT a field here: it is read from the environment
-    variable ``AIRLOCK_AI_API_KEY`` at provider-build time and never from disk. A
+    variable ``BARTIZAN_AI_API_KEY`` at provider-build time and never from disk. A
     config file lives in a repository, gets committed, and ends up in issue reports;
     making the field structurally absent means there is nowhere to put a key.
     """

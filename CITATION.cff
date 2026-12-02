@@ -20,16 +20,16 @@ authors:
 repository-code: "https://github.com/mk12002/Bulwark"
 url: "https://mk12002.github.io/Bulwark/"
 license: Apache-2.0
-version: 0.2.0
-date-released: 2026-08-07
+version: 0.3.0
+date-released: 2026-12-02
 
 abstract: >-
   Bulwark is a defensive security suite for the AI agent supply chain, composed of three
-  scanners that audit a system at three levels. Airlock statically analyses the parts —
+  scanners that audit a system at three levels. Bartizan statically analyses the parts —
   ML model artifacts, MCP servers, and tool specifications — for malicious serialization,
-  tool poisoning, and provenance gaps. Warden audits the assembly, treating an agent's
+  tool poisoning, and provenance gaps. Keepward audits the assembly, treating an agent's
   tools, scopes, prompt, and autonomy as a capability graph in order to detect excessive
-  agency and toxic tool combinations that no individual component exhibits. Manifest
+  agency and toxic tool combinations that no individual component exhibits. Muniment
   inventories the whole system as a standards-based CycloneDX or SPDX AI-BOM with NIST AI
   RMF and EU AI Act control mapping, folding the other two tools' findings in inline.
   The suite is deterministic-first, never executes or imports the artifacts it inspects,

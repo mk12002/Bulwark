@@ -33,7 +33,7 @@ class Scanner(ABC):
         return []
 
     def result_score(self, target: str, bundle: SignalBundle) -> int | None:
-        """Optional hook for a 0–100 headline score (e.g. Warden's agency score)."""
+        """Optional hook for a 0–100 headline score (e.g. Keepward's agency score)."""
         return None
 
     def result_meta(self, target: str, bundle: SignalBundle) -> dict:

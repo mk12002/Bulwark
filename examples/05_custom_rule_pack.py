@@ -8,8 +8,8 @@ split is why a security researcher can contribute a rule without reading the sca
 and why adding a discoverer later picks up every existing rule for free.
 
 A rule matches one **signal** — the intermediate representation analyzers emit. Run
-``airlock rules debug model <target>`` to see every signal available for a target, and
-``airlock rules lint`` to have a typo'd signal name rejected rather than silently
+``bartizan rules debug model <target>`` to see every signal available for a target, and
+``bartizan rules lint`` to have a typo'd signal name rejected rather than silently
 producing a rule that never fires.
 """
 
@@ -18,8 +18,8 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from airlock.rules import RuleEngine, load_rules
-from airlock.scanners.model import ModelScanner
+from bartizan.rules import RuleEngine, load_rules
+from bartizan.scanners.model import ModelScanner
 
 CUSTOM_PACK = """
 version: 1
@@ -72,7 +72,7 @@ def main() -> int:
     # apply. A duplicate rule id across roots is a hard error rather than a silent
     # override — a local pack cannot disable a built-in rule by redefining it.
     engine = RuleEngine(load_rules(extra_roots=[user_rules.parent]))
-    result = ModelScanner(engine).scan("packages/airlock/fixtures/model/poisoned")
+    result = ModelScanner(engine).scan("packages/bartizan/fixtures/model/poisoned")
 
     local = [f for f in result.findings if f.id.startswith("LOCAL-")]
     print(f"local policy rules fired {len(local)} time(s):")

@@ -1,23 +1,29 @@
 # Competitive & Research Landscape
 
 Where Bulwark sits among existing tools, platforms, and academic work in AI supply-chain and agent
-security (surveyed July 2026). Organized by the three layers Bulwark covers — **parts** (Airlock),
-**assembly** (Warden), **system** (Manifest) — plus commercial platforms and research.
+security (first surveyed July 2026; **refreshed December 2026**). Organized by the layers Bulwark
+covers — **parts** (Bartizan: models, MCP servers, and now agent context), **assembly** (Keepward),
+**system** (Muniment) — plus commercial platforms and research.
 
-> TL;DR: The individual layers each have prior art (model scanners are mature; MCP scanners are
-> emerging; AI-BOM generators exist). The **agent least-privilege** layer is largely research-only in
-> the open-source world, and **no single open tool spans all three layers with one engine** — that
-> composition is Bulwark's distinct position.
+> TL;DR (Dec 2026): every layer now has serious open-source prior art. MCP/agent scanning matured fast
+> (Snyk **agent-scan**, Cisco **mcp-scanner** + **skill-scanner**), model scanning broadened (Promptfoo
+> **ModelAudit**, 40+ formats), and AI-BOM tools multiplied (**agent-bom**, Trusera **ai-bom**,
+> **SkillBOM**, cdxgen). "One open tool across all layers" is no longer unique — agent-bom covers a
+> similar span. Bulwark's defensible position is narrower and sharper: **it fixes what it finds**
+> (Keepward's least-privilege rewrite), it is **deterministic, offline, and CI-native** with no required
+> LLM or cloud service, it treats **agent context (skills, CLAUDE.md, hooks) as a first-class target**
+> with measured precision, and it **pins the reviewed supply chain** (`bulwark.lock`).
 
 ---
 
-## 1. Model / pickle scanning (Airlock's model scanner)
+## 1. Model / pickle scanning (Bartizan's model scanner)
 
-This is the most mature space — and the one Airlock overlaps most directly.
+This is the most mature space — and the one Bartizan overlaps most directly.
 
 | Tool | By | Notes |
 | --- | --- | --- |
 | **picklescan** | open source | Fast, HF-Hub-integrated; disassembles pickles, flags dangerous globals. The de-facto baseline. |
+| **ModelAudit** | Promptfoo | Open source (MIT); the broadest format coverage in 2026 (**42+ formats**), plus license/secret checks and a Rust pickle core. Bartizan covers fewer formats. |
 | **ModelScan** | Protect AI (now Palo Alto) | Open source; covers Pickle, PyTorch, Keras (H5 + v3), TF SavedModel, NumPy, Joblib. |
 | **Guardian** | Protect AI | Commercial; "widest/deepest set of model scanners" — deserialization, architectural backdoors, runtime threats; native HF integration. |
 | **Fickling** | Trail of Bits | Decompiles pickle streams to readable Python; in **Sept 2025** added an **allowlist-based** scanner (allow known-safe imports, block the rest) — the inverse of denylist detection. |
@@ -28,26 +34,26 @@ uploaded file; Protect AI's Guardian is also integrated. As of April 2025, Prote
 **4.47M model versions across 1.41M repos and flagged ~352K unsafe/suspicious issues across ~51.7K
 models**. Roughly **45% of popular HF models still use pickle** (CCS 2025).
 
-**The 2025 evasion wave — directly relevant to Airlock's design.** Multiple critical bypasses of
+**The 2025 evasion wave — directly relevant to Bartizan's design.** Multiple critical bypasses of
 picklescan were disclosed in 2025: a **file-extension bypass** (CVE-2025-10155, CVSS 9.3 — renaming a
 malicious pickle to `.bin`/`.pt` made picklescan misclassify and skip it), three zero-days fixed in
 **0.0.31** (Sept 2025), and four more found by Sonatype (Dec 2025). Cisco published **structure-aware
-fuzzing** to harden pickle scanners. These are exactly the obfuscation classes Airlock's
+fuzzing** to harden pickle scanners. These are exactly the obfuscation classes Bartizan's
 **adversarial suite** targets (compression, extension/format confusion, base64 staging) and where the
-**picklescan benchmark** shows Airlock catching evasive payloads picklescan misses — see
+**picklescan benchmark** shows Bartizan catching evasive payloads picklescan misses — see
 [`EMPIRICAL_VALIDATION.md`](EMPIRICAL_VALIDATION.md).
 
 **Research:** *PickleBall* (arXiv 2508.15987) — secure deserialization by synthesizing per-model safe
 loaders; *SafePickle* (arXiv 2602.19818) — ML-based malicious-pickle detection.
 
-**Where Airlock fits:** open-source, same formats as ModelScan **plus** GGUF/Flax/PMML and
+**Where Bartizan fits:** open-source, same formats as ModelScan **plus** GGUF/Flax/PMML and
 base64-nested/compressed handling; a benign, reproducible **adversarial + benchmark** methodology that
-runs Airlock head-to-head against **picklescan, modelscan, and fickling** (Airlock is the only one to
+runs Bartizan head-to-head against **picklescan, modelscan, and fickling** (Bartizan is the only one to
 catch all 14 evasive payloads; all four post zero false positives on benign models); and — unlike all of
 the above — it is *one target type of three in a composable suite*. It does **not** claim Guardian's
 scale/battle-testing or runtime protection.
 
-Two Airlock detectors are drawn directly from the 2025 findings above:
+Two Bartizan detectors are drawn directly from the 2025 findings above:
 - **Format/extension-confusion (M6)** — sniffs magic bytes and flags a pickle disguised under a safe
   extension, closing the CVE-2025-10155 bypass class *and* scanning the hidden pickle anyway.
 - **Allowlist mode (`--strict`, M3)** — Fickling-style: flags pickle imports from modules *outside* the
@@ -56,13 +62,44 @@ Two Airlock detectors are drawn directly from the 2025 findings above:
 
 ---
 
-## 2. MCP server scanning (Airlock's MCP scanner)
+## 1b. Agent skills, instruction files, and hooks (Bartizan's context scanner) — new in 2026
+
+The 2026 attack surface. Skills (`SKILL.md` bundles) are installed from registries; instruction files
+(`CLAUDE.md`, `AGENTS.md`, `.cursorrules`) arrive with a `git clone`; client settings run hooks.
+
+| Signal | Source |
+| --- | --- |
+| **36%** of agent skills had prompt-injection flaws; **1,467** malicious payloads (ToxicSkills) | Snyk research |
+| SKILL.md "context poisoning" that persists by writing into `CLAUDE.md` / `AGENTS.md` | Cloud Security Alliance research note (May 2026) |
+| **CVE-2025-59536** — repository-defined Claude Code hooks ran before user consent | CSA briefing / vendor advisories |
+| Skill-scanner evasion: "PyCache Trap" (bytecode ≠ reviewed source), *Pretext*, *PhantomSkill*, *Scan Before You Install* | arXiv 2026 preprints |
+
+| Tool | Notes |
+| --- | --- |
+| **Cisco skill-scanner** | Open source (≈1.8K stars, Apr 2026); YARA + optional LLM judge, VirusTotal, Cisco cloud analysis. |
+| **Snyk agent-scan** | Scans skills alongside MCP configs; auto-discovers Claude, Cursor, Windsurf, Gemini CLI configs. |
+| **agent-bom** | Scans CLAUDE.md / AGENTS.md / `.cursorrules` / skills as part of a broader AI-BOM + blast-radius tool. |
+| **NVIDIA SkillSpector** | Cited in academic work. |
+
+**Where Bartizan fits:** a deterministic, offline S1–S8 taxonomy over skills, instruction files,
+agent settings (hooks, permission modes, endpoint overrides), and MCP launch lines — with
+**canonicalized matching** (homoglyph / zero-width / letter-spacing / base64 evasions), the
+**inspection–execution gap** checks the 2026 papers describe (`.pyc`, binaries, `.pth`, install hooks),
+**scope-aware** settings rules (repository vs user), a **lockfile**, and a precision suite measured on
+a real machine (76 skills, 560+ context files → 1 finding, genuine). It does not ship an LLM judge or
+a malware-hash service; the optional AI layer can add semantic review.
+
+---
+
+## 2. MCP server scanning (Bartizan's MCP scanner)
 
 Newer and fast-moving; the MCP threat model crystallized in 2025.
 
 | Tool / effort | By | Notes |
 | --- | --- | --- |
-| **MCP-Scan** | Invariant Labs | Connects to MCP servers; checks tool poisoning, cross-origin escalation, rug-pull, and **toxic-flow analysis**. The leading open tool. |
+| **agent-scan** (was MCP-Scan) | Snyk (acquired Invariant Labs) | Auto-discovers local agent configs (Claude, Cursor, Windsurf, Gemini CLI), 15+ risks incl. **toxic-flow analysis**, tool shadowing, and skills. The best-known tool in this space; some analysis uses Snyk's service. |
+| **mcp-scanner** | Cisco AI Defense | Open source; YARA rules + LLM-as-judge + Cisco AI Defense engines; actively released (4.x). |
+| Smaller scanners | community | trustmcp (A–F scoring, OWASP MCP Top 10, SARIF), mcp-shield, mcp-audit, several `mcp-scan` forks. |
 | **MCP-Scanner** | research (ACM 2026) | Multi-layer: keyword detection + semantic analysis + LLM evaluation for tool/variable poisoning, injection, rug-pull, impersonation. |
 | **Snyk Labs guidance** | Snyk | Playbooks for detecting tool poisoning. |
 | **cdxgen** | OWASP/AppThreat | Inventories MCP configs as part of AI-BOM (see §3). |
@@ -72,38 +109,42 @@ is the headline. **MCPTox** (arXiv 2508.14925) is a tool-poisoning benchmark ove
 A study of **1,899 open-source MCP servers found 7.2% had general vulnerabilities and 5.5% had
 MCP-specific attack vectors** including tool poisoning. Threat-modeling papers: arXiv 2603.22489.
 
-**Where Airlock fits:** static-first P1–P9 coverage (poisoning, hidden unicode, over-permissioning,
+**Where Bartizan fits (updated):** besides scanning a live server, Bartizan now analyzes **client
+configs statically** — unpinned `npx -y` packages, inline credentials, filesystem roots, privileged
+containers — without starting anything, and Keepward adds toxic-flow analysis *from the config alone*
+via its server catalog. Original positioning: static-first P1–P9 coverage (poisoning, hidden unicode, over-permissioning,
 cross-tool exfil graph, secrets, rug-pull/TOFU, transport, shadowing) mapped to the OWASP MCP Top 10,
-usable in CI with SARIF. Comparable in intent to MCP-Scan; Airlock's angle is the shared engine +
+usable in CI with SARIF. Comparable in intent to MCP-Scan; Bartizan's angle is the shared engine +
 taxonomy with the rest of the suite and deterministic-first (no required LLM).
 
 ---
 
-## 3. Agent least-privilege / excessive agency (Warden)
+## 3. Agent least-privilege / excessive agency (Keepward)
 
-**This is the whitespace.** "Excessive Agency" is **OWASP LLM06:2025** and features in the **OWASP Top
-10 for Agents (2026)** — named as a top risk, but tooling to *measure* it in a concrete agent assembly
-is essentially research-only in the open-source world.
+"Excessive Agency" is **OWASP LLM06:2025**, and "least agency" is the guiding principle of the **OWASP
+Top 10 for Agentic Applications (2026)** (ASI02 tool misuse, ASI03 identity & privilege abuse).
 
-- **Named risk, few tools:** the guidance (remove unused tools, scoped credentials, approval gates,
-  runaway guards) is well-documented, but there is no widely-adopted open tool that ingests an agent
-  config and *scores* its over-privilege or finds toxic tool combinations.
+- **What changed by Dec 2026:** toxic-flow analysis is no longer research-only — Snyk **agent-scan**
+  (from Invariant Labs) flags tool combinations that can leak data. What remains rare in open source is
+  *measuring* over-privilege in an agent definition (a score, per-tool scope analysis, missing gates and
+  runaway guards) and, above all, **producing the least-privilege fix**.
 - **Closest research:** *Auditing MCP Servers for Over-Privileged Tool Capabilities* (arXiv 2603.21641)
-  — remarkably aligned with Warden's thesis, but a paper, not a shipped CLI. *Intent-Governed Tool
+  — remarkably aligned with Keepward's thesis, but a paper, not a shipped CLI. *Intent-Governed Tool
   Authorization for AI Agents* (arXiv 2606.22916) — a runtime authorization model (complementary:
-  Warden is static/pre-deployment; intent-governance is runtime).
+  Keepward is static/pre-deployment; intent-governance is runtime).
 - **Commercial adjacency:** MLSecOps platforms (below) focus on model + runtime, not static
   least-privilege analysis of an agent's wiring.
 
-**Where Warden fits:** a normalized **AgentSpec IR** across frameworks (manifest, MCP config, OpenAI
+**Where Keepward fits:** a normalized **AgentSpec IR** across frameworks (manifest, MCP config, OpenAI
 Assistants, LangChain/LangGraph, CrewAI), a **capability graph** that finds source→sink toxic
 combinations, a transparent **agency score (0–100)**, **policy profiles**, and — the differentiator — a
-**least-privilege recommendation** that rewrites an over-privileged agent. This is the most novel part
-of the suite; there is little open-source competition.
+**least-privilege recommendation** that rewrites an over-privileged agent. Since v0.3 an **MCP server
+catalog** lets it find toxic flows in a plain client config without connecting to any server. The
+rewrite remains the most distinctive part of the suite.
 
 ---
 
-## 4. AI-BOM / governance (Manifest)
+## 4. AI-BOM / governance (Muniment)
 
 An emerging, standards-driven space with regulatory tailwind (NIST AI RMF, EU AI Act).
 
@@ -112,14 +153,17 @@ An emerging, standards-driven space with regulatory tailwind (NIST AI RMF, EU AI
 | **OWASP AIBOM Generator** | OWASP GenAI | Launched 2025; generates CycloneDX (SPDX-aligned) BOMs for **Hugging Face models**. |
 | **cdxgen** | OWASP/AppThreat | Broad SBOM/BOM generator; AI-BOM for prompt files, AI services, **MCP configs**, model metadata, with governance/agentic findings. |
 | **AIBoMGen** | research/CLI | Go CLI; scans repos for HF model usage, generates + validates + enriches + merges AI-BOMs with SBOMs. |
+| **agent-bom** | open source | CycloneDX + SPDX; MCP servers, instruction files, packages, containers, cloud AI; blast-radius mapping; self-hosted control plane. The closest overall analogue to Bulwark in late 2026. |
+| **ai-bom** | Trusera | CycloneDX 1.6 for agents, models, and APIs found in a codebase (regex-based). |
+| **SkillBOM** | GRCMANA | A CycloneDX profile + CLI for agent skills, with content hashing and drift detection. |
 
 **Standards:** CycloneDX added **ML-BOM in v1.5 (2023)**; current spec is **v1.7 (Oct 2025,
 ECMA-424)** with Data Provenance/Citations. An **Agent BOM** extension is under proposal (CycloneDX
 spec issue #895). SPDX has AI/dataset profiles.
 
-**Where Manifest fits:** it produces **both CycloneDX and SPDX**, discovers a broader component set
+**Where Muniment fits:** it produces **both CycloneDX and SPDX**, discovers a broader component set
 (models, datasets, MCP, prompts, tools, deps, **notebooks**), and — the differentiator — attaches
-**integrated risk by calling Airlock and Warden** and maps to **NIST AI RMF *and* EU AI Act** with a
+**integrated risk by calling Bartizan and Keepward** and maps to **NIST AI RMF *and* EU AI Act** with a
 risk register and BOM diff. Most generators inventory + license; few fold in dedicated-scanner risk.
 
 ---
@@ -144,14 +188,18 @@ part-level and assembly-level scanners into one governable artifact.
 
 | Layer | Prior art | Bulwark's role |
 | --- | --- | --- |
-| Parts — models | Mature (picklescan, ModelScan, Guardian, Fickling) | Airlock: open, broad formats, adversarial-tested vs the 2025 evasion CVEs |
-| Parts — MCP | Emerging (MCP-Scan, MCP-Scanner) | Airlock: static-first P1–P9 on the OWASP MCP Top 10 |
-| Assembly — agents | **Research-only** (arXiv 2603.21641, intent-governance) | **Warden: the novel piece** — capability graph, agency score, least-privilege rewrite |
-| System — AI-BOM | Emerging (OWASP AIBOM Gen, cdxgen) | Manifest: CycloneDX+SPDX **with integrated Airlock/Warden risk** + dual governance |
-| **Composition** | **None open-source spans all three** | **The suite: one engine, one taxonomy, parts→assembly→system** |
+| Parts — models | Mature (picklescan, ModelScan, Guardian, Fickling) | Bartizan: open, broad formats, adversarial-tested vs the 2025 evasion CVEs |
+| Parts — MCP | Maturing (Snyk agent-scan, Cisco mcp-scanner) | Bartizan: static-first P1–P9 + static client-config analysis |
+| Parts — skills & context | Emerging fast (Cisco skill-scanner, agent-scan, agent-bom) | Bartizan: deterministic S1–S8, evasion-normalized, scope-aware, lockfile, measured precision |
+| Assembly — agents | Toxic-flow analysis now exists (agent-scan); least-privilege *rewriting* still does not | **Keepward** — capability graph, agency score, MCP server catalog, and the **least-privilege rewrite** |
+| System — AI-BOM | Emerging (OWASP AIBOM Gen, cdxgen) | Muniment: CycloneDX+SPDX **with integrated Bartizan/Keepward risk** + dual governance |
+| **Composition** | agent-bom now spans a similar range | **One engine, one taxonomy, parts→assembly→system — deterministic and offline** |
 
-**The honest framing:** Bulwark does not out-scale Protect AI/HiddenLayer on model scanning or runtime
-defense, and its individual scanners overlap existing open tools. Its distinct contributions are
+**The honest framing (Dec 2026):** Bulwark does not out-scale Protect AI/HiddenLayer on model scanning
+or runtime defense, ModelAudit covers more model formats, Snyk and Cisco have larger MCP/skill rule
+corpora and LLM-judge engines, and agent-bom covers a comparable breadth. Bulwark's edge is that it
+*fixes* (least-privilege rewrite), *pins* (lockfile), and runs fully deterministic and offline in CI
+with measured precision — and its individual scanners still overlap existing open tools. Its distinct contributions are
 (1) the **agent least-privilege analyzer** (rare in open source), (2) an **AI-BOM that folds in
 dedicated-scanner risk** and maps to both NIST AI RMF and the EU AI Act, and (3) the **end-to-end
 composition** under a shared engine — audited, reproducible, and CI-native.
@@ -159,6 +207,19 @@ composition** under a shared engine — audited, reproducible, and CI-native.
 ---
 
 ## Sources
+
+2026 refresh: [Snyk agent-scan](https://github.com/snyk/agent-scan) ·
+[Snyk toxic flow analysis](https://labs.snyk.io/resources/toxic-flow-analysis/) ·
+[Snyk ToxicSkills](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/) ·
+[Cisco mcp-scanner](https://github.com/cisco-ai-defense/mcp-scanner) ·
+[Cisco skill-scanner](https://github.com/cisco-ai-defense/skill-scanner) ·
+[agent-bom](https://pypi.org/project/agent-bom/) · [Trusera ai-bom](https://github.com/Trusera/ai-bom) ·
+[SkillBOM](https://github.com/grcmana/skillbom) · [ModelAudit](https://github.com/promptfoo/modelaudit) ·
+[CSA: SKILL.md context poisoning](https://labs.cloudsecurityalliance.org/research/csa-research-note-skill-md-agent-context-poisoning-20260506/) ·
+[PyCache Trap](https://arxiv.org/pdf/2610.10612) · [Pretext](https://arxiv.org/pdf/2609.39607) ·
+[Scan Before You Install](https://arxiv.org/pdf/2610.37901) · [PhantomSkill](https://arxiv.org/pdf/2606.19191) ·
+[OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026)
+
 
 Model/pickle scanning: [Promptfoo ModelAudit](https://www.promptfoo.dev/blog/open-sourcing-modelaudit/) ·
 [ModelScan (Protect AI)](https://github.com/protectai/modelscan) ·

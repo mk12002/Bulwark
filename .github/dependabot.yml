@@ -12,10 +12,10 @@ updates:
   - package-ecosystem: "pip"
     directories:
       - "/packages/bulwark-core"
-      - "/packages/airlock"
-      - "/packages/warden"
-      - "/packages/manifest"
-      - "/packages/bulwark"
+      - "/packages/bartizan"
+      - "/packages/keepward"
+      - "/packages/muniment"
+      - "/packages/bulwarkai"
     schedule:
       interval: "weekly"
       day: "monday"

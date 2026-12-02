@@ -1,7 +1,7 @@
 """Anthropic provider (optional) — highest-quality analysis.
 
-Use a cheap model such as ``claude-haiku-4-5`` for triage to keep cost negligible.
-Key is read from ``AIRLOCK_AI_API_KEY``.
+Use a cheap model such as ``claude-haiku-5-5`` for triage to keep cost negligible.
+Key is read from ``BARTIZAN_AI_API_KEY``.
 """
 
 from __future__ import annotations

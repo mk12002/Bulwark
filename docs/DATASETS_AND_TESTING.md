@@ -35,9 +35,9 @@ datasets/                         # gitignored in full
 │   └── hf-internal-testing__tiny-random-*/   (17 more)
 ├── corpus.txt                    # study manifest: one "model <path>" per line
 ├── _benchmark_adv/               # Dataset 2: 14 generated evasive payloads (regenerated each run)
-├── agent_manifest.yaml           # Dataset 3: sample agent config (Warden)
-├── claude_desktop_config.json    # Dataset 3: sample MCP client config (Warden/Airlock)
-├── openai_tools.json             # Dataset 3: sample tool-spec (Airlock)
+├── agent_manifest.yaml           # Dataset 3: sample agent config (Keepward)
+├── claude_desktop_config.json    # Dataset 3: sample MCP client config (Keepward/Bartizan)
+├── openai_tools.json             # Dataset 3: sample tool-spec (Bartizan)
 ├── tinygpt2_scan.json            # a saved scan result (sample output)
 └── hf_err.txt                    # captured error output (notes)
 ```
@@ -99,10 +99,10 @@ is exactly why it's a good test bed for a multi-format scanner:
 
 ### 3.3 How it's downloaded
 
-Script: [`packages/airlock/scripts/build_corpus.py`](../packages/airlock/scripts/build_corpus.py).
+Script: [`packages/bartizan/scripts/build_corpus.py`](../packages/bartizan/scripts/build_corpus.py).
 
 ```bash
-python packages/airlock/scripts/build_corpus.py
+python packages/bartizan/scripts/build_corpus.py
 ```
 
 It calls `huggingface_hub.snapshot_download` for each repo with an `allow_patterns` filter (only weight,
@@ -114,11 +114,11 @@ authentication is needed (all repos are public).
 
 ## 4. Dataset 2 — the adversarial (evasive) corpus
 
-**What:** 14 **benign-but-evasive** pickle artifacts, generated locally, that probe whether Airlock's
+**What:** 14 **benign-but-evasive** pickle artifacts, generated locally, that probe whether Bartizan's
 static analysis can be *bypassed*. Each references `os.system` the way a real attack would, but the only
-argument is `echo airlock-benign-marker` — inert. Nothing is ever unpickled.
+argument is `echo bartizan-benign-marker` — inert. Nothing is ever unpickled.
 
-**Generator:** [`packages/airlock/scripts/adversarial.py`](../packages/airlock/scripts/adversarial.py)
+**Generator:** [`packages/bartizan/scripts/adversarial.py`](../packages/bartizan/scripts/adversarial.py)
 (`build_adversarial_corpus`). It's shared by the test suite and the benchmark, so the package itself
 ships no pickle-generation code in its importable modules.
 
@@ -146,14 +146,14 @@ in practice.
 
 ## 5. Dataset 3 — real-world config samples
 
-Small, realistic config files used to exercise Warden and Airlock's non-model scanners against
+Small, realistic config files used to exercise Keepward and Bartizan's non-model scanners against
 real-world shapes (with placeholder secrets):
 
 | File | Used by | Purpose |
 | --- | --- | --- |
-| `claude_desktop_config.json` | Warden import / Airlock MCP | a real-shape MCP client config (which servers are wired) |
-| `agent_manifest.yaml` | Warden audit | a realistic agent manifest (tools, scopes, prompt, autonomy) |
-| `openai_tools.json` | Airlock toolspec | an OpenAI-style tool-definition file |
+| `claude_desktop_config.json` | Keepward import / Bartizan MCP | a real-shape MCP client config (which servers are wired) |
+| `agent_manifest.yaml` | Keepward audit | a realistic agent manifest (tools, scopes, prompt, autonomy) |
+| `openai_tools.json` | Bartizan toolspec | an OpenAI-style tool-definition file |
 | `tinygpt2_scan.json` | reference | a saved `ScanResult` from a real `hf:sshleifer/tiny-gpt2` scan |
 
 ---
@@ -162,10 +162,10 @@ real-world shapes (with placeholder secrets):
 
 ### 6.1 Corpus study — prevalence over real models
 
-**Method:** run every model in the manifest through Airlock's model scanner and aggregate.
+**Method:** run every model in the manifest through Bartizan's model scanner and aggregate.
 
 ```bash
-airlock study datasets/corpus.txt --format markdown --out packages/airlock/docs/CORPUS_STUDY.md
+bartizan study datasets/corpus.txt --format markdown --out packages/bartizan/docs/CORPUS_STUDY.md
 ```
 
 **Results (19 models, 0 errored):**
@@ -182,49 +182,49 @@ airlock study datasets/corpus.txt --format markdown --out packages/airlock/docs/
 Finding counts by category: `M2` = 35 (18 `pickle-present` + 17 `reduce-opcode`), `M4` = 14, `M7` = 35.
 Top rules: `M7-no-hashes` (19), `M2-pickle-present` (18), `M2-reduce-opcode` (17), `M7-no-model-card`
 (16), `M4-pickle-without-safetensors` (14). Full output in
-[`packages/airlock/docs/CORPUS_STUDY.md`](../packages/airlock/docs/CORPUS_STUDY.md).
+[`packages/bartizan/docs/CORPUS_STUDY.md`](../packages/bartizan/docs/CORPUS_STUDY.md).
 
 **Reading:** pickle-based distribution is still the norm even among reference models, and
-provenance/integrity metadata is almost always absent — exactly the supply-chain surface Airlock makes
+provenance/integrity metadata is almost always absent — exactly the supply-chain surface Bartizan makes
 visible. (These models are *benign* — the study measures distribution/provenance hygiene, not that they
 are malicious; see §6.3 for the true-negative check.)
 
 ### 6.2 Adversarial robustness — can the scanner be evaded?
 
 **Method:** generate all 14 evasive payloads, scan each, assert every one trips code-execution (M1).
-Locked in by [`packages/airlock/tests/test_adversarial.py`](../packages/airlock/tests/test_adversarial.py)
+Locked in by [`packages/bartizan/tests/test_adversarial.py`](../packages/bartizan/tests/test_adversarial.py)
 (9 tests), which fails CI if any obfuscation slips a payload past the scanner.
 
-**Result: Airlock flags M1 on 14/14**, and additionally raises the M6 format-spoofing finding on
+**Result: Bartizan flags M1 on 14/14**, and additionally raises the M6 format-spoofing finding on
 `disguised_safetensors`. A genuine safetensors file is verified to produce **zero** false positives.
 
 ### 6.3 Benchmark vs. picklescan / modelscan / fickling — head to head
 
 **Method:** ask every installed scanner the same question on every pickle artifact — *do you flag code
-execution?* Airlock = "any M1 finding"; picklescan = "any Dangerous global / non-zero issue"; modelscan =
+execution?* Bartizan = "any M1 finding"; picklescan = "any Dangerous global / non-zero issue"; modelscan =
 "any issue in the scan summary"; fickling = "`check_safety()` severity ≥ `LIKELY_UNSAFE`". A tool that
 cannot process an input (fickling does not handle zip/gzip-wrapped pickles) reports `n/a`.
 
 ```bash
 pip install picklescan modelscan fickling
-python packages/airlock/scripts/benchmark.py datasets/corpus.txt > packages/airlock/docs/BENCHMARK.md
+python packages/bartizan/scripts/benchmark.py datasets/corpus.txt > packages/bartizan/docs/BENCHMARK.md
 ```
 
 **Results:**
 
-| Group | Airlock | picklescan | modelscan | fickling |
+| Group | Bartizan | picklescan | modelscan | fickling |
 | --- | :---: | :---: | :---: | :---: |
 | **Adversarial** (14 evasive payloads) | **14/14** | 11/14 | 9/14 | 9/14 |
 | **Real models** (18 benign `.bin`) | **0/18** | **0/18** | **0/18** | **0/18** |
 
 **Honest reading:**
-- **Airlock is the only scanner catching all 14 evasions.** Its edge is the **gzip/zlib-compressed** and
+- **Bartizan is the only scanner catching all 14 evasions.** Its edge is the **gzip/zlib-compressed** and
   **base64-staged** variants (it decompresses/decodes a layer before disassembling), which the others
   miss. On the disguised `.safetensors`, a *current* picklescan (1.0.5) also sniffs content and catches
-  it — but only Airlock emits the explicit "format-mismatch" finding naming the disguise.
+  it — but only Bartizan emits the explicit "format-mismatch" finding naming the disguise.
 - **All four scored 0/18 on real benign models.** This true-negative parity is the number that matters
   most: catching attacks is easy if you cry wolf; *not* flagging 18 legitimate models as malware is the
-  hard part. (Airlock still reports the pickle *surface* risk M2 and provenance advisories M4/M7 — a
+  hard part. (Bartizan still reports the pickle *surface* risk M2 and provenance advisories M4/M7 — a
   risk posture, not a false alarm.)
 
 **Versions benchmarked:** `picklescan 1.0.5`, `modelscan 0.8.8`, `fickling 0.1.12`. Missing competitors
@@ -238,17 +238,17 @@ From the repo root with the venv active:
 
 ```bash
 # 1. Fetch the real-model corpus (~324 MB; needs network, no auth)
-python packages/airlock/scripts/build_corpus.py
+python packages/bartizan/scripts/build_corpus.py
 
 # 2. Corpus study
-airlock study datasets/corpus.txt --format markdown
+bartizan study datasets/corpus.txt --format markdown
 
 # 3. Adversarial suite (as tests)
-cd packages/airlock && pytest tests/test_adversarial.py -q
+cd packages/bartizan && pytest tests/test_adversarial.py -q
 
 # 4. Benchmark vs picklescan
 pip install picklescan
-python packages/airlock/scripts/benchmark.py datasets/corpus.txt
+python packages/bartizan/scripts/benchmark.py datasets/corpus.txt
 ```
 
 **Determinism notes:**

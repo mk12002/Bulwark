@@ -3,11 +3,11 @@
 Two hard rules, both load-bearing:
 
 **1. Logs go to stderr. Always.** Stdout carries the report, and a scan is routinely
-piped: ``airlock scan model X --format json > out.json``. A single log line on stdout
+piped: ``bartizan scan model X --format json > out.json``. A single log line on stdout
 corrupts that JSON and breaks every downstream consumer. The handler is pinned to
 stderr and there is no option to change it.
 
-**2. A library emits nothing unless the application asks.** Importing ``airlock`` must
+**2. A library emits nothing unless the application asks.** Importing ``bartizan`` must
 not configure global logging or print anything — that is the application's decision.
 Loggers carry a ``NullHandler`` until :func:`configure` is called, which the CLIs do
 once, from ``-v``/``-vv``.

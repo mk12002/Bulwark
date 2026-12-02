@@ -17,8 +17,8 @@ from bulwark_core.severity import Severity, worst_of
 
 Confidence = Literal["low", "medium", "high"]
 Source = Literal["rule", "analyzer", "ai"]
-# Free-form so each tool names its own domain: "model"/"mcp" (Airlock), "agent"
-# (Warden), "system" (Manifest).
+# Free-form so each tool names its own domain: "model"/"mcp" (Bartizan), "agent"
+# (Keepward), "system" (Muniment).
 TargetType = str
 
 
@@ -54,7 +54,7 @@ class ScanResult(BaseModel):
 
     target: str
     target_type: TargetType
-    tool: str = "bulwark"  # which Bulwark tool produced this (airlock|warden|manifest)
+    tool: str = "bulwark"  # which Bulwark tool produced this (bartizan|keepward|muniment)
     findings: list[Finding] = Field(default_factory=list)
     scanned_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     tool_version: str = __version__
@@ -63,7 +63,7 @@ class ScanResult(BaseModel):
     ai_summary: str | None = None
     # Count of findings hidden by waivers or a baseline diff (for transparency).
     suppressed: int = 0
-    # Optional 0–100 headline score (e.g. Warden's agency score); shown in headers.
+    # Optional 0–100 headline score (e.g. Keepward's agency score); shown in headers.
     score: int | None = None
     # Tool-specific structured metadata (e.g. the normalized AgentSpec).
     meta: dict = Field(default_factory=dict)

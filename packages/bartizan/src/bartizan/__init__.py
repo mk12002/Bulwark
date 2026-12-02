@@ -1,0 +1,11 @@
+"""Bartizan — static security scanner for the AI agent supply chain."""
+
+from __future__ import annotations
+
+__version__ = "0.3.0"
+
+# Register Bartizan's M*/P* categories into the shared bulwark_core registry so
+# rule-category validation and report lookups work for any `import bartizan`.
+from bartizan import taxonomy as _taxonomy  # noqa: F401
+
+__all__ = ["__version__"]

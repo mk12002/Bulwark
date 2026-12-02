@@ -6,7 +6,7 @@ Rules keep detection out of code and open to contributors. Two matcher styles:
 - ``predicate`` — a named, safe, built-in check with args.
 
 No arbitrary code runs from rule files. Unknown signals/predicates and invalid
-regexes fail loudly at load time (surfaced by ``airlock rules lint``).
+regexes fail loudly at load time (surfaced by ``bartizan rules lint``).
 """
 
 from __future__ import annotations
@@ -123,6 +123,11 @@ class RuleMatch(BaseModel):
     pattern: str | None = None
     predicate: str | None = None
     args: dict[str, Any] = Field(default_factory=dict)
+    # Optional suppressor for ``pattern`` rules: a value that also matches ``unless``
+    # does not fire. Lets a rule express "…but not when negated / quoted / a deny
+    # rule" in YAML instead of an unreadable look-around, so false-positive tuning
+    # stays a data change a contributor can review.
+    unless: str | None = None
 
     @model_validator(mode="after")
     def _exactly_one_matcher(self) -> RuleMatch:
@@ -135,6 +140,13 @@ class RuleMatch(BaseModel):
                 re.compile(self.pattern or "")
             except re.error as exc:
                 raise ValueError(f"invalid regex pattern: {exc}") from exc
+        if self.unless is not None:
+            if not has_pattern:
+                raise ValueError("'unless' is only valid together with 'pattern'")
+            try:
+                re.compile(self.unless)
+            except re.error as exc:
+                raise ValueError(f"invalid 'unless' regex: {exc}") from exc
         if has_predicate and self.predicate not in PREDICATES:
             valid = ", ".join(sorted(PREDICATES))
             raise ValueError(f"unknown predicate {self.predicate!r}; valid: {valid}")
@@ -261,13 +273,14 @@ def _evaluate(match: RuleMatch, value: Any) -> tuple[bool, Any]:
     """Return (matched, matched_value) for one signal value against a matcher."""
     if match.pattern is not None:
         rx = _compiled(match.pattern)
+        suppress = _compiled(match.unless) if match.unless is not None else None
         for item in _iter_match_targets(value):
             if item is None:
                 continue
             text = str(item)
             if len(text) > MAX_MATCH_INPUT:
                 text = text[:MAX_MATCH_INPUT]  # bound ReDoS blast radius
-            if rx.search(text):
+            if rx.search(text) and not (suppress is not None and suppress.search(text)):
                 return True, item
         return False, None
     # predicate

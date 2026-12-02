@@ -34,7 +34,7 @@ jobs:
 
       - name: Install
         # Pinned so a theme release cannot break the docs build with no commit on our
-        # side — the same reproducibility argument Manifest's B1 makes about unpinned
+        # side — the same reproducibility argument Muniment's B1 makes about unpinned
         # dependencies. Bump deliberately, via Dependabot.
         run: pip install "mkdocs-material==9.7.7"
 

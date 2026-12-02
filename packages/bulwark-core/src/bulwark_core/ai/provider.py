@@ -2,8 +2,8 @@
 
 An :class:`AIProvider` is anything that can turn a (system, prompt) pair into a
 text completion. Implementations live in sibling modules and are constructed by
-:func:`build_provider` from an :class:`~airlock.config.AIConfig`. API keys are
-read from the environment (``AIRLOCK_AI_API_KEY``) only — never from disk.
+:func:`build_provider` from an :class:`~bartizan.config.AIConfig`. API keys are
+read from the environment (``BARTIZAN_AI_API_KEY``) only — never from disk.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from typing import Protocol, runtime_checkable
 
 from bulwark_core.config import AIConfig
 
-API_KEY_ENV = "AIRLOCK_AI_API_KEY"
+API_KEY_ENV = "BARTIZAN_AI_API_KEY"
 
 
 class AIError(Exception):

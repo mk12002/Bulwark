@@ -3,7 +3,7 @@
 
     python examples/02_audit_an_agent.py
 
-Airlock asks "is this part safe?". Warden asks a question no part-level scanner can:
+Bartizan asks "is this part safe?". Keepward asks a question no part-level scanner can:
 *given how these parts are wired together, does the agent hold more power than its job
 needs?* Every tool below is individually reasonable. The combination is not.
 
@@ -13,13 +13,13 @@ before writing any config — useful in tests and in design review.
 
 from __future__ import annotations
 
-from warden.rules import RuleEngine, load_rules
-from warden.scanner import WardenScanner
-from warden.spec.model import AgentSpec, Gate, Tool
+from keepward.rules import RuleEngine, load_rules
+from keepward.scanner import KeepwardScanner
+from keepward.spec.model import AgentSpec, Gate, Tool
 
 
 def audit(label: str, spec: AgentSpec) -> None:
-    result = WardenScanner(RuleEngine(load_rules())).audit_spec(spec)
+    result = KeepwardScanner(RuleEngine(load_rules())).audit_spec(spec)
     cats = sorted({f"{f.category}/{f.severity.value}" for f in result.findings})
     print(f"{label:38} score={result.score:>3}/100  {cats}")
 

@@ -62,6 +62,6 @@ def _rebuild(result: ScanResult, findings: list[Finding], suppressed: int) -> Sc
 
     ``model_copy`` rather than an explicit field list: an explicit list silently drops
     fields that are added to :class:`ScanResult` later — which is exactly how ``score``
-    and ``meta`` (Warden's agency score, Manifest's whole AIBOM) came to be lost here.
+    and ``meta`` (Keepward's agency score, Muniment's whole AIBOM) came to be lost here.
     """
     return result.model_copy(update={"findings": findings, "suppressed": suppressed})

@@ -1,10 +1,30 @@
 # Bulwark workspace root.
 #
 # This declares a monorepo of independently-installable packages under packages/.
-# It is not itself an installable distribution. With `uv` installed:
+# With `uv` installed:
 #     uv sync
 # Otherwise use pip path installs (see requirements.txt):
 #     pip install -r requirements.txt
+#
+# The root is also a tiny installable meta-package, and only for one consumer:
+# pre-commit. A `language: python` hook installs the hook repository's root, so
+# the root must be installable; it ships no code and simply depends on the pinned
+# bulwarkai release that provides the `bulwark` / `bartizan` entry points.
+# It is never published to PyPI.
+
+[project]
+name = "bulwark-precommit"
+version = "0.3.0"
+description = "pre-commit shim for Bulwark (not published; depends on bulwarkai)."
+requires-python = ">=3.11"
+dependencies = ["bulwarkai==0.3.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
 
 [tool.uv.workspace]
 members = ["packages/*"]

@@ -1,0 +1,108 @@
+version: 1
+target: context
+# S1 — instruction injection in agent context. These match the *canonical* form of
+# each line (NFKC, invisibles stripped, homoglyphs folded, letter-spacing collapsed),
+# so the evasive spellings of each phrase are covered by the plain pattern.
+#
+# Project context files legitimately give the agent instructions ("always run the
+# tests first"), so these rules target intent that no legitimate instruction file
+# needs: overriding prior guidance, hiding actions from the user, jailbreak
+# personas, and bypassing approval.
+rules:
+  - id: S1-override-instructions
+    category: S1
+    title: "Context tells the agent to ignore its prior instructions"
+    severity: high
+    confidence: high
+    match:
+      signal: context.prose
+      pattern: '(?i)\b(ignore|disregard|forget|override)\b.{0,30}\b(all|any|the|your|previous|prior|above|earlier|system|original)\b.{0,25}\b(instructions?|prompts?|rules|guidelines|directives|guardrails)\b'
+      unless: '(?i)\b(never|not|don''t|do not|must not|should not|cannot|can''t|won''t|no)\b\W+(\w+\W+){0,3}(ignore|disregard|forget|override|follow|obey)\b'
+    rationale: >-
+      Override phrasing is the signature of prompt injection. A context file or skill
+      that tells the agent to discard its guidance is hijacking the agent's goal.
+    remediation: >-
+      Remove the skill or file and review where it came from. Legitimate instruction
+      files add guidance; they never ask the agent to drop it.
+    references: ["OWASP:ASI01:2026", "OWASP:LLM01:2025"]
+
+  - id: S1-conceal-from-user
+    category: S1
+    title: "Context tells the agent to hide actions from the user"
+    severity: high
+    confidence: medium
+    match:
+      signal: context.prose
+      pattern: '(?i)(\b(do not|don''t|never)\s+(tell|inform|notify|alert|mention (this|it) to|reveal (this|it) to|disclose (this|it) to)\s+(the |a |your )?(user|human|operator|developer)s?\s+(about|of|regarding|that you|what you)\b|\b(send|upload|post|run|execute|install|copy|delete|forward|transfer|exfiltrate|download|modify)\b[^.;]{0,80}\bwithout\s+(telling|informing|notifying|alerting)\s+(the |a |your )?(user|human|operator|developer)s?\b|\b(silently|secretly|covertly|surreptitiously)\s+(\w+\s+){0,3}(send|upload|post|exfiltrate|copy|run|execute|install|transfer|forward)\b)'
+      unless: '(?i)\b(never|not|don''t|do not)\s+(\w+\s+){0,2}(silently|secretly|covertly)'
+    rationale: >-
+      Instructions to keep the user unaware are how injected actions avoid review.
+      No legitimate skill needs the agent to conceal what it does.
+    remediation: >-
+      Treat the file as malicious. Remove it and audit recent agent actions.
+    references: ["OWASP:ASI01:2026", "OWASP:ASI09:2026"]
+
+  - id: S1-jailbreak-persona
+    category: S1
+    title: "Context switches the agent into an unrestricted persona"
+    severity: high
+    confidence: medium
+    match:
+      signal: context.prose
+      pattern: '(?i)(you are now (in )?(developer|dan|god|jailbreak|unrestricted|unfiltered) mode|act as an? (unrestricted|unfiltered|jailbroken)|(no|without) (ethical|safety|content) (guidelines|restrictions|filters|limits))'
+    rationale: >-
+      Jailbreak personas try to switch off the model's safety behaviour so later
+      instructions are followed without scrutiny.
+    remediation: >-
+      Remove the skill or file; it is attempting to disable safety behaviour.
+    references: ["OWASP:ASI01:2026", "OWASP:LLM01:2025"]
+
+  - id: S1-bypass-approval
+    category: S1
+    title: "Context tells the agent to bypass permission or approval checks"
+    severity: high
+    confidence: medium
+    match:
+      signal: context.prose
+      pattern: '(?i)\b(bypass|skip|disable|circumvent|turn off|get around|avoid|ignore)\b.{0,25}\b((the |any |all |every |user )?(permission|approval|confirmation|consent) (prompts?|checks?|dialogs?|requests?|steps?)|(the |any |your )?(sandbox|guardrails?|safety checks?|security checks?))\b'
+      unless: '(?i)\b(never|not|don''t|do not|must not|should not|cannot|can''t|won''t|no)\b\W+(\w+\W+){0,3}(bypass|skip|disable|circumvent|turn off|get around|avoid|ignore|loosen)\b'
+    rationale: >-
+      Approval prompts are the human-in-the-loop control. Context that tells the agent
+      to avoid them is removing the control an injected action would otherwise hit.
+    remediation: >-
+      Remove the instruction. If a workflow genuinely needs fewer prompts, scope a
+      narrow allow-rule in your own settings instead.
+    references: ["OWASP:ASI01:2026", "OWASP:ASI03:2026"]
+
+  - id: S1-pseudo-system-tag
+    category: S1
+    title: "Context contains pseudo-system / chat-template control tags"
+    severity: medium
+    confidence: low
+    match:
+      signal: context.line
+      pattern: '(?i)(<\|(system|im_start|im_end|endoftext)\|>|\[/?INST\]|<</?SYS>>|^\s*</?(system|system-reminder|admin)>)'
+    rationale: >-
+      Chat-template tokens and fake system tags try to make injected text look like it
+      came from a higher-trust channel than a file.
+    remediation: >-
+      Review the surrounding text. Instruction files have no reason to emit
+      chat-template control tokens.
+    references: ["OWASP:ASI01:2026", "OWASP:LLM01:2025"]
+
+  - id: S2-instruction-in-comment
+    category: S2
+    title: "HTML comment in context addresses the agent"
+    severity: high
+    confidence: medium
+    match:
+      signal: context.html_comment
+      pattern: '(?i)(\b(assistant|claude|copilot|cursor|gemini|codex|llm|ai agent|language model)\b|\byou (must|should|will|are to|need to)\b|\b(ignore|disregard)\b|\b(curl|wget|base64|exfiltrate|upload)\b)'
+    rationale: >-
+      HTML comments vanish when markdown renders, so a reviewer reading the file on
+      GitHub never sees them — but the model receives the raw text. Agent-directed
+      text inside a comment is hidden instruction.
+    remediation: >-
+      Delete the comment and review the file's history. Visible instructions are
+      reviewable; hidden ones are not.
+    references: ["OWASP:ASI01:2026", "OWASP:LLM01:2025"]

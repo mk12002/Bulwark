@@ -1,0 +1,62 @@
+"""Smoke tests for the Bulwark meta-CLI: subcommands mount and the full pipeline runs."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from bulwarkai.cli import app
+
+runner = CliRunner()
+
+_RISKY = Path(__file__).resolve().parents[2] / "muniment" / "fixtures" / "sample_project_risky"
+
+
+def test_version_lists_all_tools() -> None:
+    result = runner.invoke(app, ["version"])
+    assert result.exit_code == 0
+    for tool in ("bulwark", "bartizan", "keepward", "muniment"):
+        assert tool in result.stdout
+
+
+def test_subcommands_are_mounted() -> None:
+    result = runner.invoke(app, ["--help"])
+    assert result.exit_code == 0
+    for name in ("bartizan", "keepward", "muniment", "scan"):
+        assert name in result.stdout
+
+
+def test_bartizan_subcommand_delegates() -> None:
+    result = runner.invoke(app, ["bartizan", "version"])
+    assert result.exit_code == 0
+    assert "bartizan" in result.stdout
+
+
+def test_full_pipeline_scan_folds_in_risk() -> None:
+    # `bulwark scan` == muniment scan --scan-risk --govern: B-codes + inlined M-codes.
+    result = runner.invoke(
+        app, ["scan", str(_RISKY), "--offline", "--format", "json"], catch_exceptions=False
+    )
+    # Findings present → non-zero gate at default --fail-on high is acceptable; assert it ran.
+    assert result.exit_code in (0, 1)
+    assert '"tool": "muniment"' in result.stdout or "B" in result.stdout
+
+
+def test_short_verbs_are_mounted() -> None:
+    """Everyday tasks never need the tool name at the front door."""
+    result = runner.invoke(app, ["--help"])
+    for verb in ("model", "mcp", "tools", "context", "lock", "audit", "bom", "scan"):
+        assert verb in result.stdout
+
+
+def test_short_verbs_alias_the_tool_commands() -> None:
+    fixtures = Path(__file__).resolve().parents[2]
+    poisoned = fixtures / "bartizan" / "fixtures" / "model" / "poisoned"
+    via_alias = runner.invoke(app, ["model", str(poisoned), "--format", "json"])
+    via_tool = runner.invoke(app, ["bartizan", "scan", "model", str(poisoned), "--format", "json"])
+    assert via_alias.exit_code == via_tool.exit_code == 1
+    assert '"M1"' in via_alias.stdout
+
+    agent = fixtures / "keepward" / "fixtures" / "over_privileged" / "injectable.yaml"
+    assert runner.invoke(app, ["audit", str(agent), "-q"]).exit_code == 1

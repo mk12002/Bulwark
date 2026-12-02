@@ -7,9 +7,9 @@ Bulwark is a monorepo of five independently-published packages. This is the rele
 Publish **bulwark-core first** (the others depend on it), then the tools, then the meta-CLI:
 
 1. `bulwark-core`
-2. `airlock`
-3. `warden`
-4. `manifest`
+2. `bartizan`
+3. `keepward`
+4. `muniment`
 5. `bulwark`
 
 ## One-time PyPI setup (Trusted Publishing)
@@ -44,14 +44,14 @@ stored:
 ```bash
 python -m pip install --upgrade build twine
 python -m build packages/bulwark-core --outdir /tmp/dist
-python -m build packages/airlock      --outdir /tmp/dist
+python -m build packages/bartizan      --outdir /tmp/dist
 twine check /tmp/dist/*
 ```
 
 ## After release
 
-- Confirm `pip install bulwark-suite` pulls in `bulwark-airlock`, `bulwark-warden`,
-  `bulwark-manifest`, and `bulwark-core`.
+- Confirm `pip install bulwarkai` pulls in `bartizan`, `keepward`,
+  `muniment`, and `bulwark-core`.
 - Update the GitHub release notes from the `CHANGELOG.md` section.
 - Update the README badges / demo if anything user-facing changed.
 

@@ -3,7 +3,7 @@
 #
 # Installs the shared core first, then each tool with its extras and dev toolchain.
 -e ./packages/bulwark-core
--e ./packages/airlock[dev,model,mcp,ai]
--e ./packages/warden[dev]
--e ./packages/manifest[dev]
--e ./packages/bulwark[dev]
+-e ./packages/bartizan[dev,model,mcp,ai]
+-e ./packages/keepward[dev]
+-e ./packages/muniment[dev]
+-e ./packages/bulwarkai[dev]

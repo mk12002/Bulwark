@@ -14,8 +14,8 @@ body:
       description: Which package is affected?
       options:
         - bulwark-core
-        - airlock
-        - warden
+        - bartizan
+        - keepward
         - manifest
         - bulwark (meta-CLI)
         - not sure
@@ -34,7 +34,7 @@ body:
       label: Steps to reproduce
       description: The exact command(s). If it involves an artifact, describe it — do NOT attach real malware.
       placeholder: |
-        1. airlock scan model ./path
+        1. bartizan scan model ./path
         2. ...
       render: shell
     validations:

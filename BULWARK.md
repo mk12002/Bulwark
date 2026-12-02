@@ -1,14 +1,17 @@
 # Bulwark — the security stack for agentic AI
 
-*Airlock scans the parts. Warden scans the assembly. Manifest inventories it all.*
+*Bartizan scans the parts. Keepward audits the assembly. Muniment records it all.*
 
 This document defines how the three tools live together and the contract they share. Each tool also
 has its own `CLAUDE.md` (build instructions) and `docs/PROJECT_REFERENCE_*.md` (deep design).
 
-**Status (v0.1):** all three tools ship. `bulwark-core` is extracted and tool-agnostic; Airlock,
-Warden, and Manifest are all built, tested green, and compose as designed
-(`manifest scan --scan-risk` folds Airlock + Warden findings into the AI-BOM). The build plan below
-is preserved as the record of *how* the suite was assembled; every step is complete.
+**Status (v0.3):** all three tools ship. `bulwark-core` is extracted and tool-agnostic; Bartizan,
+Keepward, and Muniment are all built, tested green, and compose as designed
+(`muniment scan --scan-risk` folds Bartizan + Keepward findings into the AI-BOM). v0.3 extends the
+*parts* layer to **agent context** — skills, instruction files, agent settings/hooks, and MCP client
+configs (Bartizan S1–S8) — adds the **machine audit** (`bulwark scan` with no project), the
+**`bulwark.lock`** drift lockfile, and Keepward's **MCP server catalog**. The build plan below is
+preserved as the record of *how* the suite was assembled; every step is complete.
 
 ---
 
@@ -16,12 +19,12 @@ is preserved as the record of *how* the suite was assembled; every step is compl
 
 | Tool         | Scope                     | Question it answers                                   |
 |--------------|---------------------------|------------------------------------------------------|
-| **Airlock**  | the *parts*               | Is this model / MCP server itself malicious or unsafe? |
-| **Warden**   | the *assembly*            | Given how I wired the agent, does it have too much power? |
-| **Manifest** | the *whole system*        | What is my AI system made of, and is it governable?  |
+| **Bartizan**  | the *parts*               | Is this model / MCP server / skill / instruction file / agent setting itself malicious or unsafe? |
+| **Keepward**   | the *assembly*            | Given how I wired the agent, does it have too much power? |
+| **Muniment** | the *whole system*        | What is my AI system made of, and is it governable?  |
 
-They compose: **Manifest** builds an inventory and calls **Airlock** on each model/MCP server and
-**Warden** on each agent assembly, then aggregates everything into one governance artifact.
+They compose: **Muniment** builds an inventory and calls **Bartizan** on each model/MCP server and
+**Keepward** on each agent assembly, then aggregates everything into one governance artifact.
 
 ---
 
@@ -29,11 +32,11 @@ They compose: **Manifest** builds an inventory and calls **Airlock** on each mod
 
 - All three share a spine: `Finding` / `Severity` / rule engine / report renderers (terminal, JSON,
   HTML, SARIF) / the optional AI provider layer. Build it once, reuse three times.
-- Manifest **calls Airlock and Warden as libraries** (`--scan-risk`), and Warden calls Airlock
+- Muniment **calls Bartizan and Keepward as libraries** (`--scan-risk`), and Keepward calls Bartizan
   (`--scan-parts`). Trivial in a monorepo, painful across repos. Note the *packaging* dependency is
-  deliberately soft: the siblings are declared as optional extras (`manifest[risk]`,
-  `bulwark-warden[bridge]`) and each bridge catches `ImportError` and degrades, so
-  `pip install bulwark-manifest`
+  deliberately soft: the siblings are declared as optional extras (`muniment[risk]`,
+  `keepward[bridge]`) and each bridge catches `ImportError` and degrades, so
+  `pip install muniment`
   still yields a working AI-BOM generator with a small footprint.
 - One coherent product story beats three scattered demos for portfolio signal.
 - Each package still ships its own CLI and is independently installable, so nothing is lost.
@@ -57,28 +60,28 @@ bulwark/                                  # repo root (uv workspace)
         scanner.py                        # abstract Scanner + orchestration base
         report/                           # terminal, json, html, sarif renderers
         ai/                               # provider protocol, ollama, openai_compat, anthropic, enrich
-    airlock/                              # tool 1 (migrated in — see below)
+    bartizan/                              # tool 1 (migrated in — see below)
       pyproject.toml                      # depends on bulwark-core
-      airlock/ ...
-    warden/                               # tool 2
+      bartizan/ ...
+    keepward/                               # tool 2
       pyproject.toml                      # depends on bulwark-core
-      warden/ ...
-    manifest/                             # tool 3
-      pyproject.toml                      # depends on bulwark-core, airlock, warden
-      manifest/ ...
+      keepward/ ...
+    muniment/                             # tool 3
+      pyproject.toml                      # depends on bulwark-core, bartizan, keepward
+      muniment/ ...
     bulwark/                              # the meta-CLI (one front door over all three)
-      pyproject.toml                      # depends on bulwark-core, airlock, warden, manifest
+      pyproject.toml                      # depends on bulwark-core, bartizan, keepward, muniment
       bulwark/cli.py                      # mounts each tool + `bulwark scan` full-pipeline
   docs/
-    PROJECT_REFERENCE_AIRLOCK.md
-    PROJECT_REFERENCE_WARDEN.md
-    PROJECT_REFERENCE_MANIFEST.md
+    PROJECT_REFERENCE_BARTIZAN.md
+    PROJECT_REFERENCE_KEEPWARD.md
+    PROJECT_REFERENCE_MUNIMENT.md
     EMPIRICAL_VALIDATION.md               # corpus study + adversarial suite + picklescan benchmark
   check.py / noxfile.py                   # one-command quality gate across every package
 ```
 
 Use **`uv` workspaces** (preferred) or Hatch/`pip -e` path dependencies. Each package declares its own
-`project.scripts` entry point: `airlock`, `warden`, `manifest`.
+`project.scripts` entry point: `bartizan`, `keepward`, `muniment`.
 
 ```toml
 # root pyproject.toml (workspace)
@@ -99,7 +102,7 @@ public surface:
   identity. Changing that tuple invalidates every baseline *and* resurrects every dismissed code-
   scanning alert, so it lives in exactly one place.
 - `bulwark_core.taxonomy`: a `register_categories()` API so each tool adds its own codes
-  (Airlock: `M*`/`P*`; Warden: `A*`; Manifest: `B*`) to a shared registry with titles/refs.
+  (Bartizan: `M*`/`P*`; Keepward: `A*`; Muniment: `B*`) to a shared registry with titles/refs.
 - `bulwark_core.rules`: the YAML rule schema, loader, `lint`, and a matcher over analyzer signals.
 - `bulwark_core.report`: `render(result, fmt)` for `terminal | json | html | sarif`.
 - `bulwark_core.severity`: `worst()`, `exit_code(threshold)`.
@@ -123,39 +126,45 @@ in YAML rule packs, not hardcoded.
 
 ---
 
-## Migrating Airlock into the monorepo (done)
+## Migrating Bartizan into the monorepo (done)
 
-Airlock was built standalone with a `core/` folder; it was promoted to the shared package as follows.
+Bartizan was built standalone with a `core/` folder; it was promoted to the shared package as follows.
 This is complete — recorded here as the extraction contract that future refactors must preserve:
 
 1. Create the workspace root and `packages/` layout above.
-2. Move `airlock/core/*` → `packages/bulwark-core/bulwark_core/*`; rename the import root
-   `airlock.core` → `bulwark_core` across Airlock.
-3. Move Airlock's model/MCP scanners under `packages/airlock/airlock/scanners/`.
-4. Airlock's `M*`/`P*` categories now register into `bulwark_core.taxonomy` via `register_categories`.
-5. Add `bulwark-core` as a workspace dependency in `packages/airlock/pyproject.toml`.
-6. Move `docs/PROJECT_REFERENCE.md` → `docs/PROJECT_REFERENCE_AIRLOCK.md`.
-7. Run the test suite; Airlock behavior must be unchanged. This is a pure refactor.
+2. Move `bartizan/core/*` → `packages/bulwark-core/bulwark_core/*`; rename the import root
+   `bartizan.core` → `bulwark_core` across Bartizan.
+3. Move Bartizan's model/MCP scanners under `packages/bartizan/bartizan/scanners/`.
+4. Bartizan's `M*`/`P*` categories now register into `bulwark_core.taxonomy` via `register_categories`.
+5. Add `bulwark-core` as a workspace dependency in `packages/bartizan/pyproject.toml`.
+6. Move `docs/PROJECT_REFERENCE.md` → `docs/PROJECT_REFERENCE_BARTIZAN.md`.
+7. Run the test suite; Bartizan behavior must be unchanged. This is a pure refactor.
 
-Definition of done for the migration: `airlock` CLI works exactly as before, all tests pass, and
-`bulwark-core` has no imports from `airlock`, `warden`, or `manifest` (core depends on nothing in the
+Definition of done for the migration: `bartizan` CLI works exactly as before, all tests pass, and
+`bulwark-core` has no imports from `bartizan`, `keepward`, or `muniment` (core depends on nothing in the
 suite; tools depend on core).
 
 ---
 
 ## Build order (all complete)
 
-1. ✅ Migrate Airlock → monorepo + extract `bulwark-core`.
-2. ✅ **Warden** (reuses core; adds the AgentSpec IR + capability graph, agency score, framework
+1. ✅ Migrate Bartizan → monorepo + extract `bulwark-core`.
+2. ✅ **Keepward** (reuses core; adds the AgentSpec IR + capability graph, agency score, framework
    importers for manifest/MCP-config/OpenAI-Assistants/LangChain/CrewAI, `--recommend`, `--scan-parts`).
-3. ✅ **Manifest** (reuses core; adds discoverers incl. notebooks + CycloneDX **and** SPDX; OSV vuln
-   lookup; calls Airlock + Warden via risk bridges; NIST AI RMF + EU AI Act mapping; BOM diff).
+3. ✅ **Muniment** (reuses core; adds discoverers incl. notebooks + CycloneDX **and** SPDX; OSV vuln
+   lookup; calls Bartizan + Keepward via risk bridges; NIST AI RMF + EU AI Act mapping; BOM diff).
 
 4. ✅ **`bulwark` meta-CLI** (one front door + `bulwark scan` full pipeline) and **empirical
    validation** — a real-model corpus study, a 13-payload adversarial robustness suite, and a
    head-to-head picklescan benchmark (see `docs/EMPIRICAL_VALIDATION.md`). One-command quality gate
    (`python check.py`) matrixed in CI across all five packages.
 
-Each tool is at a taggable v0.1. The suite composes end to end. Remaining roadmap items (PyPI publish,
-a larger cross-tool corpus study, a hosted BOM dashboard) are additive and do not change the core
-contract.
+5. ✅ **v0.3 — agent context.** Shared `bulwark_core.clients` (where every agent client keeps its
+   config, and a parser for every MCP-config dialect) and `bulwark_core.textnorm` (evasion-resistant
+   canonicalization); Bartizan's context scanner (S1–S8) + static MCP-config analysis + `bartizan lock`;
+   Keepward's MCP server catalog; Muniment skill/context components and the context risk bridge; the
+   `bulwark scan` machine audit; `unless:` rule suppressors; SARIF line regions.
+
+The suite composes end to end. Remaining roadmap items (PyPI publish, a larger cross-tool corpus
+study, static source analysis of MCP server packages, an opt-in runtime MCP gateway) are additive and
+do not change the core contract.

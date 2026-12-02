@@ -1,0 +1,179 @@
+name: Bartizan security scan
+
+# Bulwark scanning itself — and the reference pattern for adopting it.
+#
+# Two jobs, because a demo and a gate want opposite targets:
+#
+#   demo-findings  scans the *deliberately poisoned* fixture. It must NOT gate: those
+#                  findings are the expected output of a test artifact, and a check that
+#                  is permanently red is one everyone learns to ignore. It uploads SARIF
+#                  (so the Security-tab integration is exercised on every push) and
+#                  asserts findings *are* produced — a detector that silently stops
+#                  detecting is the regression that actually matters.
+#
+#   gate-clean     scans the clean fixture with --fail-on high and must pass. This is
+#                  the real regression check, and the pattern to copy: point `target` at
+#                  your own model and a genuine finding will fail your build.
+#
+# The step ordering inside each job matters. Naively letting `fail-on` fail the scan step
+# means the SARIF upload never runs, so you get a red build with nothing in the Security
+# tab — the worst outcome, because the user sees a failure and no explanation.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # --------------------------------------------------------------------------- #
+  # Demonstration: findings reach GitHub code scanning. Does not gate.
+  # --------------------------------------------------------------------------- #
+  demo-findings:
+    name: Report findings to code scanning
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # required to upload SARIF
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan the poisoned fixture
+        id: scan
+        uses: ./packages/bartizan # this repo's action; use `mk12002/Bulwark/packages/bartizan@v1` elsewhere
+        continue-on-error: true # findings are expected here — the assertion below is the real check
+        with:
+          scan-type: model
+          target: packages/bartizan/fixtures/model/poisoned
+          format: sarif
+          output: bartizan-model.sarif
+          fail-on: high
+
+      # `continue-on-error` makes a *tooling* failure look identical to a *findings*
+      # failure: both surface as outcome == 'failure'. The report file is the
+      # discriminator — if the scan ran at all, it wrote one.
+      - name: Verify the scan actually ran
+        run: |
+          if [ ! -s bartizan-model.sarif ]; then
+            echo "::error title=Bartizan did not run::The scan produced no SARIF report."
+            echo "This is a tooling or installation failure, not a security finding."
+            echo "Check the 'Scan the poisoned fixture' step above for the underlying error."
+            exit 1
+          fi
+          echo "SARIF report written ($(wc -c < bartizan-model.sarif) bytes)"
+
+      # The regression that matters for a detection tool: not "did it find something bad"
+      # but "does it still find the bad thing we know is there".
+      - name: Assert the known-bad fixture is still detected
+        run: |
+          python - <<'PY'
+          import json, sys
+          run = json.load(open("bartizan-model.sarif"))["runs"][0]
+          rules = {r["id"] for r in run["tool"]["driver"]["rules"]}
+          results = run["results"]
+          print(f"{len(results)} result(s) across rules: {sorted(rules)}")
+          if "M1" not in rules:
+              sys.exit("::error::M1 (pickle code execution) was NOT detected on the "
+                       "poisoned fixture — the detector has regressed.")
+          if not any(r["level"] == "error" for r in results):
+              sys.exit("::error::No error-level results on a fixture that contains a "
+                       "CRITICAL payload — severity mapping has regressed.")
+          print("detector intact: M1 present at error level")
+          PY
+
+      - name: Upload SARIF to code scanning
+        if: always() && hashFiles('bartizan-model.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: bartizan-model.sarif
+          category: bartizan-model
+
+  # --------------------------------------------------------------------------- #
+  # The gate. This is the pattern to copy for your own repository.
+  # --------------------------------------------------------------------------- #
+  gate-clean:
+    name: Gate the build on findings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Point `target` at your own model or MCP server. A finding at or above `fail-on`
+      # exits non-zero and fails the job — no extra wiring needed.
+      - name: Scan (must be clean)
+        uses: ./packages/bartizan
+        with:
+          scan-type: model
+          target: packages/bartizan/fixtures/model/clean
+          format: sarif
+          output: bartizan-clean.sarif
+          fail-on: high
+
+  # --------------------------------------------------------------------------- #
+  # Agent context: skills, CLAUDE.md/AGENTS.md, hooks, MCP client configs.
+  #
+  # The poisoned context fixture is *built* here rather than committed: a poisoned
+  # AGENTS.md in the repository would be read by coding agents working on it.
+  # --------------------------------------------------------------------------- #
+  context-demo:
+    name: Context scanner still detects the known-bad tree
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the inert context fixtures
+        run: python packages/bartizan/fixtures/context/build_fixtures.py "$RUNNER_TEMP/ctx"
+
+      - name: Scan the poisoned tree
+        uses: ./packages/bartizan
+        continue-on-error: true # findings are expected; the assertion below is the check
+        with:
+          scan-type: context
+          target: ${{ runner.temp }}/ctx/poisoned_repo
+          format: sarif
+          output: bartizan-context.sarif
+          fail-on: high
+
+      - name: Assert the headline detections and line regions
+        run: |
+          python - <<'PY'
+          import json, sys
+          run = json.load(open("bartizan-context.sarif"))["runs"][0]
+          rules = {r["id"] for r in run["tool"]["driver"]["rules"]}
+          need = {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "P4", "P7"}
+          missing = need - rules
+          if missing:
+              sys.exit(f"::error::context detections regressed; missing {sorted(missing)}")
+          regions = sum("region" in r["locations"][0]["physicalLocation"] for r in run["results"])
+          if not regions:
+              sys.exit("::error::no SARIF line regions — PR annotations would land on line 1")
+          print(f"context detectors intact: {sorted(rules)}; {regions} results carry a line region")
+          PY
+
+      - name: Upload SARIF to code scanning
+        if: always() && hashFiles('bartizan-context.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: bartizan-context.sarif
+          category: bartizan-context
+
+  # Dogfooding: this repository's own agent context (packages/*/CLAUDE.md, .claude/
+  # settings) must pass the gate it asks others to adopt.
+  context-gate:
+    name: Gate this repository's own agent context
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan the repository (must be clean at HIGH)
+        uses: ./packages/bartizan
+        with:
+          scan-type: context
+          target: "."
+          format: sarif
+          output: bartizan-self-context.sarif
+          fail-on: high

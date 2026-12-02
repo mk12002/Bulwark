@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bulwark-core"
-version = "0.2.0"
+version = "0.3.0"
 description = "Shared spine for the Bulwark security stack: findings model, rule engine, reporters, AI layer."
 readme = "README.md"
 requires-python = ">=3.11"

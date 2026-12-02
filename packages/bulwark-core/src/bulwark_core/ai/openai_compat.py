@@ -2,7 +2,7 @@
 
 One implementation covers OpenAI, OpenRouter, LM Studio, and self-hosted vLLM —
 all expose ``/v1/chat/completions``. Configure ``base_url`` + ``model`` and set
-the key in ``AIRLOCK_AI_API_KEY``.
+the key in ``BARTIZAN_AI_API_KEY``.
 """
 
 from __future__ import annotations

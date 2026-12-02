@@ -3,7 +3,7 @@
 This is the engine behind the "we scanned N public artifacts and X% had at least
 one over-permissioned tool" write-up. It runs a list of targets through the scan
 pipeline and produces category/severity histograms, prevalence rates, and
-reproducibility metadata (Airlock version, rule count, timestamp) so the numbers
+reproducibility metadata (Bartizan version, rule count, timestamp) so the numbers
 are defensible.
 """
 
@@ -101,7 +101,7 @@ def render_markdown(report: StudyReport) -> str:
     lines = [
         "# Bulwark corpus scan",
         "",
-        f"- Airlock version: `{report.tool_version}` -- rules: {report.rule_count}",
+        f"- Bartizan version: `{report.tool_version}` -- rules: {report.rule_count}",
         f"- Generated: {report.generated_at}",
         f"- Targets: {report.total} ({report.scanned} scanned, {report.errored} errored)",
         f"- **Prevalence: {report.prevalence:.0%}** of scanned targets had >=1 finding",

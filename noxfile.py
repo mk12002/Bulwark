@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import nox
 
-PACKAGES = ["bulwark-core", "airlock", "warden", "manifest", "bulwark"]
+PACKAGES = ["bulwark-core", "bartizan", "keepward", "muniment", "bulwarkai"]
 IMPORT_DIR = {"bulwark-core": "bulwark_core"}
 nox.options.sessions = ["lint", "type", "test"]
 
