@@ -53,7 +53,11 @@ _PLACEHOLDER_SECRET = re.compile(
 )
 _HTML_COMMENT = re.compile(r"<!--(.*?)-->", re.DOTALL)
 _B64_BLOB = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{60,}={0,2}(?![A-Za-z0-9+/=])")
-_ZWJ, _VS16, _TAG_BLACK_FLAG = 0x200D, 0xFE0F, 0x1F3F4
+_ZWJ, _VS16, _TAG_BLACK_FLAG, _KEYCAP = 0x200D, 0xFE0F, 0x1F3F4, 0x20E3
+# A PEM header followed by real base64 key material (not a lone header in a doc example).
+_KEY_BODY = re.compile(r"^[\s\"']*[A-Za-z0-9+/]{40,}={0,2}[\s\"']*$")
+# Base64 that decodes to markup or structured data (icons, fixtures) is data, not text.
+_MARKUP_OR_DATA = re.compile(r"^\s*(<\?xml|<svg|<!doctype|<html|<\w+[\s>]|\{|\[)", re.I)
 _TEXT_SUFFIXES = frozenset(
     {
         ".md", ".mdc", ".txt", ".py", ".sh", ".bash", ".zsh", ".ps1", ".psm1", ".bat",
@@ -85,7 +89,11 @@ def _emoji_context(text: str, i: int) -> bool:
     """Whether invisible char ``text[i]`` is legitimate emoji glue (ZWJ / VS16 / flag tags)."""
     cp = ord(text[i])
     prev = ord(text[i - 1]) if i > 0 else 0
-    if cp in (_ZWJ, _VS16):
+    if cp == _VS16:
+        nxt = ord(text[i + 1]) if i + 1 < len(text) else 0
+        # A pictograph, or a keycap sequence: [0-9#*] + U+FE0F + U+20E3 ("1️⃣").
+        return prev >= 0x2100 or nxt == _KEYCAP or chr(prev) in "0123456789#*"
+    if cp == _ZWJ:
         return prev >= 0x2100  # follows a pictograph / symbol
     if 0xE0020 <= cp <= 0xE007F:  # tag sequence: legit only after U+1F3F4 (subdivision flags)
         j = i - 1
@@ -121,7 +129,8 @@ def _emit_lines(
 ) -> None:
     """Emit per-line signals. ``decoded_from`` is the source line of a decoded blob."""
     skill_origin = f.kind in {"skill", "skill_file"}
-    for n, line in enumerate(text.splitlines(), start=1):
+    lines = text.splitlines()
+    for n, line in enumerate(lines, start=1):
         if not line.strip():
             continue
         clipped = line[:MAX_LINE_CHARS]
@@ -151,6 +160,8 @@ def _emit_lines(
                 bundle.add("context.homoglyph", True, path=f.display, detail=detail,
                            evidence=evidence)
             kind = token_kind(clipped)
+            if kind == "private-key-block" and not _has_key_body(lines, n):
+                kind = None  # a header alone (a doc example) discloses nothing
             if kind and not _PLACEHOLDER_SECRET.search(clipped):
                 bundle.add(
                     "context.secret",
@@ -159,6 +170,11 @@ def _emit_lines(
                     detail=detail,
                     evidence=f"{kind} embedded in {f.display} (value redacted)",
                 )
+
+
+def _has_key_body(lines: list[str], n: int) -> bool:
+    """Whether a PEM header at line ``n`` (1-based) is followed by real key material."""
+    return any(_KEY_BODY.match(nxt) for nxt in lines[n : n + 3])
 
 
 def _line_of(text: str, offset: int) -> int:
@@ -204,6 +220,11 @@ def collect(f: ContextFile, bundle: SignalBundle) -> None:
         if decoded is None or len(decoded.strip()) < 16:
             continue
         line = _line_of(text, m.start())
+        if _MARKUP_OR_DATA.match(decoded):
+            # Embedded SVG/XML/JSON (icons, fixtures) is data, not hidden instructions;
+            # its lines still go through every rule.
+            _emit_lines(decoded, f, bundle, decoded_from=line)
+            continue
         bundle.add(
             "context.encoded_payload",
             decoded[:MAX_LINE_CHARS],

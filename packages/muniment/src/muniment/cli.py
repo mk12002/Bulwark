@@ -58,7 +58,7 @@ def _load_engine() -> RuleEngine:
         raise typer.Exit(code=2) from exc
 
 
-def _emit(result: ScanResult, fmt: str) -> None:
+def _emit(result: ScanResult, fmt: str, *, quiet: bool = False) -> None:
     fmt = fmt.lower()
     if fmt == "cyclonedx":
         typer.echo(json.dumps(result.meta.get("cyclonedx", {}), indent=2, ensure_ascii=True))
@@ -84,7 +84,7 @@ def _emit(result: ScanResult, fmt: str) -> None:
     from bulwark_core.report import render_report
 
     try:
-        output = render_report(result, fmt)
+        output = render_report(result, fmt, quiet=quiet)
     except ValueError as exc:
         _err.print(f"[bold red]{exc}[/bold red] (try cyclonedx|json|html|sarif|md|terminal)")
         raise typer.Exit(code=2) from exc
@@ -116,6 +116,7 @@ def scan(
         True, "--offline/--online", help="Use the OSV API for vulns when --online."
     ),
     ai: bool = typer.Option(False, "--ai", help="Enable optional AI enrichment (off by default)."),
+    quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
 ) -> None:
     """Inventory an AI project into an AI-BOM with provenance, licenses, and risk."""
     from muniment.scanner import MunimentScanner
@@ -123,7 +124,7 @@ def scan(
     scanner = MunimentScanner(_load_engine(), offline=offline, scan_risk=scan_risk, govern=govern)
     result = scanner.scan(str(project))
     result = _enrich(result, ai)
-    _emit(result, fmt)
+    _emit(result, fmt, quiet=quiet)
     _finish(result, fail_on)
 
 

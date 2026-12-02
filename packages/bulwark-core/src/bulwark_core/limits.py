@@ -45,7 +45,9 @@ class Limits:
     connect_timeout_s: float = 20.0  # per-connection budget for a live MCP scan
 
 
-def walk_files(root: Path, limits: Limits | None = None) -> list[Path]:
+def walk_files(
+    root: Path, limits: Limits | None = None, *, contain_within: Path | None = None
+) -> list[Path]:
     """Enumerate files under ``root``, bounded and without escaping via symlinks.
 
     ``Path.rglob`` follows symbolic links, so a hostile artifact directory containing
@@ -58,10 +60,18 @@ def walk_files(root: Path, limits: Limits | None = None) -> list[Path]:
     - **a file cap** — ``max_files``, overridable via ``BARTIZAN_LIMIT_MAX_FILES``.
 
     Results are sorted for deterministic, reproducible output across machines.
+
+    ``contain_within`` widens the containment boundary for layouts whose files are
+    *legitimately* symlinks to a sibling directory. The Hugging Face cache is the case
+    that matters: ``snapshots/<rev>/pytorch_model.bin`` is a link to
+    ``../../blobs/<sha>``, so containing to the snapshot directory silently dropped
+    every downloaded file — an ``hf:`` scan reported only provenance advisories on a
+    known-malicious model. The boundary is still a single trusted directory (the
+    repo's own cache folder), so a link to ``/`` is still rejected.
     """
     lim = limits or DEFAULT_LIMITS
     try:
-        root_resolved = root.resolve()
+        root_resolved = (contain_within or root).resolve()
     except OSError:
         return []
 

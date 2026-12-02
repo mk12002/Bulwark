@@ -8,11 +8,13 @@ rules:
     confidence: high
     match:
       signal: pickle.imports
-      pattern: "^(os\\.system|posix\\.system|nt\\.system|subprocess\\.[A-Za-z_]+|builtins\\.(eval|exec|__import__|compile)|runpy\\.[A-Za-z_]+|pty\\.[A-Za-z_]+|commands\\.[A-Za-z_]+)$"
+      pattern: "^((os|posix|nt)\\.(system|popen|exec[lvpe]*|spawn[lvpe]*|posix_spawnp?|startfile)|subprocess\\.[A-Za-z_]+|(builtins|__builtin__|__builtins__)\\.(eval|exec|execfile|__import__|compile|getattr|apply)|importlib\\.(import_module|__import__)|runpy\\.[A-Za-z_]+|pty\\.[A-Za-z_]+|commands\\.[A-Za-z_]+)$"
     rationale: >-
       The pickle VM can invoke arbitrary callables on load. A reference to a shell,
       process-spawning, or code-evaluation callable means loading this artifact can
-      execute arbitrary commands on the host.
+      execute arbitrary commands on the host. Python 2 module names are matched too:
+      the unpickler maps `__builtin__.eval` to `builtins.eval`, so a payload written that
+      way still executes (seen in the wild in ykilcher/totally-harmless-model).
     remediation: >-
       Do not load this artifact. Obtain a safetensors version from a trusted source,
       or rebuild the model weights yourself.
@@ -25,10 +27,11 @@ rules:
     confidence: high
     match:
       signal: pickle.imports
-      pattern: "^(socket\\.[A-Za-z_]+|urllib\\.[A-Za-z_.]+|requests\\.[A-Za-z_]+|http\\.client\\.[A-Za-z_]+|ftplib\\.[A-Za-z_]+|smtplib\\.[A-Za-z_]+)$"
+      pattern: "^(socket\\.[A-Za-z_]+|urllib\\.[A-Za-z_.]+|requests\\.[A-Za-z_]+|http\\.client\\.[A-Za-z_]+|ftplib\\.[A-Za-z_]+|smtplib\\.[A-Za-z_]+|webbrowser\\.[A-Za-z_]+)$"
     rationale: >-
       A networking callable referenced from pickle opcodes can open connections on
-      load, enabling exfiltration or remote payload retrieval.
+      load, enabling exfiltration or remote payload retrieval. `webbrowser` is included:
+      launching a browser at an attacker URL is network egress on load.
     remediation: >-
       Do not load this artifact. Prefer safetensors weights from a trusted source.
     references: ["OWASP:LLM03:2025", "CWE-502"]

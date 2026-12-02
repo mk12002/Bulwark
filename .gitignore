@@ -45,3 +45,6 @@ site/
 
 # Research paper draft (local only — not part of the distributed repo)
 paper/
+
+# Live-proof workspace (cloned public repos, downloaded artifacts) — see scripts/prove.py
+.proof-work/

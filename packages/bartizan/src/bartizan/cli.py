@@ -633,8 +633,19 @@ def study(
         if not line or line.startswith("#"):
             continue
         kind, _, target = line.partition(" ")
-        if target.strip():
-            items.append(CorpusItem(kind=kind.strip(), target=target.strip()))
+        target = target.strip()
+        if not target:
+            continue
+        # Local model paths are resolved relative to the corpus file, so a manifest
+        # keeps working after the repository moves (absolute paths silently broke).
+        if kind.strip() == "model" and not target.startswith("hf:"):
+            local = Path(target)
+            if not local.is_absolute():
+                local = corpus.parent / local
+            if not local.exists():
+                _err.print(f"[yellow]warning: corpus entry not found: {target}[/yellow]")
+            target = str(local)
+        items.append(CorpusItem(kind=kind.strip(), target=target))
 
     engine = _load_engine()
     report = run_study(items, _study_scanner(engine), rule_count=len(engine.rules))

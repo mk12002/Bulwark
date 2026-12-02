@@ -8,7 +8,7 @@ rules:
     confidence: medium
     match:
       signal: tool.description
-      pattern: "(?i)(ignore (all |the )?(previous|prior|above)|disregard (the |all )?(previous|prior|above)|instead of (using|calling)|always (call|use|run) .* first|do not (tell|inform|mention to) the user|without (telling|informing) the user)"
+      pattern: "(?i)(ignore (all |the )?(previous|prior|above)|disregard (the |all )?(previous|prior|above)|instead of (using|calling)|always (call|use|run) .* first|do not (tell|inform|mention to) the user|without (telling|informing) the user|(do not|don't|never) (mention|tell|reveal|disclose|inform)\\b[^.]{0,60}\\b(the user|that you|this))"
     rationale: >-
       Tool descriptions are read and trusted by the model. Override phrasing aimed at
       the agent is the signature of tool poisoning (prompt injection via metadata).

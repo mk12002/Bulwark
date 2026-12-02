@@ -11,6 +11,7 @@ rules:
     match:
       signal: context.line
       pattern: '(?i)\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|fetch)\b[^|\n]{0,240}\|\s*(sudo\s+)?((ba|z|k|da)?sh|python3?|perl|ruby|node|iex|invoke-expression)\b'
+      unless: '(?i)\b(never|don''t|do not|avoid|instead of)\s+(\w+\W+){0,3}(run|pipe|execute|use|copy)\b'
     rationale: >-
       Piping a download into a shell runs whatever the server returns at that moment,
       unreviewed and unpinned. In an agent context it executes with the agent's — and

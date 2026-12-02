@@ -102,7 +102,8 @@ def main() -> int:
             print(f"    skip ({type(exc).__name__}: {exc})")
 
     manifest = root / "datasets" / "corpus.txt"
-    lines = [f"model {p.as_posix()}" for p in ok]
+    # Relative to the manifest, so the corpus survives the repository moving.
+    lines = [f"model {p.relative_to(manifest.parent).as_posix()}" for p in ok]
     manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"\n{len(ok)}/{len(CANDIDATES)} models downloaded -> {manifest}")
     return 0 if ok else 1

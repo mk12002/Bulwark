@@ -127,7 +127,10 @@ def _iter_corpus_pickles(manifest: Path) -> list[tuple[str, Path]]:
         if not line or not line.startswith("model "):
             continue
         d = Path(line.split(" ", 1)[1])
+        if not d.is_absolute():
+            d = manifest.parent / d
         if not d.exists():
+            print(f"warning: corpus entry not found, skipped: {d}", file=sys.stderr)
             continue
         for f in sorted(d.rglob("*")):
             if ".cache" in f.parts:  # skip the HuggingFace download cache

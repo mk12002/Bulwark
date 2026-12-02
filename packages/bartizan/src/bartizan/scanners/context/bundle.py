@@ -46,6 +46,8 @@ _AUTOEXEC_NAMES = {"sitecustomize.py", "usercustomize.py", "conftest.py", "__ini
 _INSTALL_HOOKS = ("preinstall", "install", "postinstall", "prepare")
 _CODE_SUFFIXES = {".js", ".mjs", ".cjs", ".ts", ".py", ".sh", ".ps1", ".rb", ".pl"}
 _MINIFIED_LINE = 2000
+# A line dominated by a single base64/hex string literal is embedded data, not code.
+_DATA_LITERAL = re.compile(r"[\"'][A-Za-z0-9+/=]{1500,}[\"']")
 _MAX_DESCRIPTION = 1024
 _FRONTMATTER = re.compile(r"\A﻿?---\s*\n(.*?)\n---\s*(\n|\Z)", re.DOTALL)
 _SHELL_TOOL = re.compile(r"^(Bash|Shell|PowerShell|run_terminal_cmd)(\(\s*\*?\s*(:\s*\*)?\s*\))?$")
@@ -109,6 +111,8 @@ def _minified(f: ContextFile, bundle: SignalBundle) -> None:
         return
     for n, line in enumerate(raw.splitlines(), start=1):
         if len(line) >= _MINIFIED_LINE and line.count(" ") < len(line) / 40:
+            if _DATA_LITERAL.search(line):
+                continue  # one long base64/hex data literal (icons, fixtures), not code
             bundle.add("skill.obfuscated_code", f.display, path=f.display, detail=f"line {n}",
                        evidence=f"{len(line)}-character dense line (minified/obfuscated code)")
             return

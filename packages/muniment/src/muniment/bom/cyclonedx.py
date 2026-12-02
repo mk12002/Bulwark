@@ -63,11 +63,15 @@ def _purl(component: Component) -> str | None:
 
 
 def _licenses(component: Component) -> list[dict]:
+    """CycloneDX allows only official SPDX ids in ``license.id``; others go in ``name``."""
+    from muniment.resolve.licenses import spdx_id
+
     lic = component.license
-    if lic.id:
-        return [{"license": {"id": lic.id}}]
-    if lic.name:
-        return [{"license": {"name": lic.name}}]
+    canonical = spdx_id(lic.id)
+    if canonical:
+        return [{"license": {"id": canonical}}]
+    if lic.id or lic.name:
+        return [{"license": {"name": lic.id or lic.name}}]
     return []
 
 

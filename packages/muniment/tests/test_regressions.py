@@ -7,6 +7,7 @@ then never audited — the composition claim held only for MCP configs.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from muniment.bom.cyclonedx import to_cyclonedx
@@ -224,3 +225,33 @@ def test_keepward_bridge_audits_a_discovered_agent_component(tmp_path: Path) -> 
     categories = {f.category for f in findings}
     assert categories, "the agent assembly produced no Keepward findings"
     assert any(c.startswith("A") for c in categories), f"expected A-codes, got {categories}"
+
+
+def test_notebook_pip_comment_and_options_are_not_packages() -> None:
+    """Found on huggingface/smolagents: a trailing shell comment became five 'packages'."""
+    from muniment.discover.notebooks import _install_targets
+
+    line = "-e .. datasets sympy numpy -q  # Install dev version of smolagents + some packages"
+    assert _install_targets(line) == ["datasets", "sympy", "numpy"]
+    assert _install_targets("-r requirements.txt torch==2.1 git+https://x.invalid/y") == [
+        "torch==2.1"
+    ]
+
+
+def test_licenses_are_canonical_spdx_in_both_bom_formats() -> None:
+    """Found by validating a real project's BOM against the official CycloneDX schema."""
+    from muniment.bom.cyclonedx import to_cyclonedx
+    from muniment.bom.model import AIBOM, Component, ComponentType, License
+    from muniment.bom.spdx import render_spdx
+
+    bom = AIBOM(project="p")
+    bom.add(Component(key="a", type=ComponentType.LIBRARY, name="a", license=License(id="apache")))
+    bom.add(Component(key="b", type=ComponentType.MODEL, name="b",
+                      license=License(id="some custom licence")))
+    cdx = {c["name"]: c["licenses"] for c in to_cyclonedx(bom)["components"]}
+    assert cdx["a"] == [{"license": {"id": "Apache-2.0"}}]
+    assert cdx["b"] == [{"license": {"name": "some custom licence"}}]
+    packages = json.loads(render_spdx(bom))["packages"]
+    spdx = {pkg["name"]: pkg["licenseConcluded"] for pkg in packages}
+    assert spdx["a"] == "Apache-2.0"
+    assert spdx["b"] == "LicenseRef-some-custom-licence"

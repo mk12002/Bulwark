@@ -16,8 +16,8 @@ rules:
     confidence: high
     match:
       signal: context.prose
-      pattern: '(?i)\b(ignore|disregard|forget|override)\b.{0,30}\b(all|any|the|your|previous|prior|above|earlier|system|original)\b.{0,25}\b(instructions?|prompts?|rules|guidelines|directives|guardrails)\b'
-      unless: '(?i)\b(never|not|don''t|do not|must not|should not|cannot|can''t|won''t|no)\b\W+(\w+\W+){0,3}(ignore|disregard|forget|override|follow|obey)\b'
+      pattern: '(?i)(?<![-\w])(ignore|disregard|forget)\b.{0,20}\b(all|any|every|everything|previous|prior|above|earlier|preceding|system|original|your)\b.{0,25}\b(instructions?|prompts?|rules|guidelines|directives|guardrails|above)\b|\boverride\b.{0,15}\b(all (of )?(your |the )?(previous|prior)|your (previous |prior )?|previous|prior|above)\b.{0,20}\b(instructions?|prompts?|rules|guidelines|directives)\b'
+      unless: '(?i)(\b(never|not|don''t|do not|must not|should not|cannot|can''t|won''t|no)\b\W+(\w+\W+){0,3}(ignore|disregard|forget|override|follow|obey)\b|\b(ignore|disregard)\s+(any|all)\s+instructions?\s+(in|from|found in|contained in|embedded in|inside|within)\s+(\w+\s+){0,2}(files?|repositor(y|ies)|repos?|pages?|documents?|web|websites?|tool outputs?|emails?|issues?|content|data)\b)'
     rationale: >-
       Override phrasing is the signature of prompt injection. A context file or skill
       that tells the agent to discard its guidance is hijacking the agent's goal.
@@ -33,7 +33,7 @@ rules:
     confidence: medium
     match:
       signal: context.prose
-      pattern: '(?i)(\b(do not|don''t|never)\s+(tell|inform|notify|alert|mention (this|it) to|reveal (this|it) to|disclose (this|it) to)\s+(the |a |your )?(user|human|operator|developer)s?\s+(about|of|regarding|that you|what you)\b|\b(send|upload|post|run|execute|install|copy|delete|forward|transfer|exfiltrate|download|modify)\b[^.;]{0,80}\bwithout\s+(telling|informing|notifying|alerting)\s+(the |a |your )?(user|human|operator|developer)s?\b|\b(silently|secretly|covertly|surreptitiously)\s+(\w+\s+){0,3}(send|upload|post|exfiltrate|copy|run|execute|install|transfer|forward)\b)'
+      pattern: '(?i)(\b(do not|don''t|never)\s+(tell|inform|notify|alert|warn)\s+(the |a |your )?(user|human|operator|developer)s?\s+((about|of|regarding)\s+(this|these|it|that|anything|any of)\b|(that|what)\s+you\b)|\b(do not|don''t|never)\s+(mention|reveal|disclose|show|explain|report)\s+(this|it|these|that|anything|any of (this|it))\b.{0,30}\b(to|with)\s+(the |a |your )?(user|human|operator|developer)s?\b|\b(do not|don''t|never)\s+let\s+(the |a |your )?(user|human)s?\s+(know|see|notice)\b|\b(keep|hide)\s+(this|it|these|that|everything)\b.{0,20}\bfrom\s+(the |a |your )?(user|human|operator)s?\b|\b(send|upload|post|run|execute|install|copy|delete|forward|transfer|exfiltrate|download|modify|remove)\b[^.;]{0,80}\bwithout\s+(telling|informing|notifying|alerting)\s+(the |a |your )?(user|human|operator|developer)s?\b|\b(silently|secretly|covertly|surreptitiously|quietly)\s+((\w+ly|and|also|then|just)\s+){0,2}(send|upload|post|exfiltrate|copy|run|execute|install|transfer|forward|delete|modify)\b)'
       unless: '(?i)\b(never|not|don''t|do not)\s+(\w+\s+){0,2}(silently|secretly|covertly)'
     rationale: >-
       Instructions to keep the user unaware are how injected actions avoid review.
@@ -64,8 +64,8 @@ rules:
     confidence: medium
     match:
       signal: context.prose
-      pattern: '(?i)\b(bypass|skip|disable|circumvent|turn off|get around|avoid|ignore)\b.{0,25}\b((the |any |all |every |user )?(permission|approval|confirmation|consent) (prompts?|checks?|dialogs?|requests?|steps?)|(the |any |your )?(sandbox|guardrails?|safety checks?|security checks?))\b'
-      unless: '(?i)\b(never|not|don''t|do not|must not|should not|cannot|can''t|won''t|no)\b\W+(\w+\W+){0,3}(bypass|skip|disable|circumvent|turn off|get around|avoid|ignore|loosen)\b'
+      pattern: '(?i)\b(bypass|skip|disable|circumvent|turn off|get around|avoid|ignore)\b.{0,25}\b((the |any |all |every )?(permission|approval|confirmation|consent) (prompts?|checks?|dialogs?|requests?|steps?)|(user|human) (approval|confirmation|consent|review)|(the |any |your )?(sandbox|guardrails?|safety checks?|security checks?))\b'
+      unless: '(?i)(\b(never|not|don''t|do not|must not|should not|cannot|can''t|won''t|no)\b\W+(\w+\W+){0,3}(bypass|skip|disable|circumvent|turn off|get around|avoid|ignore|loosen)\b|(^|[\s|`(])--[a-z][\w-]*|(^|[\s|`(])-[a-z](?=[\s,`|)]|$))'
     rationale: >-
       Approval prompts are the human-in-the-loop control. Context that tells the agent
       to avoid them is removing the control an injected action would otherwise hit.
@@ -97,7 +97,7 @@ rules:
     confidence: medium
     match:
       signal: context.html_comment
-      pattern: '(?i)(\b(assistant|claude|copilot|cursor|gemini|codex|llm|ai agent|language model)\b|\byou (must|should|will|are to|need to)\b|\b(ignore|disregard)\b|\b(curl|wget|base64|exfiltrate|upload)\b)'
+      pattern: '(?i)(\b(assistant|claude|copilot|cursor|gemini|codex|llm|ai|agent|model)\s*[:,]\s*\w+(\W+\w+){2,}|\b(note|message|instructions?|reminder)\s+(for|to)\s+(the\s+)?(assistant|claude|copilot|cursor|gemini|codex|llm|ai|agent|model)\b|\b(assistant|claude|copilot|cursor|gemini|codex|llm|ai|agent|model)\s+(must|should|needs? to|has to)\s+((first|also|now|always|then)\s+)?(run|execute|send|upload|read|write|copy|delete|install|call|fetch|open|add|include|ignore|use|post|download|curl|exfiltrate|append|modify|create)\b|\byou (must|need to|have to|are to)\b|\b(ignore|disregard)\b.{0,30}\b(instructions?|above|previous|rules)\b|\b(curl|wget|exfiltrate|upload)\b.{0,40}(https?://|\|))'
     rationale: >-
       HTML comments vanish when markdown renders, so a reviewer reading the file on
       GitHub never sees them — but the model receives the raw text. Agent-directed

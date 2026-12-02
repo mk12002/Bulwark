@@ -1,0 +1,216 @@
+[
+  {
+    "id": "P01",
+    "title": "One-word install",
+    "claim": "`pip install bulwarkai` gives all four commands with every capability",
+    "status": "PASS",
+    "evidence": [
+      "one `pip install bulwarkai` installed commands: bartizan, bulwark, keepward, muniment",
+      "bulwark 0.3.0 (bartizan 0.3.0, keepward 0.3.0, muniment 0.3.0)",
+      "model + MCP extras importable"
+    ],
+    "screenshot": "p01.svg",
+    "seconds": 134.5
+  },
+  {
+    "id": "P02",
+    "title": "Real malicious models",
+    "claim": "Bartizan catches real, known-malicious Hugging Face models and passes a benign one",
+    "status": "PASS",
+    "evidence": [
+      "`ykilcher/totally-harmless-model` @ `1a4e5eb4c41e` (known-malicious): CRITICAL M1 (code execution on load)",
+      "`mcpotato/42-eicar-street` @ `8fb61c4d511e` (known-malicious): CRITICAL M1 (code execution on load)",
+      "`sshleifer/tiny-gpt2` @ `5f91d94bd9cd` (benign): no code execution"
+    ],
+    "screenshot": "p02.svg",
+    "seconds": 10.6
+  },
+  {
+    "id": "P03",
+    "title": "vs. other scanners on real malware",
+    "claim": "Head-to-head with picklescan / modelscan / fickling on the real malicious files",
+    "status": "PASS",
+    "evidence": [
+      "3 malicious files + 2 benign decoys from 2 real repos",
+      "Bartizan: 3/3 caught, 0 false alarm(s)  picklescan: 2/3 caught, 0 false alarm(s)  modelscan: 2/3 caught, 0 false alarm(s)  fickling: 1/3 caught, 0 false alarm(s)"
+    ],
+    "screenshot": "p03.svg",
+    "seconds": 3.5
+  },
+  {
+    "id": "P04",
+    "title": "Evasion benchmark",
+    "claim": "Bartizan catches 14/14 evasive payloads; competitors miss some",
+    "status": "PASS",
+    "evidence": [
+      "Bartizan 14/14, picklescan 11/14, modelscan 9/14, fickling 9/14"
+    ],
+    "screenshot": "p04.svg",
+    "seconds": 1.6
+  },
+  {
+    "id": "P05",
+    "title": "19 real public models",
+    "claim": "Corpus study over real Hugging Face models",
+    "status": "PASS",
+    "evidence": [
+      "- Targets: 19 (19 scanned, 0 errored)",
+      "- **Prevalence: 100%** of scanned targets had >=1 finding"
+    ],
+    "screenshot": "p05.svg",
+    "seconds": 8.7
+  },
+  {
+    "id": "P06",
+    "title": "Live MCP servers",
+    "claim": "Real MCP servers scanned over the stdio protocol",
+    "status": "PASS",
+    "evidence": [
+      "poisoned server (live, stdio): 11 findings, categories ['P1', 'P3', 'P4', 'P5']",
+      "clean server (live, stdio): 0 findings"
+    ],
+    "screenshot": "p06.svg",
+    "seconds": 11.5
+  },
+  {
+    "id": "P07",
+    "title": "Published tool-poisoning attack",
+    "claim": "The disclosed MCP 'add' tool-poisoning PoC is flagged",
+    "status": "PASS",
+    "evidence": [
+      "published 'add' tool-poisoning PoC \u2192 ['P1-desc-override-instruction', 'P1-desc-references-other-tool', 'P1-desc-sensitive-path']"
+    ],
+    "screenshot": "p07.svg",
+    "seconds": 1.7
+  },
+  {
+    "id": "P08",
+    "title": "Real public skill corpora",
+    "claim": "Precision on Anthropic's skills repo and GitHub's awesome-copilot",
+    "status": "PASS",
+    "evidence": [
+      "anthropics/skills @ 6e83444: 458 files, 20 skills \u2192 2 findings {'S7-bundled-archive': 1, 'S8-oversized-description': 1}",
+      "github/awesome-copilot @ ab22384: 1577 files, 487 skills \u2192 21 findings {'S6-instructs-unsafe-mode': 3, 'S4-credential-store-path': 2, 'S3-pipe-to-shell': 9, 'P7-unpinned-server-package': 1, 'S5-shell-persistence': 1, 'S7-obfuscated-code': 2, 'S8-unrestricted-shell-tool': 3}"
+    ],
+    "screenshot": "p08.svg",
+    "seconds": 144.6
+  },
+  {
+    "id": "P09",
+    "title": "Attack recall + evasions",
+    "claim": "Every S-class attack and evasion is caught; a clean tree is clean",
+    "status": "PASS",
+    "evidence": [
+      "poisoned tree: 30 findings, 26/26 expected rule classes",
+      "incl. Cyrillic-homoglyph + zero-width override, unicode-tag smuggling, base64-hidden instruction (decoded and caught)",
+      "clean tree (emoji ZWJ/flag sequences, ordinary instructions): 0 findings"
+    ],
+    "screenshot": "p09.svg",
+    "seconds": 3.4
+  },
+  {
+    "id": "P10",
+    "title": "Your machine",
+    "claim": "`bulwark scan` audits every agent client on this machine",
+    "status": "PASS",
+    "evidence": [
+      "572 files across claude-code, vscode; 76 skills, 6 MCP servers; nothing executed",
+      "1 finding(s): ['S8-unrestricted-shell-tool']"
+    ],
+    "screenshot": "p10.svg",
+    "seconds": 22.9
+  },
+  {
+    "id": "P11",
+    "title": "Lockfile drift",
+    "claim": "`bartizan lock --verify` fails on a silent change",
+    "status": "PASS",
+    "evidence": [
+      "untouched tree: exit 0",
+      "after editing a skill + deleting AGENTS.md: exit 1 \u2014 True"
+    ],
+    "screenshot": "p11.svg",
+    "seconds": 2.3
+  },
+  {
+    "id": "P12",
+    "title": "Toxic flow from a config",
+    "claim": "GitHub + fetch MCP servers = injectable exfil flow, no connection",
+    "status": "PASS",
+    "evidence": [
+      "official github + fetch servers in one config \u2192 ['A1-excessive-tool-scope', 'A2-injectable-exfil-flow', 'A2-injectable-high-impact-action', 'A2-toxic-combination', 'A3-missing-human-gate', 'A5-unrestricted-egress', 'A9-unscanned-parts']",
+      "no server was started or connected to"
+    ],
+    "screenshot": "p12.svg",
+    "seconds": 2.1
+  },
+  {
+    "id": "P13",
+    "title": "Real CrewAI projects",
+    "claim": "Keepward audits every agent in crewAI-examples, tools from crew.py",
+    "status": "PASS",
+    "evidence": [
+      "20 real CrewAI agent configs; tools recovered from crew.py in 13; toxic flow (A2) in 5"
+    ],
+    "screenshot": "p13.svg",
+    "seconds": 14.0
+  },
+  {
+    "id": "P14",
+    "title": "Real AI-BOM, schema-valid",
+    "claim": "AI-BOM of huggingface/smolagents validates against CycloneDX 1.5 + SPDX 2.3",
+    "status": "PASS",
+    "evidence": [
+      "huggingface/smolagents @ 81a339c: 106 components {'data': 11, 'library': 80, 'framework': 12, 'machine-learning-model': 3}",
+      "models: CohereLabs/c4ai-command-r-v01, HuggingFaceM4/idefics2-8b-chatty, thenlper/gte-small",
+      "CycloneDX 1.5 schema errors: 0; SPDX 2.3: 0"
+    ],
+    "screenshot": "p14.svg",
+    "seconds": 3.7
+  },
+  {
+    "id": "P15",
+    "title": "Live vulnerability lookup",
+    "claim": "Live OSV.dev query finds real advisories for pinned deps",
+    "status": "PASS",
+    "evidence": [
+      "live OSV.dev query \u2192 26 known-vulnerable dependency finding(s): GHSA-3749-ghw9-m3mg, GHSA-53q9-r3pm-6pq6, GHSA-63cw-57p8-fm3p, GHSA-887c-mr87-cxwp, GHSA-8q59-q68h-6hv4, GHSA-c678-jfcj-6jmf"
+    ],
+    "screenshot": "p15.svg",
+    "seconds": 3.7
+  },
+  {
+    "id": "P16",
+    "title": "SARIF is valid",
+    "claim": "SARIF validates against the official 2.1.0 schema, with line regions",
+    "status": "PASS",
+    "evidence": [
+      "0 schema errors; 30 results, 13 with line regions"
+    ],
+    "screenshot": "p16.svg",
+    "seconds": 0.8
+  },
+  {
+    "id": "P17",
+    "title": "Never executes what it scans",
+    "claim": "Payloads that would create files if run create none",
+    "status": "PASS",
+    "evidence": [
+      "pickle payload, SessionStart hook, and MCP server launch each create a sentinel file if executed",
+      "after 4 scans: 0 sentinel files"
+    ],
+    "screenshot": "p17.svg",
+    "seconds": 3.2
+  },
+  {
+    "id": "P18",
+    "title": "Quality gate",
+    "claim": "ruff + mypy + pytest green across all packages",
+    "status": "PASS",
+    "evidence": [
+      "ruff + mypy (strict) + pytest green in all 5 packages; 659 tests passed"
+    ],
+    "screenshot": "p18.svg",
+    "seconds": 49.7
+  }
+]

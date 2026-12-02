@@ -133,3 +133,44 @@ def resolve(bom: AIBOM, ctx: DiscoveryContext) -> None:
             name, risk = classify(ident)
             component.license.id = name
             component.license.risk = risk
+
+
+# Canonical SPDX identifiers for the licences actually seen in AI projects. CycloneDX
+# only accepts official SPDX ids in ``license.id`` and SPDX requires valid licence
+# expressions, so a detected identifier must be canonicalised before it is emitted
+# ("apache" → "Apache-2.0"); anything unrecognised is emitted as a free-text name
+# (CycloneDX) or a ``LicenseRef-`` (SPDX). Found by validating a real project's BOM
+# against the official schemas (docs/PROOF.md, P14).
+_SPDX_CANONICAL = {
+    s.lower(): s
+    for s in (
+        "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Unlicense", "CC0-1.0",
+        "MPL-2.0", "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later",
+        "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later",
+        "AGPL-3.0-only", "AGPL-3.0-or-later", "CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-NC-4.0",
+        "CC-BY-NC-SA-4.0", "CC-BY-NC-ND-4.0", "OpenRAIL", "CreativeML-OpenRAIL-M", "Zlib",
+        "BSL-1.0", "EPL-2.0", "PSF-2.0", "Python-2.0", "WTFPL", "0BSD", "Artistic-2.0",
+        "CDDL-1.0", "OFL-1.1", "Llama2", "Llama3", "Llama-3.1", "Llama-3.2", "Gemma",
+    )
+}
+_SPDX_ALIASES = {
+    "apache": "Apache-2.0", "apache2": "Apache-2.0", "apache 2.0": "Apache-2.0",
+    "apache-2": "Apache-2.0", "apache license 2.0": "Apache-2.0", "mit license": "MIT",
+    "gpl-2.0": "GPL-2.0-only", "gpl-3.0": "GPL-3.0-only", "lgpl-2.1": "LGPL-2.1-only",
+    "lgpl-3.0": "LGPL-3.0-only", "agpl-3.0": "AGPL-3.0-only", "bsd-3": "BSD-3-Clause",
+    "bsd-2": "BSD-2-Clause", "cc0": "CC0-1.0", "mpl": "MPL-2.0", "llama2": "Llama2",
+}
+
+
+def spdx_id(identifier: str | None) -> str | None:
+    """The canonical SPDX identifier for ``identifier``, or ``None`` if it is not one."""
+    if not identifier:
+        return None
+    key = identifier.strip().lower()
+    return _SPDX_CANONICAL.get(key) or _SPDX_ALIASES.get(key)
+
+
+def spdx_license_ref(identifier: str) -> str:
+    """A valid SPDX ``LicenseRef-`` for a licence with no SPDX identifier."""
+    slug = re.sub(r"[^A-Za-z0-9.\-]+", "-", identifier.strip()).strip("-")
+    return "LicenseRef-" + (slug or "unknown")

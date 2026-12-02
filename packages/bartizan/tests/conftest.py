@@ -55,3 +55,10 @@ def context_fixtures(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path
     the checkout would be read by coding agents working on this repository.
     """
     return _load_context_builder().build_all(tmp_path_factory.mktemp("context"))
+
+
+@pytest.fixture(autouse=True)
+def _no_forced_color(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CLI assertions match plain text; a CI that sets FORCE_COLOR must not break them."""
+    monkeypatch.delenv("FORCE_COLOR", raising=False)
+    monkeypatch.setenv("NO_COLOR", "1")

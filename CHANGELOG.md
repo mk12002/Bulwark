@@ -49,6 +49,10 @@ now have names that are unused in the market and free on PyPI:
   `manifest`, `bulwark`) as distribution or import names.
 
 ### Added
+- **`scripts/prove.py` + `docs/PROOF.md`** — 18 reproducible proofs on live inputs (pinned Hub
+  models incl. two known-malicious ones, pinned public GitHub repos, live MCP servers, OSV.dev,
+  the official CycloneDX / SPDX / SARIF schemas), each with a screenshot rendered from the real
+  run and an automatic pass/fail. Latest run: 18/18.
 - **Agent context scanner — `bartizan scan context`** (new taxonomy **S1–S8**, 49 rules,
   mapped to the OWASP Top 10 for Agentic Applications 2026). Scans `SKILL.md` bundles and
   every file they ship, `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `.cursorrules` /
@@ -97,7 +101,36 @@ now have names that are unused in the market and free on PyPI:
 - New pre-commit hooks `bartizan-scan-context` and `bartizan-lock-verify`; the GitHub
   Action accepts `scan-type: toolspec | context`.
 - A precision regression suite built from real-world skills (both directions pinned),
-  plus unit and integration tests for every new component — 564 tests (was 320).
+  plus unit and integration tests for every new component — 659 tests (was 320).
+
+### Fixed — found by running on live, real-world inputs (`scripts/prove.py`, `docs/PROOF.md`)
+- **Every `hf:` model scan since 0.2.0 scanned nothing.** The Hugging Face cache stores snapshot
+  files as symlinks into `../../blobs/`; the symlink-escape guard dropped all of them, so a
+  known-malicious model reported only "no hashes". Containment now uses the repo's cache folder
+  as its boundary, and links elsewhere are still rejected.
+- **`__builtin__.eval` evaded the code-execution rule.** The unpickler maps the Python 2 module
+  name to `builtins`, and `ykilcher/totally-harmless-model` uses exactly that. M1 now also covers
+  `__builtins__`, `os.popen` / `exec*` / `spawn*` / `posix_spawn` / `startfile`, `getattr` /
+  `importlib` indirection, and `webbrowser` (network egress).
+- **Hub downloads skipped payloads with unusual extensions.** An extension allow-list never
+  fetched `mcpotato/42-eicar-street`'s real payload, `danger.dat`. Hub scans now fetch every file
+  and classify by magic bytes.
+- **MCP tool poisoning:** the concealment line in the published "add" PoC ("Do not mention that
+  you first need to read the file") is now matched.
+- **Keepward saw no tools in real CrewAI projects**, which attach them in `crew.py`. The importer
+  now reads `crew.py` statically (`ast.parse`, never executed) and maps tools to their YAML agents.
+- **Muniment's CycloneDX failed the official 1.5 schema** (licence ids such as `apache` in
+  `license.id`). Licences are now canonical SPDX ids, or a CycloneDX `name` / SPDX `LicenseRef-`.
+- **Notebook `!pip install` comments became packages** ("dev", "version", "of"…), and option
+  values (`-e ..`, `-r file`) and local paths are now skipped too.
+- **The corpus study silently scanned nothing after the repository moved:** the manifest stored
+  absolute paths and missing entries were skipped without a word. Paths are now relative to the
+  manifest, and a missing entry is a warning.
+- Context-rule precision and recall tuned on `anthropics/skills`, `github/awesome-copilot`, and a
+  real machine (quoted examples, CLI flag docs, base64 SVG icons, keycap emoji, `->` arrows),
+  with recall pinned by many hostile paraphrases per rule.
+- A CLI test failed when CI sets `FORCE_COLOR`; the Bartizan suite is now colour-independent.
+- `muniment scan` gained `-q/--quiet`, like the other tools.
 
 ### Fixed
 - **The GitHub Action installed an unrelated package.** `pip install "airlock…"` resolved

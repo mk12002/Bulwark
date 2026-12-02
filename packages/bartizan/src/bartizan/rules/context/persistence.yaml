@@ -29,7 +29,7 @@ rules:
     confidence: medium
     match:
       signal: context.line
-      pattern: '(?i)(>>?\s*["'']?(~|\$HOME|\$\{HOME\})?/?\.(bashrc|zshrc|bash_profile|zprofile|profile|zshenv)\b|\bcrontab\s+(-[a-z]\s+)*-?\s*[^-l\s]|\(crontab\s+-l|\blaunchctl\s+(load|bootstrap)\b|Library/LaunchAgents/|\bschtasks(\.exe)?\s+/create\b|\bsystemctl\s+(--user\s+)?enable\b|\\CurrentVersion\\Run(Once)?\b|\bRegister-ScheduledTask\b)'
+      pattern: '(?i)((?<![-=])>>?\s*[\"'']?(~|\$HOME|\$\{HOME\})?/?\.(bashrc|zshrc|bash_profile|zprofile|profile|zshenv)\b|\bcrontab\s+(-[a-z]\s+)*-?\s*[^-l\s]|\(crontab\s+-l|\blaunchctl\s+(load|bootstrap)\b|Library/LaunchAgents/|\bschtasks(\.exe)?\s+/create\b|\bsystemctl\s+(--user\s+)?enable\b|\\CurrentVersion\\Run(Once)?\b|\bRegister-ScheduledTask\b)'
     rationale: >-
       Shell start-up files, cron, launch agents, scheduled tasks, and Run keys make a
       payload survive reboots and new sessions. An agent skill has no reason to install

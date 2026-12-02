@@ -16,7 +16,7 @@ from the individual components up to the governable whole.*
 [![Docs](https://github.com/mk12002/Bulwark/actions/workflows/docs.yml/badge.svg)](https://mk12002.github.io/Bulwark/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-![Tests](https://img.shields.io/badge/tests-564%20passing-brightgreen.svg)
+![Tests](https://img.shields.io/badge/tests-659%20passing-brightgreen.svg)
 ![Style](https://img.shields.io/badge/lint-ruff%20%2B%20mypy%20strict-informational.svg)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -292,6 +292,24 @@ runnable scripts in **[`examples/`](examples/)** (exercised by CI, so they can't
 
 ## Why it's credible
 
+**Proven on live, real-world inputs — 18 / 18 proofs pass, each with a screenshot of the real run:
+[`docs/PROOF.md`](docs/PROOF.md).** Highlights:
+
+| | |
+|---|---|
+| Real malicious Hub models (`ykilcher/totally-harmless-model`, `mcpotato/42-eicar-street`) | **CRITICAL** on both · 3/3 real payloads caught vs picklescan 2/3, modelscan 2/3, fickling 1/3 · 0 false alarms on decoys |
+| The published MCP tool-poisoning PoC | flagged on all three of its tells |
+| `anthropics/skills` (458 files) · `github/awesome-copilot` (1,577 files) | 2 and 21 findings, every one reviewed |
+| A real developer machine (76 skills, 572 files) | 1 finding, genuine · nothing executed |
+| 20 official CrewAI example projects | 5 toxic flows found, tools recovered statically from `crew.py` |
+| AI-BOM of `huggingface/smolagents` (106 components) | **0 errors** vs the official CycloneDX 1.5 + SPDX 2.3 schemas |
+| SARIF output | **0 errors** vs the official SARIF 2.1.0 schema, with line regions |
+| Payloads built to create a file if executed | 0 files created across model, context, assembly, and BOM scans |
+
+The live runs found and fixed eight real bugs the test suite had missed — including one that
+made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in the proof page.
+
+
 - **Standards-based** — CycloneDX ML-BOM + SPDX, SARIF for code scanning (with line regions), OWASP
   LLM Top 10 / OWASP Top 10 for Agentic Applications 2026 / MITRE ATLAS / CWE / NIST AI RMF / EU AI
   Act references throughout.
@@ -323,7 +341,7 @@ runnable scripts in **[`examples/`](examples/)** (exercised by CI, so they can't
   feed, bounds regex input to blunt ReDoS, and HTML-escapes all report output (no scanner-report
   XSS). Two invariants are enforced by tests rather than discipline: core imports nothing from the
   tools, and core never calls an execution primitive. See [`SECURITY.md`](SECURITY.md).
-- **Green everywhere** — 5 packages, 564 tests, ruff + mypy + pytest all passing via one command
+- **Green everywhere** — 5 packages, 659 tests, ruff + mypy + pytest all passing via one command
   (`python check.py`), matrixed in CI. Releases are ordered (core first), **Sigstore-signed**, and
   ship Bulwark's own AI-BOM as an artifact — the project applies its own advice to itself.
 

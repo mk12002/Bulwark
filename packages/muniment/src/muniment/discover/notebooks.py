@@ -14,6 +14,40 @@ _PIP = re.compile(r"""^\s*[!%]\s*pip\s+install\s+(.+)$""", re.MULTILINE)
 _PKG = re.compile(r"^([A-Za-z0-9_.\-]+)(?:[=<>~!]=?([A-Za-z0-9_.\-]+))?")
 
 
+# pip options that consume the next token (a path, file, or URL — not a package).
+_VALUED_OPTS = frozenset(
+    {"-e", "--editable", "-r", "--requirement", "-c", "--constraint", "-i", "--index-url",
+     "--extra-index-url", "-f", "--find-links", "-t", "--target", "--prefix", "--root",
+     "--python", "--platform", "--trusted-host", "--src", "--upgrade-strategy"}
+)
+
+
+def _install_targets(install: str) -> list[str]:
+    """Package specs from a ``pip install`` argument string.
+
+    Drops the shell comment (``# install dev version of smolagents + some packages``
+    was being read as five packages named "install", "dev", "version", "of"…), options,
+    the value of options that take one (``-e ..``, ``-r requirements.txt``), local
+    paths, and URLs.
+    """
+    args = install.split("#", 1)[0].split()
+    out: list[str] = []
+    skip = False
+    for tok in args:
+        if skip:
+            skip = False
+            continue
+        if tok.startswith("-"):
+            skip = tok.split("=", 1)[0] in _VALUED_OPTS and "=" not in tok
+            continue
+        if tok.startswith((".", "/", "~", "\\")) or "://" in tok or "/" in tok or "\\" in tok:
+            continue  # a local path or URL, not a PyPI name
+        if tok.startswith(("$", "{")):
+            continue  # a shell/template variable
+        out.append(tok.strip("'\""))
+    return out
+
+
 def _cell_source(cell: dict) -> str:
     src = cell.get("source", "")
     return "".join(src) if isinstance(src, list) else str(src)
@@ -55,9 +89,7 @@ def discover(ctx: DiscoveryContext) -> list[Component]:
                     )
                 )
             for install in _PIP.findall(code):
-                for token in install.split():
-                    if token.startswith("-"):
-                        continue
+                for token in _install_targets(install):
                     m = _PKG.match(token)
                     if not m:
                         continue

@@ -55,8 +55,8 @@ def _package(component: Component) -> dict:
         "versionInfo": component.provenance.version or _NOASSERTION,
         "downloadLocation": _download_location(component),
         "filesAnalyzed": False,
-        "licenseConcluded": component.license.id or _NOASSERTION,
-        "licenseDeclared": component.license.id or _NOASSERTION,
+        "licenseConcluded": _license_expression(component),
+        "licenseDeclared": _license_expression(component),
         "copyrightText": _NOASSERTION,
     }
     if component.provenance.author:
@@ -104,3 +104,13 @@ def to_spdx(bom: AIBOM) -> dict:
 
 def render_spdx(bom: AIBOM) -> str:
     return json.dumps(to_spdx(bom), indent=2, ensure_ascii=True)
+
+
+def _license_expression(component: Component) -> str:
+    """A valid SPDX licence expression: a canonical id, a LicenseRef-, or NOASSERTION."""
+    from muniment.resolve.licenses import spdx_id, spdx_license_ref
+
+    raw = component.license.id or component.license.name
+    if not raw:
+        return _NOASSERTION
+    return spdx_id(raw) or spdx_license_ref(raw)

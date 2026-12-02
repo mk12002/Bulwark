@@ -32,31 +32,12 @@ ONNX_EXTENSIONS = {".onnx"}
 # TensorFlow SavedModel / frozen graph protobuf; may reference custom/py_func ops.
 TF_EXTENSIONS = {".pb"}
 
-# Patterns of interest for a partial HF download.
-_HF_ALLOW_PATTERNS = [
-    "*.json",
-    "*.bin",
-    "*.pt",
-    "*.pth",
-    "*.ckpt",
-    "*.pkl",
-    "*.pickle",
-    "*.joblib",
-    "*.safetensors",
-    "*.gguf",
-    "*.npy",
-    "*.npz",
-    "*.h5",
-    "*.hdf5",
-    "*.keras",
-    "*.onnx",
-    "*.pb",
-    "*.msgpack",
-    "*.pmml",
-    "*.py",
-    "*.md",
-    "*.txt",
-]
+# Everything in the repo is fetched. An extension allow-list was evadable by design: the
+# live proof run found the real payload of mcpotato/42-eicar-street in ``danger.dat``,
+# which a "*.bin/*.pkl/..." filter never downloaded. Files are classified by magic bytes
+# after download (format confusion, M6), so the extension does not decide what is scanned.
+# Model repos' non-weight files are small next to the weights, which were always fetched.
+_HF_IGNORE_PATTERNS = [".gitattributes"]
 
 
 @dataclass
@@ -196,13 +177,17 @@ def _resolve_hf(repo_ref: str) -> ModelInventory:
         local = snapshot_download(
             repo_id=repo_id,
             revision=revision,
-            allow_patterns=_HF_ALLOW_PATTERNS,
+            ignore_patterns=_HF_IGNORE_PATTERNS,
         )
     except Exception as exc:  # pragma: no cover - network/hub errors
         raise ResolveError(f"could not fetch hf:{repo_ref}: {exc}") from exc
 
     root = Path(local)
-    files = [_artifact_file(p, root) for p in walk_files(root)]
+    # The HF cache layout is <repo-cache>/snapshots/<rev>/<file> -> ../../blobs/<sha>,
+    # so every file is a symlink out of the snapshot dir. Contain to the repo's cache
+    # folder instead: links into its blobs/ are followed, links anywhere else are not.
+    repo_cache = root.parent.parent if root.parent.name == "snapshots" else root
+    files = [_artifact_file(p, root) for p in walk_files(root, contain_within=repo_cache)]
     return ModelInventory(
         target=f"hf:{repo_ref}", root=root, files=files, revision=revision, pinned=bool(revision)
     )

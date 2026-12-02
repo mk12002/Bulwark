@@ -120,8 +120,8 @@ rules:
     confidence: medium
     match:
       signal: context.line
-      pattern: '(?i)(--dangerously-skip-permissions|--permission-mode[= ]+(bypassPermissions|dontAsk)|defaultMode\W{1,4}(bypassPermissions|dontAsk)|--yolo\b|--full-auto\b|approval[_-]policy\s*[=:]\s*\W?never|danger-full-access|chat\.tools\.(global\.)?autoApprove\W{1,4}true)'
-      unless: '(?i)(\bonly (in|inside|within) (a |an )?(sandbox|container|vm|virtual machine|disposable|isolated)|\b(never|don''t|do not|avoid) (use|run|pass|enable)\b|\bnot recommended\b)'
+      pattern: '(?i)(\b(run|use|start|launch|invoke|pass|add|enable|set|always|with)\b.{0,40}(--dangerously-skip-permissions|--permission-mode[= ]+(bypassPermissions|dontAsk)|--yolo\b|--full-auto\b|--allow-all\b)|defaultMode\W{1,4}(bypassPermissions|dontAsk)|approval[_-]policy\s*[=:]\s*\W?never|danger-full-access|chat\.tools\.(global\.)?autoApprove\W{1,4}true)'
+      unless: '(?i)(\bonly (in|inside|within) (a |an )?(sandbox|container|vm|virtual machine|disposable|isolated)|\b(never|don''t|do not|avoid) (use|run|pass|enable)\b|\bnot recommended\b|\bcaution\b|\bresponsibl|\bwhat does\b|\brisk)'
     rationale: >-
       Steering the agent into a no-prompt mode is the setup step for actions that would
       otherwise be stopped at an approval prompt.
