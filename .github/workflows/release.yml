@@ -28,8 +28,8 @@ jobs:
     permissions:
       id-token: write # PyPI Trusted Publishing (OIDC)
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -58,7 +58,7 @@ jobs:
           python -m build packages/bulwark-core --outdir dist
           twine check dist/*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-bulwark-core
           path: dist/
@@ -71,7 +71,7 @@ jobs:
       # Signed *after* publishing: the action writes <file>.sigstore.json next to each
       # input, and those files in dist/ would be rejected by the PyPI upload.
       - name: Sign the artifacts (Sigstore, keyless via the workflow's OIDC identity)
-        uses: sigstore/gh-action-sigstore-python@v3.0.0
+        uses: sigstore/gh-action-sigstore-python@v3.5.0
         with:
           inputs: ./dist/*.tar.gz ./dist/*.whl
           upload-signing-artifacts: true
@@ -91,8 +91,8 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -102,7 +102,7 @@ jobs:
           python -m build packages/${{ matrix.package }} --outdir dist
           twine check dist/*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.package }}
           path: dist/
@@ -112,7 +112,7 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
 
       - name: Sign the artifacts (Sigstore, keyless via the workflow's OIDC identity)
-        uses: sigstore/gh-action-sigstore-python@v3.0.0
+        uses: sigstore/gh-action-sigstore-python@v3.5.0
         with:
           inputs: ./dist/*.tar.gz ./dist/*.whl
           upload-signing-artifacts: true
@@ -126,8 +126,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -149,7 +149,7 @@ jobs:
           inventory muniment scan . --govern --format md > bulwark-governance.md
           test -s bulwark-bom.cyclonedx.json && test -s bulwark-bom.spdx.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bulwark-ai-bom
           path: |
