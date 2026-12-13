@@ -101,7 +101,7 @@ now have names that are unused in the market and free on PyPI:
 - New pre-commit hooks `bartizan-scan-context` and `bartizan-lock-verify`; the GitHub
   Action accepts `scan-type: toolspec | context`.
 - A precision regression suite built from real-world skills (both directions pinned),
-  plus unit and integration tests for every new component — 666 tests (was 320).
+  plus unit and integration tests for every new component — 677 tests (was 320).
 
 ### Security
 - **Scan bypass via a crafted file (fixed).** A deeply nested JSON/YAML file (`[[[[…]]]]`) made
@@ -115,6 +115,10 @@ now have names that are unused in the market and free on PyPI:
 - **Rule feeds are HTTPS-only and size-capped.** `rules update --from http://…` is refused (a
   plaintext feed lets anyone on the path substitute rule packs), redirects may not downgrade to
   http, and downloads stream with a 50 MB cap.
+- **Interpreter allow-rules are now detected** (`S6-interpreter-allow`). An allow-rule such as
+  `Bash(python -c *)`, `Bash(node -e *)` or `Bash(python -)` (code on stdin) is unrestricted code
+  execution behind a narrow-looking rule. Found in this repository's own `.claude/settings.json`,
+  which the old rule (bare `Bash` / `Bash(*)` only) missed; that file is no longer published.
 - **CI runs with least privilege** (`permissions: contents: read` in `ci.yml`; it previously
   inherited the repository default). `.gitignore` now excludes `.env*`, keys, and `.pypirc`.
 - Every rule regex was timed against adversarial 4,000-character lines (no ReDoS: worst case

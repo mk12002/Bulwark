@@ -59,7 +59,7 @@ WARNING  bartizan is not installed; skipping model risk (pip install 'muniment[r
 
 ```bash
 bulwark version
-bartizan rules stats     # 91 rules loaded (Bartizan); keepward 12, muniment 6
+bartizan rules stats     # 92 rules loaded (Bartizan); keepward 12, muniment 6
 ```
 
 ## What gets installed

@@ -385,7 +385,7 @@ made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in
   feed, bounds regex input to blunt ReDoS, and HTML-escapes all report output (no scanner-report
   XSS). Two invariants are enforced by tests rather than discipline: core imports nothing from the
   tools, and core never calls an execution primitive. See [`SECURITY.md`](SECURITY.md).
-- **Green everywhere** — 5 packages, 666 tests, ruff + mypy + pytest all passing via one command
+- **Green everywhere** — 5 packages, 677 tests, ruff + mypy + pytest all passing via one command
   (`python check.py`), matrixed in CI. Releases are ordered (core first), **Sigstore-signed**, and
   ship Bulwark's own AI-BOM as an artifact — the project applies its own advice to itself.
 
@@ -408,7 +408,7 @@ If Bulwark saved you from loading something nasty, **⭐ star the repo** — it'
 4. ✅ **`bulwark` meta-CLI** + empirical validation (real-model corpus study, adversarial suite, picklescan benchmark) + matrixed CI.
 5. ✅ **v0.3 — the agent-context release**: skills / CLAUDE.md / hooks / MCP-config scanning (S1–S8),
    machine audit, `bulwark.lock`, Keepward MCP server catalog, every client config dialect, evasion
-   normalization, SARIF line regions. 109 rules across 43 categories.
+   normalization, SARIF line regions. 110 rules across 43 categories.
 6. ⏭️ PyPI publishing · a "State of the Agent Supply Chain" study (public MCP servers, skill registries,
    HF models) · an open, neutral scanner benchmark · static source analysis of MCP server packages ·
    an opt-in runtime MCP gateway that enforces the same Keepward policy.

@@ -82,6 +82,26 @@ rules:
       Replace with specific rules such as Bash(npm run test:*) or Bash(git status).
     references: ["OWASP:ASI03:2026", "OWASP:ASI05:2026"]
 
+  - id: S6-interpreter-allow
+    category: S6
+    title: "An interpreter that runs arbitrary code is pre-approved"
+    severity: high
+    confidence: high
+    match:
+      signal: agent.allow_rule
+      # `python -c …`, `node -e …`, `bash -c …`, code piped on stdin (`python -`), or the
+      # interpreter with a wildcard: each is unrestricted code execution behind a
+      # narrow-looking rule. `python -m pytest` / `python script.py` are not matched.
+      pattern: '(?i)^(Bash|Shell|PowerShell)\(\s*(\S*[/\\])?(python[0-9.]*|py|node|deno|bun|ruby|perl|php|bash|sh|zsh|pwsh|powershell|osascript)(\.exe)?\s+((-c|-e|-E|-p|--eval|--exec|-Command|-EncodedCommand)\b|-(\s|\)|$)|\*)'
+    rationale: >-
+      An allow-rule for an interpreter's "run this code" mode is as broad as allowing every
+      shell command: any instruction the agent ingests can execute arbitrary code without a
+      prompt. In a repository's settings it applies to everyone who opens the repository.
+    remediation: >-
+      Allow specific scripts or modules instead (e.g. Bash(python -m pytest:*) or
+      Bash(python scripts/build.py)), never the interpreter's -c / -e / stdin mode.
+    references: ["OWASP:ASI03:2026", "OWASP:ASI05:2026", "CWE-78"]
+
   - id: S6-auto-enable-project-mcp
     category: S6
     title: "Project MCP servers start without review"

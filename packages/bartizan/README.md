@@ -25,7 +25,7 @@ bartizan scan context  .                          # skills, CLAUDE.md/AGENTS.md,
 bartizan scan local                               # every agent client on this machine
 bartizan lock          [--verify]                 # pin the reviewed agent supply chain in bulwark.lock
 bartizan study         corpus.txt                 # scan many targets → aggregate stats
-bartizan rules list                               # 91 rules; `rules update --from <feed>` to extend
+bartizan rules list                               # 92 rules; `rules update --from <feed>` to extend
 ```
 
 ## Why

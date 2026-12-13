@@ -246,7 +246,7 @@ category/severity histograms, and top rules with reproducibility metadata.
 ### 4.7 Rules
 
 ```bash
-bartizan rules list                           # all 91 rules
+bartizan rules list                           # all 92 rules
 bartizan rules show M1-shell-exec-callable     # one rule's detail
 bartizan rules stats                           # by target/category/severity
 bartizan rules lint                            # validate packs: schema, categories, AND signal names

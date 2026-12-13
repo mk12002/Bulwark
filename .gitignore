@@ -59,3 +59,6 @@ paper/
 *.pfx
 .pypirc
 .claude/settings.local.json
+# Personal Claude Code permissions. A project-scope settings file in a public repo applies
+# to everyone who opens it; this one pre-approved arbitrary `python -c` (S6-interpreter-allow).
+.claude/settings.json

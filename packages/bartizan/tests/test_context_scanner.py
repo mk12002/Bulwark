@@ -335,3 +335,34 @@ def test_bundled_files_outside_a_skill_are_not_bundle_findings(tmp_path: Path) -
 def test_oversized_description(tmp_path: Path) -> None:
     _write(tmp_path / "s" / "SKILL.md", f"---\nname: s\ndescription: {'x' * 1500}\n---\n")
     assert "S8-oversized-description" in _ids(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        "Bash(./.venv/Scripts/python.exe -c ' *)",  # found in this repository's own settings
+        "Bash(./.venv/Scripts/python.exe -)",  # code on stdin
+        "Bash(python3 -c:*)",
+        "Bash(node -e *)",
+        "Bash(bash -c *)",
+        "Bash(python *)",
+        "PowerShell(pwsh -Command *)",
+    ],
+)
+def test_interpreter_code_execution_allow_rules(tmp_path: Path, rule: str) -> None:
+    _write(tmp_path / ".claude" / "settings.json", json.dumps({"permissions": {"allow": [rule]}}))
+    assert "S6-interpreter-allow" in _ids(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        "Bash(./.venv/Scripts/python.exe -m pytest packages/x/tests -q)",
+        "Bash(python scripts/build.py)",
+        "Bash(node dist/index.js)",
+        "Bash(npm run test:*)",
+    ],
+)
+def test_scoped_interpreter_allow_rules_are_fine(tmp_path: Path, rule: str) -> None:
+    _write(tmp_path / ".claude" / "settings.json", json.dumps({"permissions": {"allow": [rule]}}))
+    assert "S6-interpreter-allow" not in _ids(tmp_path)

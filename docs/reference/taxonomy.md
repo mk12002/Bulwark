@@ -1,6 +1,6 @@
 # Taxonomy
 
-**43 categories** across five families, **109 shipped rules** (Bartizan 91, Keepward 12,
+**43 categories** across five families, **110 shipped rules** (Bartizan 92, Keepward 12,
 Muniment 6). Every finding maps to
 exactly one category, and every category cites an external standard.
 
