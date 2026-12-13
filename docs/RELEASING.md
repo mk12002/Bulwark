@@ -35,15 +35,22 @@ times, once per PyPI project name: `bulwark-core`, `bartizan`, `keepward`, `muni
 | Owner | `mk12002` |
 | Repository name | `Bulwark` |
 | Workflow name | `release.yml` |
-| Environment name | `pypi` |
+| Environment name | `pypi-` + the project name, e.g. `pypi-bulwark-core`, `pypi-bartizan` |
+
+> Each package gets its **own** environment name. PyPI allows only one pending publisher per
+> repo + workflow + environment, so reusing `pypi` for all five fails with *"A pending trusted
+> publisher matching this configuration has already been registered for a different project
+> name"*. `release.yml` uses `pypi-<package>` for each publish job to match.
 
 > A pending publisher does **not** reserve the name. Someone else can still take it until the
 > first successful upload, so do the first release soon after this step.
 
-### A3. GitHub environment
-Repository → **Settings → Environments → New environment** → `pypi`. Optionally add yourself
-under **Required reviewers**. Every release then waits for you to click *Approve*, which is a
-useful last check.
+### A3. GitHub environments
+Repository → **Settings → Environments → New environment**, five times: `pypi-bulwark-core`,
+`pypi-bartizan`, `pypi-keepward`, `pypi-muniment`, `pypi-bulwarkai`. (GitHub would create them
+automatically on the first run, but without protection.) For each, under **Deployment branches
+and tags** allow only tags matching `v*`, and optionally add yourself under **Required
+reviewers** so every release waits for your *Approve*.
 
 ### A4. (Recommended) Rehearse on TestPyPI
 TestPyPI is a separate sandbox index. Rehearsing there catches rendering and metadata problems
@@ -106,7 +113,7 @@ git push origin vX.Y.Z
 ```
 Watch **Actions → Release**. Expected order: `core` (version check → build → publish
 `bulwark-core` → sign), then the four `tools` jobs in parallel, plus `self-bom`. If you
-configured required reviewers, approve the `pypi` environment when prompted.
+configured required reviewers, approve the `pypi-*` environments when prompted.
 
 ### B5. Verify the release
 ```bash
@@ -130,7 +137,7 @@ Then check:
 
 | Symptom | Cause / fix |
 |---|---|
-| `invalid-publisher` / `Trusted publishing exchange failure` | A pending-publisher field doesn't match exactly (owner, repo, `release.yml`, `pypi`). Fix it on PyPI and re-run the failed job. |
+| `invalid-publisher` / `Trusted publishing exchange failure` | A pending-publisher field doesn't match exactly (owner, repo, `release.yml`, `pypi-<package>`). Fix it on PyPI and re-run the failed job. |
 | `tag vX.Y.Z does not match: …` | A package version wasn't bumped. Fix, commit, delete and re-push the tag (`git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`). Nothing was published. |
 | `File already exists` | That version is already on PyPI. Versions can't be reused, even after deletion: bump to the next patch version. |
 | `twine check` fails on metadata | Use the pinned `twine==7.0.0` or newer. Older twine rejects Metadata-Version 2.5, which current hatchling emits. |

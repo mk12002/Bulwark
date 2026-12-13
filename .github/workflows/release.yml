@@ -22,9 +22,12 @@ jobs:
   # ------------------------------------------------------------------ #
   # 1. The shared spine, first and alone.
   # ------------------------------------------------------------------ #
+  # Each package has its own GitHub environment (pypi-<package>) because PyPI allows
+  # only one *pending* Trusted Publisher per repo + workflow + environment, so five new
+  # projects cannot all register the same `pypi` environment.
   core:
     runs-on: ubuntu-latest
-    environment: pypi
+    environment: pypi-bulwark-core
     permissions:
       id-token: write # PyPI Trusted Publishing (OIDC)
     steps:
@@ -74,7 +77,14 @@ jobs:
         uses: sigstore/gh-action-sigstore-python@v3.0.0
         with:
           inputs: ./dist/*.tar.gz ./dist/*.whl
-          upload-signing-artifacts: true
+          # The action's own upload names the artifact after the job id, which collides
+          # across the matrix jobs below; upload with a per-package name instead.
+          upload-signing-artifacts: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signatures-bulwark-core
+          path: dist/*.sigstore.json
 
   # ------------------------------------------------------------------ #
   # 2. The tools, only once core is on PyPI.
@@ -87,7 +97,7 @@ jobs:
       fail-fast: false
       matrix:
         package: [bartizan, keepward, muniment, bulwarkai]
-    environment: pypi
+    environment: pypi-${{ matrix.package }}
     permissions:
       id-token: write
     steps:
@@ -115,7 +125,12 @@ jobs:
         uses: sigstore/gh-action-sigstore-python@v3.0.0
         with:
           inputs: ./dist/*.tar.gz ./dist/*.whl
-          upload-signing-artifacts: true
+          upload-signing-artifacts: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signatures-${{ matrix.package }}
+          path: dist/*.sigstore.json
 
   # ------------------------------------------------------------------ #
   # 3. Dogfooding: publish Bulwark's own AI-BOM as a release artifact.
