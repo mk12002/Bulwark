@@ -42,6 +42,12 @@ times, once per PyPI project name: `bulwark-core`, `bartizan`, `keepward`, `muni
 > publisher matching this configuration has already been registered for a different project
 > name"*. `release.yml` uses `pypi-<package>` for each publish job to match.
 
+> **PyPI allows at most 3 pending publishers per account.** For the very first release, register
+> `bulwark-core`, `bartizan` and `keepward`, push the tag, and let `muniment` / `bulwarkai` fail
+> at the publish step. Once the first three are uploaded their slots free up: register the last
+> two, then click **Re-run failed jobs** on the same Release run. Later releases need none of
+> this, because every project then has an active publisher.
+
 > A pending publisher does **not** reserve the name. Someone else can still take it until the
 > first successful upload, so do the first release soon after this step.
 
