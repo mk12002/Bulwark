@@ -1,6 +1,6 @@
 version: 1
 target: context
-# Drift against a committed bulwark.lock (`bartizan lock --verify`).
+# Drift against a committed hornwork.lock (`bartizan lock --verify`).
 rules:
   - id: P7-lock-changed
     category: P7
@@ -12,7 +12,7 @@ rules:
       predicate: non_empty
     rationale: >-
       The content of a skill file, context file, agent setting, or MCP server launch
-      no longer matches the hash approved in bulwark.lock — a silent change (rug-pull)
+      no longer matches the hash approved in hornwork.lock — a silent change (rug-pull)
       to something you reviewed.
     remediation: >-
       Review the change. If it is intended, re-run `bartizan lock` to approve it.

@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 import yaml
-from bulwark_core.clients import classify_project_file
+from hornwork_core.clients import classify_project_file
 
 from muniment.bom.model import Component, ComponentType, Provenance
 from muniment.discover.base import DiscoveryContext, register

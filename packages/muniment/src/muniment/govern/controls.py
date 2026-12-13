@@ -5,8 +5,8 @@ Advisory only (B9) — a transparent, sourced mapping, never a compliance claim.
 
 from __future__ import annotations
 
-from bulwark_core.findings import Finding, Location
-from bulwark_core.severity import Severity
+from hornwork_core.findings import Finding, Location
+from hornwork_core.severity import Severity
 
 RMF_FUNCTIONS = ["GOVERN", "MAP", "MEASURE", "MANAGE"]
 

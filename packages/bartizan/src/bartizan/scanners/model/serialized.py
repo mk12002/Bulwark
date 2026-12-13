@@ -16,8 +16,8 @@ from __future__ import annotations
 import ast
 import zipfile
 
-from bulwark_core.limits import DEFAULT_LIMITS, Limits, read_bounded
-from bulwark_core.signals import SignalBundle
+from hornwork_core.limits import DEFAULT_LIMITS, Limits, read_bounded
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.model.loader import ArtifactFile
 from bartizan.scanners.model.pickle_scan import analyze_stream, emit_analyses

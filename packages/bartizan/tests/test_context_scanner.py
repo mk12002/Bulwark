@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 import pytest
-from bulwark_core.clients import MCPServerEntry
+from hornwork_core.clients import MCPServerEntry
 
 from bartizan.rules import RuleEngine, load_rules
 from bartizan.scanners.context import ContextScanner, build_inventory
@@ -139,7 +139,7 @@ def test_single_file_targets(tmp_path: Path) -> None:
 
 
 def test_file_cap_reports_truncation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from bulwark_core.limits import Limits
+    from hornwork_core.limits import Limits
 
     for i in range(5):
         _write(tmp_path / f"d{i}" / "AGENTS.md", "ok")

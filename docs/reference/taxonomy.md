@@ -45,7 +45,7 @@ defeat every phrase regex.
 ## Bartizan — agent context risks (S1–S8)
 
 Skills, instruction files (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`…), agent settings, and MCP
-client configs — scanned by `bartizan scan context` / `bartizan scan local` / `bulwark scan`.
+client configs — scanned by `bartizan scan context` / `bartizan scan local` / `hornwork scan`.
 References cite the **OWASP Top 10 for Agentic Applications (2026)**.
 
 | Code | Title | Default | References |
@@ -107,7 +107,7 @@ rather than text heuristics, so they cannot be evaded by rewording a tool descri
 
 **B4 and B5 inherit severity** rather than using a fixed default, which is what makes
 `--fail-on` transitive through the composition: a CRITICAL M1 on a model produces a
-CRITICAL B5 on the owning component, so `bulwark scan --fail-on critical` fails.
+CRITICAL B5 on the owning component, so `hornwork scan --fail-on critical` fails.
 
 ## Severity model
 

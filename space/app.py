@@ -1,10 +1,10 @@
-"""Gradio front end for the Bulwark Space.
+"""Gradio front end for the Hornwork Space.
 
-Deliberately thin — all presentation logic lives in ``bulwark_demo.py`` so it can be
+Deliberately thin — all presentation logic lives in ``hornwork_demo.py`` so it can be
 tested without Gradio installed. This file is layout only.
 
 The skill / CLAUDE.md scan is the first tab: it needs no upload, runs instantly, and shows
-the hiding tricks Bulwark sees through. The agent audit shows the thing that makes Bulwark
+the hiding tricks Hornwork sees through. The agent audit shows the thing that makes Hornwork
 different from a file scanner — risk that only exists because of how components are wired.
 """
 
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import gradio as gr
 
-from bulwark_demo import (
+from hornwork_demo import (
     EXAMPLE_CLAUDE_MD,
     EXAMPLE_SKILL,
     scan_context_text,
@@ -26,18 +26,18 @@ from bulwark_demo import (
 )
 
 INTRO = """
-# 🛡️ Bulwark — security for the AI agent supply chain
+# 🛡️ Hornwork — security for the AI agent supply chain
 
 An AI agent is assembled from parts you didn't write: a model off the Hub, an MCP server
 from a gist, a pile of tools wired into an autonomous loop. Each is a trust boundary — and
 a system built entirely from *individually benign* parts can still be dangerous because of
 **how they're wired together**.
 
-Bulwark audits that at three levels. This Space demos two of them.
+Hornwork audits that at three levels. This Space demos two of them.
 
-[GitHub](https://github.com/mk12002/Bulwark) ·
-[Docs](https://mk12002.github.io/Bulwark/) ·
-[Validation](https://github.com/mk12002/Bulwark/blob/main/docs/EMPIRICAL_VALIDATION.md)
+[GitHub](https://github.com/mk12002/Hornwork) ·
+[Docs](https://mk12002.github.io/Hornwork/) ·
+[Validation](https://github.com/mk12002/Hornwork/blob/main/docs/EMPIRICAL_VALIDATION.md)
 """
 
 AGENT_BLURB = """
@@ -65,14 +65,14 @@ at all. Supported: `.pkl` `.bin` `.pt` `.pth` `.ckpt` `.safetensors` `.onnx` `.h
 including gzip/zlib-compressed and zip-nested variants.
 """
 
-with gr.Blocks(title="Bulwark — AI agent supply-chain security", theme=gr.themes.Soft()) as demo:
+with gr.Blocks(title="Hornwork — AI agent supply-chain security", theme=gr.themes.Soft()) as demo:
     gr.Markdown(INTRO)
 
     with gr.Tabs():
         # ------------------------------------------------------------------ #
         with gr.Tab("📜 Scan a skill / CLAUDE.md"):
             gr.Markdown(
-                "Paste a `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, or `.cursorrules`. Bulwark looks for "
+                "Paste a `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, or `.cursorrules`. Hornwork looks for "
                 "instructions that hijack the agent, hide actions from you, steal credentials, or "
                 "persist — including ones disguised with look-alike letters, invisible characters, "
                 "HTML comments, or base64. The text is only read, never executed."
@@ -144,9 +144,9 @@ with gr.Blocks(title="Bulwark — AI agent supply-chain security", theme=gr.them
 
     gr.Markdown(
         "---\n"
-        "Bulwark is a **defensive** security project: it detects and reports risk, and never "
+        "Hornwork is a **defensive** security project: it detects and reports risk, and never "
         "weaponizes. Every fixture and example here is benign and inert. "
-        "Apache-2.0 · [source](https://github.com/mk12002/Bulwark)"
+        "Apache-2.0 · [source](https://github.com/mk12002/Hornwork)"
     )
 
 if __name__ == "__main__":

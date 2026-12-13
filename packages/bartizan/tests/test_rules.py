@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from bartizan.rules import (
     LoadedRule,

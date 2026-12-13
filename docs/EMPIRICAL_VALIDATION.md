@@ -1,6 +1,6 @@
 # Empirical validation
 
-Bulwark's thesis is that risk lives at three levels — the **parts**, the **assembly**, and
+Hornwork's thesis is that risk lives at three levels — the **parts**, the **assembly**, and
 the **whole system** — so validation has to happen at all three. Each layer asks a
 different question and therefore needs a different kind of evidence:
 
@@ -144,7 +144,7 @@ The benign lines behind every false positive (paraphrased) and a minimal malicio
 every rule are pinned in `tests/test_context_precision.py`, so a later tuning change that regresses
 either side fails CI.
 
-**Evasion.** `bulwark_core.textnorm` canonicalizes each line before matching; the unit suite verifies
+**Evasion.** `hornwork_core.textnorm` canonicalizes each line before matching; the unit suite verifies
 nine evasive spellings of one phrase (Cyrillic `і`/`е`, zero-width space, soft hyphen + word joiner,
 fullwidth letters, letter-spacing, dotted letters, whitespace, bidi override) all reduce to the plain
 phrase, and the fixture verifies a base64-encoded instruction is decoded and caught.

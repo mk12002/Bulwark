@@ -1,4 +1,4 @@
-<!-- Thanks for contributing to Bulwark! -->
+<!-- Thanks for contributing to Hornwork! -->
 
 ## What this changes
 

@@ -20,9 +20,9 @@ import re
 from pathlib import PurePosixPath, PureWindowsPath
 from urllib.parse import urlparse
 
-from bulwark_core.clients import MCPServerEntry, read_mcp_servers
-from bulwark_core.signals import SignalBundle
-from bulwark_core.textnorm import canonical
+from hornwork_core.clients import MCPServerEntry, read_mcp_servers
+from hornwork_core.signals import SignalBundle
+from hornwork_core.textnorm import canonical
 
 from bartizan.scanners.context.inventory import ContextFile
 from bartizan.scanners.mcp.secrets import looks_like_secret, token_kind

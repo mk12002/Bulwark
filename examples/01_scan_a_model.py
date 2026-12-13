@@ -16,7 +16,7 @@ import sys
 
 from bartizan.rules import RuleEngine, load_rules
 from bartizan.scanners.model import ModelScanner
-from bulwark_core.severity import Severity
+from hornwork_core.severity import Severity
 
 DEFAULT_TARGET = "packages/bartizan/fixtures/model/poisoned"
 

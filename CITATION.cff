@@ -1,4 +1,4 @@
-# Citation metadata for Bulwark.
+# Citation metadata for Hornwork.
 #
 # GitHub renders this as a "Cite this repository" button, and Zenodo reads it when
 # archiving a release — so the DOI it mints carries these authors and this title
@@ -8,7 +8,7 @@
 # minted DOI under `identifiers` (and, once a paper exists, uncomment
 # `preferred-citation` so tooling cites the paper while still resolving the software).
 cff-version: 1.2.0
-title: "Bulwark: a security stack for agentic AI"
+title: "Hornwork: a security stack for agentic AI"
 message: "If you use this software or its findings in your research, please cite it."
 type: software
 
@@ -17,14 +17,14 @@ authors:
     family-names: Kumar
     email: mkd1112002@gmail.com
 
-repository-code: "https://github.com/mk12002/Bulwark"
-url: "https://mk12002.github.io/Bulwark/"
+repository-code: "https://github.com/mk12002/Hornwork"
+url: "https://mk12002.github.io/Hornwork/"
 license: Apache-2.0
-version: 0.3.0
-date-released: 2026-12-02
+version: 0.4.0
+date-released: 2026-12-13
 
 abstract: >-
-  Bulwark is a defensive security suite for the AI agent supply chain, composed of three
+  Hornwork is a defensive security suite for the AI agent supply chain, composed of three
   scanners that audit a system at three levels. Bartizan statically analyses the parts —
   ML model artifacts, MCP servers, and tool specifications — for malicious serialization,
   tool poisoning, and provenance gaps. Keepward audits the assembly, treating an agent's

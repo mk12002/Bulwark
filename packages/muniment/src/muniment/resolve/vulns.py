@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from bulwark_core.severity import Severity
+from hornwork_core.severity import Severity
 
 from muniment.bom.model import AIBOM, Component
 

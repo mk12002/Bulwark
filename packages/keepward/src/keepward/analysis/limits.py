@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from keepward.spec.model import EXEC_CAPS, HIGH_IMPACT_CAPS, AgentSpec, Gate
 

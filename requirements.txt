@@ -1,9 +1,9 @@
-# Editable dev install of the Bulwark workspace.
+# Editable dev install of the Hornwork workspace.
 #   pip install -r requirements.txt
 #
 # Installs the shared core first, then each tool with its extras and dev toolchain.
--e ./packages/bulwark-core
+-e ./packages/hornwork-core
 -e ./packages/bartizan[dev,model,mcp,ai]
 -e ./packages/keepward[dev]
 -e ./packages/muniment[dev]
--e ./packages/bulwarkai[dev]
+-e ./packages/hornwork[dev]

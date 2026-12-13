@@ -1,4 +1,4 @@
-"""Tests for bulwark.lock: hashing, drift detection, secrecy, and the CLI."""
+"""Tests for hornwork.lock: hashing, drift detection, secrecy, and the CLI."""
 
 from __future__ import annotations
 
@@ -28,12 +28,12 @@ def _repo(root: Path) -> Path:
 
 
 def _verify(root: Path) -> set[tuple[str, str]]:
-    result = lf.verify(ENGINE, root / "bulwark.lock", build_inventory(root), label="t")
+    result = lf.verify(ENGINE, root / "hornwork.lock", build_inventory(root), label="t")
     return {(f.id, f.location.path or "") for f in result.findings}
 
 
 def _lock(root: Path) -> None:
-    (root / "bulwark.lock").write_text(lf.render(lf.compute_entries(build_inventory(root))))
+    (root / "hornwork.lock").write_text(lf.render(lf.compute_entries(build_inventory(root))))
 
 
 def test_unchanged_tree_verifies_clean(tmp_path: Path) -> None:
@@ -68,7 +68,7 @@ def test_mcp_server_launch_change_is_drift(tmp_path: Path) -> None:
 def test_secret_values_never_enter_the_lockfile(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     _lock(root)
-    text = (root / "bulwark.lock").read_text()
+    text = (root / "hornwork.lock").read_text()
     assert "s3cr3t-value" not in text
     assert ".mcp.json#mcpServers/gh" in text
 
@@ -92,7 +92,7 @@ def test_line_endings_do_not_cause_drift(tmp_path: Path) -> None:
 
 
 def test_bad_lockfile_is_an_error(tmp_path: Path) -> None:
-    bad = tmp_path / "bulwark.lock"
+    bad = tmp_path / "hornwork.lock"
     bad.write_text(json.dumps({"version": 99, "artifacts": {}}))
     with pytest.raises(lf.LockfileError):
         lf.load(bad)
@@ -105,7 +105,7 @@ def test_cli_lock_then_verify(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     res = runner.invoke(app, ["lock", str(root)])
     assert res.exit_code == 0, res.output
-    assert (root / "bulwark.lock").is_file()
+    assert (root / "hornwork.lock").is_file()
 
     res = runner.invoke(app, ["lock", str(root), "--verify", "-q"])
     assert res.exit_code == 0, res.output
@@ -119,3 +119,16 @@ def test_cli_lock_then_verify(tmp_path: Path) -> None:
 def test_cli_verify_without_lockfile_exits_2(tmp_path: Path) -> None:
     res = runner.invoke(app, ["lock", str(_repo(tmp_path)), "--verify"])
     assert res.exit_code == 2
+
+
+def test_legacy_bulwark_lock_from_0_3_0_is_still_verified(tmp_path: Path) -> None:
+    """0.3.0 wrote ``bulwark.lock`` (the suite's old name); a committed one keeps working."""
+    root = _repo(tmp_path)
+    (root / "bulwark.lock").write_text(lf.render(lf.compute_entries(build_inventory(root))))
+    assert lf.default_lockfile(root) == root / "bulwark.lock"
+    res = runner.invoke(app, ["lock", str(root), "--verify", "-q"])
+    assert res.exit_code == 0, res.output
+
+    # Once a hornwork.lock exists, it wins.
+    _lock(root)
+    assert lf.default_lockfile(root) == root / "hornwork.lock"

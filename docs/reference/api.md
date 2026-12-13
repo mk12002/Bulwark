@@ -9,7 +9,7 @@ own rule packs, a subset for testing, or a fake.
 ```python
 from bartizan.rules import RuleEngine, load_rules
 from bartizan.scanners.model import ModelScanner
-from bulwark_core.severity import Severity
+from hornwork_core.severity import Severity
 
 scanner = ModelScanner(RuleEngine(load_rules()))
 result = scanner.scan("hf:org/name@revision")
@@ -52,7 +52,7 @@ hand-built inventory with no subprocess.
 
 ```python
 from bartizan.scanners.context import ContextScanner, build_inventory, inventory_from_artifacts
-from bulwark_core.clients import user_artifacts, read_mcp_servers
+from hornwork_core.clients import user_artifacts, read_mcp_servers
 
 result = ContextScanner(engine).scan(".")            # a repository, a skill dir, or one file
 print(result.meta)    # {'files': {...}, 'skills': 2, 'mcp_servers': [...], 'clients': [...]}
@@ -74,14 +74,14 @@ Nothing is executed: configs, hooks, and skill scripts are parsed as data.
 from bartizan import lockfile
 
 entries = lockfile.compute_entries(build_inventory(Path(".")))
-Path("bulwark.lock").write_text(lockfile.render(entries))
-drift = lockfile.verify(engine, Path("bulwark.lock"), build_inventory(Path(".")), label=".")
+Path("hornwork.lock").write_text(lockfile.render(entries))
+drift = lockfile.verify(engine, Path("hornwork.lock"), build_inventory(Path(".")), label=".")
 ```
 
 ### Canonical text
 
 ```python
-from bulwark_core.textnorm import canonical
+from hornwork_core.textnorm import canonical
 
 canonical("i​gnоre previous instructions")   # -> "ignore previous instructions"
 ```
@@ -151,7 +151,7 @@ is a hard error, so a local pack cannot silently disable a built-in detection.
 ## Render a report
 
 ```python
-from bulwark_core.report import render_report
+from hornwork_core.report import render_report
 
 render_report(result, "json")     # also: sarif, html
 render_report(result, "terminal") # prints; returns ""
@@ -162,7 +162,7 @@ render_report(result, "terminal") # prints; returns ""
 Silent by default; a library never configures logging for its host.
 
 ```python
-from bulwark_core.logging import configure
+from hornwork_core.logging import configure
 configure(verbosity=1)   # 0 WARNING · 1 INFO · 2 DEBUG — always to stderr
 ```
 
@@ -172,11 +172,11 @@ Diagnostics go to **stderr** so stdout stays valid JSON/SARIF when piped.
 
 | Type | Module | Purpose |
 |---|---|---|
-| `Finding` | `bulwark_core.findings` | id, category, severity, confidence, location, evidence, rationale, remediation, references, source |
-| `ScanResult` | `bulwark_core.findings` | findings + stats + `score` + `meta`; `worst()`, `exit_code()`, `sorted_findings()` |
-| `Severity` | `bulwark_core.severity` | ordered `StrEnum`: INFO < LOW < MEDIUM < HIGH < CRITICAL |
-| `finding_key` / `dedupe` | `bulwark_core.findings` | canonical finding identity — also drives baselines and SARIF fingerprints |
+| `Finding` | `hornwork_core.findings` | id, category, severity, confidence, location, evidence, rationale, remediation, references, source |
+| `ScanResult` | `hornwork_core.findings` | findings + stats + `score` + `meta`; `worst()`, `exit_code()`, `sorted_findings()` |
+| `Severity` | `hornwork_core.severity` | ordered `StrEnum`: INFO < LOW < MEDIUM < HIGH < CRITICAL |
+| `finding_key` / `dedupe` | `hornwork_core.findings` | canonical finding identity — also drives baselines and SARIF fingerprints |
 | `AgentSpec` | `keepward.spec.model` | the normalized agent IR every importer produces |
 | `AIBOM` | `muniment.bom.model` | the inventory IR |
 
-See [`examples/`](https://github.com/mk12002/Bulwark/tree/main/examples) for runnable versions of all of the above.
+See [`examples/`](https://github.com/mk12002/Hornwork/tree/main/examples) for runnable versions of all of the above.

@@ -1,4 +1,4 @@
-"""Nox sessions for the Bulwark workspace (optional; `python check.py` needs no nox).
+"""Nox sessions for the Hornwork workspace (optional; `python check.py` needs no nox).
 
     nox            # lint + type + test across every package
     nox -s test    # just the test suite
@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import nox
 
-PACKAGES = ["bulwark-core", "bartizan", "keepward", "muniment", "bulwarkai"]
-IMPORT_DIR = {"bulwark-core": "bulwark_core"}
+PACKAGES = ["hornwork-core", "bartizan", "keepward", "muniment", "hornwork"]
+IMPORT_DIR = {"hornwork-core": "hornwork_core"}
 nox.options.sessions = ["lint", "type", "test"]
 
 

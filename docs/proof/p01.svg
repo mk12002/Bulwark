@@ -1,4 +1,4 @@
-<svg class="rich-terminal" viewBox="0 0 1360 464.79999999999995" xmlns="http://www.w3.org/2000/svg">
+<svg class="rich-terminal" viewBox="0 0 1360 367.2" xmlns="http://www.w3.org/2000/svg">
     <!-- Generated with Rich https://www.textualize.io -->
     <style>
 
@@ -19,105 +19,89 @@
         font-weight: 700;
     }
 
-    .terminal-154180626-matrix {
+    .terminal-1571046817-matrix {
         font-family: Fira Code, monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
 
-    .terminal-154180626-title {
+    .terminal-1571046817-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
 
-    .terminal-154180626-r1 { fill: #98a84b;font-weight: bold }
-.terminal-154180626-r2 { fill: #c5c8c6 }
-.terminal-154180626-r3 { fill: #868887 }
+    .terminal-1571046817-r1 { fill: #98a84b;font-weight: bold }
+.terminal-1571046817-r2 { fill: #c5c8c6 }
+.terminal-1571046817-r3 { fill: #868887 }
     </style>
 
     <defs>
-    <clipPath id="terminal-154180626-clip-terminal">
-      <rect x="0" y="0" width="1341.0" height="413.79999999999995" />
+    <clipPath id="terminal-1571046817-clip-terminal">
+      <rect x="0" y="0" width="1341.0" height="316.2" />
     </clipPath>
-    <clipPath id="terminal-154180626-line-0">
+    <clipPath id="terminal-1571046817-line-0">
     <rect x="0" y="1.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-1">
+<clipPath id="terminal-1571046817-line-1">
     <rect x="0" y="25.9" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-2">
+<clipPath id="terminal-1571046817-line-2">
     <rect x="0" y="50.3" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-3">
+<clipPath id="terminal-1571046817-line-3">
     <rect x="0" y="74.7" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-4">
+<clipPath id="terminal-1571046817-line-4">
     <rect x="0" y="99.1" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-5">
+<clipPath id="terminal-1571046817-line-5">
     <rect x="0" y="123.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-6">
+<clipPath id="terminal-1571046817-line-6">
     <rect x="0" y="147.9" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-7">
+<clipPath id="terminal-1571046817-line-7">
     <rect x="0" y="172.3" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-8">
+<clipPath id="terminal-1571046817-line-8">
     <rect x="0" y="196.7" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-9">
+<clipPath id="terminal-1571046817-line-9">
     <rect x="0" y="221.1" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-10">
+<clipPath id="terminal-1571046817-line-10">
     <rect x="0" y="245.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-154180626-line-11">
+<clipPath id="terminal-1571046817-line-11">
     <rect x="0" y="269.9" width="1342" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-154180626-line-12">
-    <rect x="0" y="294.3" width="1342" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-154180626-line-13">
-    <rect x="0" y="318.7" width="1342" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-154180626-line-14">
-    <rect x="0" y="343.1" width="1342" height="24.65"/>
-            </clipPath>
-<clipPath id="terminal-154180626-line-15">
-    <rect x="0" y="367.5" width="1342" height="24.65"/>
             </clipPath>
     </defs>
 
-    <rect fill="#292929" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1358" height="462.8" rx="8"/><text class="terminal-154180626-title" fill="#c5c8c6" text-anchor="middle" x="679" y="27">One-word&#160;install</text>
+    <rect fill="#292929" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1358" height="365.2" rx="8"/><text class="terminal-1571046817-title" fill="#c5c8c6" text-anchor="middle" x="679" y="27">One-word&#160;install</text>
             <g transform="translate(26,22)">
             <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
         
-    <g transform="translate(9, 41)" clip-path="url(#terminal-154180626-clip-terminal)">
+    <g transform="translate(9, 41)" clip-path="url(#terminal-1571046817-clip-terminal)">
     
-    <g class="terminal-154180626-matrix">
-    <text class="terminal-154180626-r1" x="0" y="20" textLength="597.8" clip-path="url(#terminal-154180626-line-0)">$&#160;pip&#160;install&#160;bulwarkai&#160;&#160;&#160;#&#160;into&#160;a&#160;brand-new&#160;venv</text><text class="terminal-154180626-r2" x="1342" y="20" textLength="12.2" clip-path="url(#terminal-154180626-line-0)">
-</text><text class="terminal-154180626-r2" x="1342" y="44.4" textLength="12.2" clip-path="url(#terminal-154180626-line-1)">
-</text><text class="terminal-154180626-r2" x="1342" y="68.8" textLength="12.2" clip-path="url(#terminal-154180626-line-2)">
-</text><text class="terminal-154180626-r2" x="0" y="93.2" textLength="683.2" clip-path="url(#terminal-154180626-line-3)">[notice]&#160;A&#160;new&#160;release&#160;of&#160;pip&#160;is&#160;available:&#160;24.0&#160;-&gt;&#160;26.3</text><text class="terminal-154180626-r2" x="1342" y="93.2" textLength="12.2" clip-path="url(#terminal-154180626-line-3)">
-</text><text class="terminal-154180626-r2" x="0" y="117.6" textLength="1268.8" clip-path="url(#terminal-154180626-line-4)">[notice]&#160;To&#160;update,&#160;run:&#160;D:\Code_stuff\Bulwark\.proof-work\venv-fresh\Scripts\python.exe&#160;-m&#160;pip&#160;install&#160;</text><text class="terminal-154180626-r2" x="1342" y="117.6" textLength="12.2" clip-path="url(#terminal-154180626-line-4)">
-</text><text class="terminal-154180626-r2" x="0" y="142" textLength="158.6" clip-path="url(#terminal-154180626-line-5)">--upgrade&#160;pip</text><text class="terminal-154180626-r2" x="1342" y="142" textLength="12.2" clip-path="url(#terminal-154180626-line-5)">
-</text><text class="terminal-154180626-r3" x="0" y="166.4" textLength="158.6" clip-path="url(#terminal-154180626-line-6)">[exit&#160;code&#160;0]</text><text class="terminal-154180626-r2" x="1342" y="166.4" textLength="12.2" clip-path="url(#terminal-154180626-line-6)">
-</text><text class="terminal-154180626-r2" x="1342" y="190.8" textLength="12.2" clip-path="url(#terminal-154180626-line-7)">
-</text><text class="terminal-154180626-r1" x="0" y="215.2" textLength="610" clip-path="url(#terminal-154180626-line-8)">$&#160;&quot;.proof-work/venv-fresh/Scripts/bulwark&quot;&#160;version</text><text class="terminal-154180626-r2" x="1342" y="215.2" textLength="12.2" clip-path="url(#terminal-154180626-line-8)">
-</text><text class="terminal-154180626-r2" x="0" y="239.6" textLength="756.4" clip-path="url(#terminal-154180626-line-9)">bulwark&#160;0.3.0&#160;(bartizan&#160;0.3.0,&#160;keepward&#160;0.3.0,&#160;muniment&#160;0.3.0)</text><text class="terminal-154180626-r2" x="1342" y="239.6" textLength="12.2" clip-path="url(#terminal-154180626-line-9)">
-</text><text class="terminal-154180626-r3" x="0" y="264" textLength="158.6" clip-path="url(#terminal-154180626-line-10)">[exit&#160;code&#160;0]</text><text class="terminal-154180626-r2" x="1342" y="264" textLength="12.2" clip-path="url(#terminal-154180626-line-10)">
-</text><text class="terminal-154180626-r2" x="1342" y="288.4" textLength="12.2" clip-path="url(#terminal-154180626-line-11)">
-</text><text class="terminal-154180626-r1" x="0" y="312.8" textLength="1293.2" clip-path="url(#terminal-154180626-line-12)">$&#160;&quot;.proof-work/venv-fresh/Scripts/python.exe&quot;&#160;-c&#160;&quot;import&#160;huggingface_hub,&#160;mcp;&#160;print(&#x27;model&#160;+&#160;MCP&#160;extras:&#160;</text><text class="terminal-154180626-r2" x="1342" y="312.8" textLength="12.2" clip-path="url(#terminal-154180626-line-12)">
-</text><text class="terminal-154180626-r1" x="0" y="337.2" textLength="146.4" clip-path="url(#terminal-154180626-line-13)">installed&#x27;)&quot;</text><text class="terminal-154180626-r2" x="1342" y="337.2" textLength="12.2" clip-path="url(#terminal-154180626-line-13)">
-</text><text class="terminal-154180626-r2" x="0" y="361.6" textLength="353.8" clip-path="url(#terminal-154180626-line-14)">model&#160;+&#160;MCP&#160;extras:&#160;installed</text><text class="terminal-154180626-r2" x="1342" y="361.6" textLength="12.2" clip-path="url(#terminal-154180626-line-14)">
-</text><text class="terminal-154180626-r3" x="0" y="386" textLength="158.6" clip-path="url(#terminal-154180626-line-15)">[exit&#160;code&#160;0]</text><text class="terminal-154180626-r2" x="1342" y="386" textLength="12.2" clip-path="url(#terminal-154180626-line-15)">
-</text><text class="terminal-154180626-r2" x="1342" y="410.4" textLength="12.2" clip-path="url(#terminal-154180626-line-16)">
+    <g class="terminal-1571046817-matrix">
+    <text class="terminal-1571046817-r1" x="0" y="20" textLength="585.6" clip-path="url(#terminal-1571046817-line-0)">$&#160;pip&#160;install&#160;hornwork&#160;&#160;&#160;#&#160;into&#160;a&#160;brand-new&#160;venv</text><text class="terminal-1571046817-r2" x="1342" y="20" textLength="12.2" clip-path="url(#terminal-1571046817-line-0)">
+</text><text class="terminal-1571046817-r2" x="1342" y="44.4" textLength="12.2" clip-path="url(#terminal-1571046817-line-1)">
+</text><text class="terminal-1571046817-r3" x="0" y="68.8" textLength="158.6" clip-path="url(#terminal-1571046817-line-2)">[exit&#160;code&#160;0]</text><text class="terminal-1571046817-r2" x="1342" y="68.8" textLength="12.2" clip-path="url(#terminal-1571046817-line-2)">
+</text><text class="terminal-1571046817-r2" x="1342" y="93.2" textLength="12.2" clip-path="url(#terminal-1571046817-line-3)">
+</text><text class="terminal-1571046817-r1" x="0" y="117.6" textLength="622.2" clip-path="url(#terminal-1571046817-line-4)">$&#160;&quot;.proof-work/venv-fresh/Scripts/hornwork&quot;&#160;version</text><text class="terminal-1571046817-r2" x="1342" y="117.6" textLength="12.2" clip-path="url(#terminal-1571046817-line-4)">
+</text><text class="terminal-1571046817-r2" x="0" y="142" textLength="768.6" clip-path="url(#terminal-1571046817-line-5)">hornwork&#160;0.4.0&#160;(bartizan&#160;0.4.0,&#160;keepward&#160;0.4.0,&#160;muniment&#160;0.4.0)</text><text class="terminal-1571046817-r2" x="1342" y="142" textLength="12.2" clip-path="url(#terminal-1571046817-line-5)">
+</text><text class="terminal-1571046817-r3" x="0" y="166.4" textLength="158.6" clip-path="url(#terminal-1571046817-line-6)">[exit&#160;code&#160;0]</text><text class="terminal-1571046817-r2" x="1342" y="166.4" textLength="12.2" clip-path="url(#terminal-1571046817-line-6)">
+</text><text class="terminal-1571046817-r2" x="1342" y="190.8" textLength="12.2" clip-path="url(#terminal-1571046817-line-7)">
+</text><text class="terminal-1571046817-r1" x="0" y="215.2" textLength="1293.2" clip-path="url(#terminal-1571046817-line-8)">$&#160;&quot;.proof-work/venv-fresh/Scripts/python.exe&quot;&#160;-c&#160;&quot;import&#160;huggingface_hub,&#160;mcp;&#160;print(&#x27;model&#160;+&#160;MCP&#160;extras:&#160;</text><text class="terminal-1571046817-r2" x="1342" y="215.2" textLength="12.2" clip-path="url(#terminal-1571046817-line-8)">
+</text><text class="terminal-1571046817-r1" x="0" y="239.6" textLength="146.4" clip-path="url(#terminal-1571046817-line-9)">installed&#x27;)&quot;</text><text class="terminal-1571046817-r2" x="1342" y="239.6" textLength="12.2" clip-path="url(#terminal-1571046817-line-9)">
+</text><text class="terminal-1571046817-r2" x="0" y="264" textLength="353.8" clip-path="url(#terminal-1571046817-line-10)">model&#160;+&#160;MCP&#160;extras:&#160;installed</text><text class="terminal-1571046817-r2" x="1342" y="264" textLength="12.2" clip-path="url(#terminal-1571046817-line-10)">
+</text><text class="terminal-1571046817-r3" x="0" y="288.4" textLength="158.6" clip-path="url(#terminal-1571046817-line-11)">[exit&#160;code&#160;0]</text><text class="terminal-1571046817-r2" x="1342" y="288.4" textLength="12.2" clip-path="url(#terminal-1571046817-line-11)">
+</text><text class="terminal-1571046817-r2" x="1342" y="312.8" textLength="12.2" clip-path="url(#terminal-1571046817-line-12)">
 </text>
     </g>
     </g>

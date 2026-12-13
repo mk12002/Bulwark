@@ -2,7 +2,7 @@
 
 *AI-BOM generator for AI systems. Inventory everything.*
 
-Part of the **Bulwark** suite (see `BULWARK.md`). Muniment reuses `bulwark-core` (findings, severity,
+Part of the **Hornwork** suite (see `HORNWORK.md`). Muniment reuses `hornwork-core` (findings, severity,
 rules, report, AI) and composes **Bartizan** (parts) and **Keepward** (assembly) as risk backends. This
 document is the source of truth for Muniment's design.
 
@@ -21,7 +21,7 @@ where it came from, or whether it's safe. **Muniment produces that record**: a s
 materials with provenance, licenses, versions, and risk, so the system can be governed, audited, and
 trusted.
 
-It is the governance/GRC layer of Bulwark and the **aggregator**: Muniment = the inventory **plus**
+It is the governance/GRC layer of Hornwork and the **aggregator**: Muniment = the inventory **plus**
 Bartizan's findings on the parts **plus** Keepward's findings on the assembly, unified into one artifact.
 That composition is the suite's story made literal.
 
@@ -57,7 +57,7 @@ execute it** — and each emits components:
 - **Agents** (`discover/agents.py`): statically detects agent-assembly configs (generic agent manifest,
   OpenAI Assistants, CrewAI) → `AGENT` components whose metadata captures autonomy, model, and wired
   tool names. This makes the BOM reflect *assemblies*, not just parts; the CycloneDX emitter surfaces
-  these as `bulwark:agent:*` properties (aligned with the emerging CycloneDX Agent BOM, spec issue #895).
+  these as `hornwork:agent:*` properties (aligned with the emerging CycloneDX Agent BOM, spec issue #895).
 
 Discoverers are additive and independent; the registry runs all and merges into one AIBOM. Adding a
 component type never touches existing ones.
@@ -107,7 +107,7 @@ version control or lacking identifiers (change-management gap). **Ref:** governa
 
 ## 4. AIBOM IR (Muniment-specific data model)
 
-Findings/severity/report/AI come from `bulwark_core`. Muniment adds the BOM IR, which maps cleanly to
+Findings/severity/report/AI come from `hornwork_core`. Muniment adds the BOM IR, which maps cleanly to
 CycloneDX:
 
 ```python
@@ -145,11 +145,11 @@ class AIBOM(BaseModel):
     generated_at: datetime
     components: list[Component]
     relationships: list[Relationship] = []
-    bulwark_version: str
+    hornwork_version: str
 ```
 
 `bom/cyclonedx.py` maps `AIBOM` → CycloneDX JSON, using ML/AI component types and attaching findings as
-CycloneDX vulnerabilities/properties. Findings themselves remain `bulwark_core.Finding` objects in the
+CycloneDX vulnerabilities/properties. Findings themselves remain `hornwork_core.Finding` objects in the
 `ScanResult`; the BOM references them by id.
 
 Two identity details matter. **`AIBOM.add` merges field-wise** by component key — two discoverers
@@ -218,7 +218,7 @@ prints the delta and exits non-zero when anything changed, so CI can gate on une
 
 ---
 
-## 8. AI enrichment (optional; reuse `bulwark_core.ai`)
+## 8. AI enrichment (optional; reuse `hornwork_core.ai`)
 
 Off by default; `enabled AND --ai`; capped; local Ollama default. Uses:
 1. **Executive BOM summary:** turn the inventory + risk register into a short governance narrative.
@@ -297,5 +297,5 @@ hygiene. Strong talk material and a natural capstone paper for the suite.
 
 CycloneDX (ML-BOM / AI components) and SPDX (AI/dataset profiles); NIST AI Risk Management Framework;
 EU AI Act (for optional mapping); OSV (dependency advisories); OWASP LLM Top 10 (LLM05/LLM06 for
-imported risk); SLSA (provenance concepts); SPDX license list. Bulwark siblings: `PROJECT_REFERENCE_
+imported risk); SLSA (provenance concepts); SPDX license list. Hornwork siblings: `PROJECT_REFERENCE_
 BARTIZAN.md`, `PROJECT_REFERENCE_KEEPWARD.md`.

@@ -18,13 +18,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from bulwark_core.clients import (
+from hornwork_core.clients import (
     ClientArtifact,
     classify_project_file,
     load_config,
     looks_like_mcp_config,
 )
-from bulwark_core.limits import DEFAULT_LIMITS, Limits
+from hornwork_core.limits import DEFAULT_LIMITS, Limits
 
 FileKind = Literal["context", "skill", "skill_file", "mcp_config", "agent_settings"]
 Scope = Literal["user", "project"]
@@ -216,7 +216,7 @@ def build_inventory(
 def inventory_from_artifacts(
     artifacts: list[ClientArtifact], *, limits: Limits | None = None
 ) -> ContextInventory:
-    """Inventory the user-scope artifacts found by :func:`bulwark_core.clients.user_artifacts`.
+    """Inventory the user-scope artifacts found by :func:`hornwork_core.clients.user_artifacts`.
 
     A skills directory is walked like a repository; a single file is classified by
     the kind the client table already assigned it.

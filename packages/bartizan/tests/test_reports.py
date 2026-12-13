@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import json
 
-from bulwark_core.findings import Finding, Location, ScanResult
-from bulwark_core.report import render_report
-from bulwark_core.report.sarif import render_sarif
-from bulwark_core.report.terminal import render_terminal
-from bulwark_core.severity import Severity
+from hornwork_core.findings import Finding, Location, ScanResult
+from hornwork_core.report import render_report
+from hornwork_core.report.sarif import render_sarif
+from hornwork_core.report.terminal import render_terminal
+from hornwork_core.severity import Severity
 from rich.console import Console
 
 

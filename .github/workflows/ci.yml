@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [bulwark-core, bartizan, keepward, muniment, bulwarkai]
+        package: [hornwork-core, bartizan, keepward, muniment, hornwork]
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}
@@ -36,11 +36,11 @@ jobs:
         working-directory: .
         run: |
           python -m pip install --upgrade pip
-          pip install -e "packages/bulwark-core[dev]"
+          pip install -e "packages/hornwork-core[dev]"
           pip install -e "packages/bartizan[dev,model,mcp,ai]"
           pip install -e "packages/keepward[dev]"
           pip install -e "packages/muniment[dev,osv]"
-          pip install -e "packages/bulwarkai[dev]"
+          pip install -e "packages/hornwork[dev]"
 
       # Pinned: an unpinned lint/type/test toolchain means a third-party release can
       # break the build with no change on our side — exactly the reproducibility gap
@@ -52,12 +52,12 @@ jobs:
         run: ruff check .
 
       - name: Mypy
-        run: mypy src/${{ matrix.package == 'bulwark-core' && 'bulwark_core' || matrix.package }}
+        run: mypy src/${{ matrix.package == 'hornwork-core' && 'hornwork_core' || matrix.package }}
 
       - name: Pytest (with coverage)
         run: |
           if [ -d tests ]; then
-            pkg="src/${{ matrix.package == 'bulwark-core' && 'bulwark_core' || matrix.package }}"
+            pkg="src/${{ matrix.package == 'hornwork-core' && 'hornwork_core' || matrix.package }}"
             pytest -q --cov="$pkg" --cov-report=term-missing --cov-report=xml
           else
             echo "no tests (exercised via tools)"

@@ -1,7 +1,7 @@
 """Configuration: pydantic-settings models for AI provider, thresholds, output.
 
 Loads from environment (prefix ``BARTIZAN_``) and an optional ``bartizan.toml``.
-Environment wins over the file; see :mod:`bulwark_core.config` for why. The AI layer
+Environment wins over the file; see :mod:`hornwork_core.config` for why. The AI layer
 is off by default and never required.
 """
 
@@ -9,15 +9,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.config import AIConfig, BulwarkSettings, load_settings_for
-from bulwark_core.severity import Severity
+from hornwork_core.config import AIConfig, HornworkSettings, load_settings_for
+from hornwork_core.severity import Severity
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
 __all__ = ["AIConfig", "BartizanSettings", "load_settings"]
 
 
-class BartizanSettings(BulwarkSettings):
+class BartizanSettings(HornworkSettings):
     """Top-level runtime settings."""
 
     model_config = SettingsConfigDict(

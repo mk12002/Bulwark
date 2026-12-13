@@ -1,7 +1,7 @@
 """AgentSpec IR — the single normalized shape every importer produces.
 
 All analysis runs on this IR, so adding a framework importer never touches the
-analysis engine. Findings/severity come from ``bulwark_core``; this is the only
+analysis engine. Findings/severity come from ``hornwork_core``; this is the only
 Keepward-specific data model.
 """
 

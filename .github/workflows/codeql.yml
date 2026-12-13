@@ -1,6 +1,6 @@
 name: CodeQL
 
-# Static analysis of Bulwark itself.
+# Static analysis of Hornwork itself.
 #
 # This project's whole argument is that people ship code they have not inspected. It
 # would be incoherent to make that argument without submitting to the same scrutiny —

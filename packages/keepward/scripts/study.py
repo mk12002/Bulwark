@@ -35,8 +35,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from bulwark_core.findings import ScanResult
-from bulwark_core.severity import Severity
+from hornwork_core.findings import ScanResult
+from hornwork_core.severity import Severity
 
 from keepward.recommend import recommend
 from keepward.rules import RuleEngine, load_rules

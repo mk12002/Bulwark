@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from bulwark_core.clients import MCPServerEntry
+from hornwork_core.clients import MCPServerEntry
 
 from keepward.catalog import inferred_tool, match_profile
 from keepward.importers import import_agent

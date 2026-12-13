@@ -6,10 +6,10 @@ import sys
 from pathlib import Path
 
 import typer
-from bulwark_core.findings import ScanResult
-from bulwark_core.logging import configure as configure_logging
-from bulwark_core.report.console import err_console
-from bulwark_core.severity import parse_severity
+from hornwork_core.findings import ScanResult
+from hornwork_core.logging import configure as configure_logging
+from hornwork_core.report.console import err_console
+from hornwork_core.severity import parse_severity
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
@@ -26,7 +26,7 @@ from keepward.rules import (
 
 app = typer.Typer(
     name="keepward",
-    help="Least-privilege auditor for AI agents (part of the Bulwark suite).",
+    help="Least-privilege auditor for AI agents (part of the Hornwork suite).",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -59,7 +59,7 @@ def _load_engine() -> RuleEngine:
 
 
 def _emit(result: ScanResult, fmt: str, *, quiet: bool = False) -> None:
-    from bulwark_core.report import render_report
+    from hornwork_core.report import render_report
 
     try:
         output = render_report(result, fmt, quiet=quiet)
@@ -73,7 +73,7 @@ def _emit(result: ScanResult, fmt: str, *, quiet: bool = False) -> None:
 def _enrich(result: ScanResult, ai_flag: bool) -> ScanResult:
     if not ai_flag:
         return result
-    from bulwark_core.ai.enrich import run_enrichment
+    from hornwork_core.ai.enrich import run_enrichment
 
     from keepward.config import load_settings
 

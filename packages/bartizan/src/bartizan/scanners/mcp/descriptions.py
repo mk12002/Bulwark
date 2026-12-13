@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.mcp.client import MCPInventory, ToolDef
 

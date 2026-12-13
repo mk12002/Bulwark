@@ -1,9 +1,9 @@
 # CLAUDE.md — Muniment
 
-> Build instructions for Claude Code (Fable 5) building the **Muniment** package inside the **Bulwark**
-> monorepo. Read `BULWARK.md` (suite + monorepo + shared `bulwark-core` contract) and
+> Build instructions for Claude Code (Fable 5) building the **Muniment** package inside the **Hornwork**
+> monorepo. Read `HORNWORK.md` (suite + monorepo + shared `hornwork-core` contract) and
 > `docs/PROJECT_REFERENCE_MUNIMENT.md` (deep design) first. Build Muniment last: it depends on
-> `bulwark-core`, **Bartizan**, and **Keepward**.
+> `hornwork-core`, **Bartizan**, and **Keepward**.
 >
 > **Status: all five build phases below are complete (shipped; suite v0.3, tested green).** Beyond the base plan,
 > Muniment also ships a notebook discoverer (`discover/notebooks.py`), SPDX 2.3 output (`bom/spdx.py`),
@@ -20,24 +20,24 @@ MCP servers, prompt templates, tools, and dependencies — resolves provenance/v
 risk (by calling **Bartizan** on parts and **Keepward** on assemblies), and emits a standardized,
 interoperable bill-of-materials plus a governance report.
 
-It is the inventory + governance layer of Bulwark, and the aggregator that ties the suite together.
+It is the inventory + governance layer of Hornwork, and the aggregator that ties the suite together.
 
-CLI-first. Deterministic-first. AI enrichment optional and off by default (reuses `bulwark_core.ai`).
+CLI-first. Deterministic-first. AI enrichment optional and off by default (reuses `hornwork_core.ai`).
 
 ---
 
-## Non-negotiable principles (inherited from Bulwark)
+## Non-negotiable principles (inherited from Hornwork)
 
 1. **Defensive/governance only.** Muniment inventories and flags risk. Fixtures use benign sample
    projects. No weaponization.
 2. **Deterministic first, AI second.** Fully useful with zero AI. AI only enriches (BOM summary,
    component-purpose inference, control-mapping prose, risk-register drafting). Never required.
 3. **Local-first & free.** No paid infra. Dependency vuln lookups use the free OSV API (offline mode
-   supported). AI defaults to local Ollama via `bulwark_core.ai`.
+   supported). AI defaults to local Ollama via `hornwork_core.ai`.
 4. **Standards-based output.** Emit **CycloneDX** JSON (with ML/AI components) as the primary machine
    format — not a bespoke schema — so existing SBOM tooling can consume it. Also emit human-readable
    HTML/Markdown + the raw JSON.
-5. **Reuse `bulwark-core`, Bartizan, Keepward.** Import findings/report/AI from core; call Bartizan and
+5. **Reuse `hornwork-core`, Bartizan, Keepward.** Import findings/report/AI from core; call Bartizan and
    Keepward as libraries for risk. Do not re-implement scanning.
 6. **Explainable + CI-friendly.** Governance findings carry what/where/why/severity/remediation/ref.
    `--fail-on` threshold exit code for pipelines.
@@ -46,7 +46,7 @@ CLI-first. Deterministic-first. AI enrichment optional and off by default (reuse
 
 ## Tech stack & conventions
 
-Bulwark defaults: Python 3.11+, `typer`, `rich`, `pydantic` v2, `pyyaml`, `jinja2` (via core), `ruff`,
+Hornwork defaults: Python 3.11+, `typer`, `rich`, `pydantic` v2, `pyyaml`, `jinja2` (via core), `ruff`,
 `mypy` (strict on `muniment/`), `pytest` (≥85% on core logic). CycloneDX via the official
 `cyclonedx-python-lib` if suitable, else a thin typed emitter. Dependency vulns via the **OSV** HTTP
 API (cache + `--offline`). Discoverers parse statically; **never execute target project code**.
@@ -102,7 +102,7 @@ muniment/
 tests/
 ```
 
-`muniment.scanner.MunimentScanner` subclasses `bulwark_core.scanner.Scanner`.
+`muniment.scanner.MunimentScanner` subclasses `hornwork_core.scanner.Scanner`.
 
 ---
 
@@ -118,7 +118,7 @@ tests/
 
 ### Phase 1 — Provenance, licenses, dependency vulns (governance findings)
 - `resolve/provenance.py`, `resolve/licenses.py`, `resolve/vulns.py` (OSV, cached, `--offline`).
-- `rules/muniment/*.yaml` for B1–B4, B6–B8; wire to `bulwark_core.rules`.
+- `rules/muniment/*.yaml` for B1–B4, B6–B8; wire to `hornwork_core.rules`.
 - **DoD:** `muniment scan fixtures/sample_project_risky` reports B3 (license risk) + B4 (vulnerable dep)
   + B1/B2 (unpinned/missing provenance); JSON + SARIF validate.
 
@@ -137,7 +137,7 @@ tests/
   renders the full BOM with risk badges.
 
 ### Phase 4 — Optional AI enrichment
-- Use `bulwark_core.ai` to: summarize the BOM into an executive/governance narrative, infer component
+- Use `hornwork_core.ai` to: summarize the BOM into an executive/governance narrative, infer component
   purposes, and phrase control-mapping rationale + a draft risk register. Gated by `enabled AND --ai`.
   Default OFF.
 

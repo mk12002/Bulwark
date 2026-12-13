@@ -1,7 +1,7 @@
 # 📋 Muniment
 
 **AI-BOM generator + governance for AI systems.** The third tool and the **aggregator** of the
-[Bulwark](https://github.com/mk12002/Bulwark/blob/main/README.md) suite — *Bartizan scans the parts, Keepward audits the assembly, Muniment
+[Hornwork](https://github.com/mk12002/Hornwork/blob/main/README.md) suite — *Bartizan scans the parts, Keepward audits the assembly, Muniment
 records it all.*
 
 You can't govern what you can't see. Point Muniment at an AI project and — in one command — it
@@ -19,11 +19,11 @@ muniment components ./project                          # list discovered compone
 muniment diff  ./v1 ./v2                               # AI-BOM drift between two versions
 ```
 
-![Muniment scanning a project — B-code governance findings with Bartizan's model risk folded in via B5](https://raw.githubusercontent.com/mk12002/Bulwark/main/packages/muniment/docs/demo.svg?sanitize=true)
+![Muniment scanning a project — B-code governance findings with Bartizan's model risk folded in via B5](https://raw.githubusercontent.com/mk12002/Hornwork/main/packages/muniment/docs/demo.svg?sanitize=true)
 
 ## The whole suite in one command
 
-`muniment scan --scan-risk` is where Bulwark's thesis becomes literal — the inventory *plus* Bartizan's
+`muniment scan --scan-risk` is where Hornwork's thesis becomes literal — the inventory *plus* Bartizan's
 findings on the parts *plus* Keepward's findings on the assemblies, unified into one artifact:
 
 ```
@@ -99,7 +99,7 @@ attaches to the component that owns it — the skill, the context file, the MCP 
 query OSV (with an `--offline` seed for deterministic CI) → a governance analysis emits B-code signals
 that **YAML rule packs** turn into findings → with `--scan-risk`, the **bridges** run Bartizan on
 model/MCP components and Keepward on assemblies and attach their findings as B5 → with `--govern`, the
-control mapping + risk register are produced. Everything reuses `bulwark-core`.
+control mapping + risk register are produced. Everything reuses `hornwork-core`.
 
 ## Validation
 
@@ -115,10 +115,10 @@ asserted (`python packages/muniment/scripts/study.py`):
 
 The load-bearing caveat: **n = 2 fixture projects, both authored here.** That makes this a regression
 guarantee, not an estimate of recall on real repositories. Full methodology, per-component ground
-truth, and honesty notes: [`docs/VALIDATION.md`](https://github.com/mk12002/Bulwark/blob/main/packages/muniment/docs/VALIDATION.md).
+truth, and honesty notes: [`docs/VALIDATION.md`](https://github.com/mk12002/Hornwork/blob/main/packages/muniment/docs/VALIDATION.md).
 
 ## Safety
 
 Discoverers **parse statically and never execute** the target project. Fixtures are benign sample
 projects; any "secret" is an obvious inert placeholder. See
-[`docs/PROJECT_REFERENCE_MUNIMENT.md`](https://github.com/mk12002/Bulwark/blob/main/docs/PROJECT_REFERENCE_MUNIMENT.md).
+[`docs/PROJECT_REFERENCE_MUNIMENT.md`](https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_MUNIMENT.md).

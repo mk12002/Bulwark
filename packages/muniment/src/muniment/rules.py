@@ -6,7 +6,7 @@ import os
 from collections.abc import Sequence
 from pathlib import Path
 
-from bulwark_core.rules import (
+from hornwork_core.rules import (
     LoadedRule,
     RuleEngine,
     RuleLoadError,

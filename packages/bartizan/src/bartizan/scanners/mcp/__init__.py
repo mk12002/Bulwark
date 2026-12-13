@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from bulwark_core.findings import Finding, Location, ScanResult, dedupe
-from bulwark_core.scanner import Scanner
-from bulwark_core.severity import Severity
-from bulwark_core.signals import SignalBundle
+from hornwork_core.findings import Finding, Location, ScanResult, dedupe
+from hornwork_core.scanner import Scanner
+from hornwork_core.severity import Severity
+from hornwork_core.signals import SignalBundle
 
 from bartizan.rules import RuleEngine
 from bartizan.scanners.mcp import descriptions, integrity, permissions, secrets

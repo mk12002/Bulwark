@@ -1,5 +1,5 @@
 ---
-title: Bulwark — AI Agent Supply-Chain Security
+title: Hornwork — AI Agent Supply-Chain Security
 emoji: 🛡️
 colorFrom: indigo
 colorTo: gray
@@ -18,11 +18,11 @@ tags:
   - static-analysis
 ---
 
-# 🛡️ Bulwark
+# 🛡️ Hornwork
 
 **Security for the AI agent supply chain.** This Space demos the
-[Bulwark](https://github.com/mk12002/Bulwark) suite in your browser — nothing you paste or
-upload is ever executed. For the full tool: `pip install bulwarkai && bulwark scan`.
+[Hornwork](https://github.com/mk12002/Hornwork) suite in your browser — nothing you paste or
+upload is ever executed. For the full tool: `pip install hornwork && hornwork scan`.
 
 ## 📜 Scan a skill / CLAUDE.md (Bartizan)
 
@@ -74,11 +74,11 @@ bartizan scan model hf:org/name@revision
 keepward audit agent.yaml --recommend
 ```
 
-[GitHub](https://github.com/mk12002/Bulwark) ·
-[Documentation](https://mk12002.github.io/Bulwark/) ·
-[Validation & methodology](https://github.com/mk12002/Bulwark/blob/main/docs/EMPIRICAL_VALIDATION.md)
+[GitHub](https://github.com/mk12002/Hornwork) ·
+[Documentation](https://mk12002.github.io/Hornwork/) ·
+[Validation & methodology](https://github.com/mk12002/Hornwork/blob/main/docs/EMPIRICAL_VALIDATION.md)
 
 ---
 
-Bulwark is a **defensive** security project. It detects and reports risk; it never
+Hornwork is a **defensive** security project. It detects and reports risk; it never
 weaponizes. Every fixture and example in this Space is benign and inert. Apache-2.0.

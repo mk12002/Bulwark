@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from bulwark_core.severity import Severity
+from hornwork_core.severity import Severity
 
 from bartizan.taxonomy import (
     Category,

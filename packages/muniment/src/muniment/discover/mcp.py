@@ -1,6 +1,6 @@
 """MCP server discovery: client configs of every agent client → mcp-server components.
 
-Parsing is delegated to :mod:`bulwark_core.clients`, which understands every
+Parsing is delegated to :mod:`hornwork_core.clients`, which understands every
 dialect: ``mcpServers`` (Claude Desktop/Code, Cursor, Windsurf, Gemini, Cline),
 ``servers`` (VS Code ``.vscode/mcp.json``), ``context_servers`` (Zed),
 ``mcp_servers`` (Codex ``config.toml``), and ``projects.*.mcpServers``.
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.clients import classify_project_file, read_mcp_servers
+from hornwork_core.clients import classify_project_file, read_mcp_servers
 
 from muniment.bom.model import Component, ComponentType, Provenance
 from muniment.discover.base import DiscoveryContext, register

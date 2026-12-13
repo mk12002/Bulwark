@@ -1,7 +1,7 @@
 """Map an AIBOM to CycloneDX 1.5 JSON with ML/AI component types.
 
 Rides the standard so existing SBOM tooling can consume the output. Findings are
-attached as component properties (namespaced ``bulwark:*``).
+attached as component properties (namespaced ``hornwork:*``).
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from bulwark_core import __version__ as _core_version
+from hornwork_core import __version__ as _core_version
 
 from muniment.bom.model import AIBOM, Component, ComponentType
 
@@ -76,28 +76,28 @@ def _licenses(component: Component) -> list[dict]:
 
 
 def _properties(component: Component) -> list[dict]:
-    props: list[dict] = [{"name": "bulwark:type", "value": component.type.value}]
+    props: list[dict] = [{"name": "hornwork:type", "value": component.type.value}]
     if component.location:
-        props.append({"name": "bulwark:location", "value": component.location})
+        props.append({"name": "hornwork:location", "value": component.location})
     if component.provenance.source:
-        props.append({"name": "bulwark:source", "value": component.provenance.source})
-    props.append({"name": "bulwark:pinned", "value": str(component.provenance.pinned).lower()})
-    props.append({"name": "bulwark:license-risk", "value": component.license.risk})
+        props.append({"name": "hornwork:source", "value": component.provenance.source})
+    props.append({"name": "hornwork:pinned", "value": str(component.provenance.pinned).lower()})
+    props.append({"name": "hornwork:license-risk", "value": component.license.risk})
     # Agent components carry assembly detail (aligned with the emerging CycloneDX Agent BOM):
     # autonomy, model, and the tools wired in — so a BOM reflects assemblies, not just parts.
     if component.type is ComponentType.AGENT:
         meta = component.metadata
         if meta.get("framework"):
-            props.append({"name": "bulwark:agent:framework", "value": str(meta["framework"])})
+            props.append({"name": "hornwork:agent:framework", "value": str(meta["framework"])})
         if meta.get("autonomy"):
-            props.append({"name": "bulwark:agent:autonomy", "value": str(meta["autonomy"])})
+            props.append({"name": "hornwork:agent:autonomy", "value": str(meta["autonomy"])})
         if meta.get("model"):
-            props.append({"name": "bulwark:agent:model", "value": str(meta["model"])})
-        props.append({"name": "bulwark:agent:tool-count", "value": str(meta.get("tool_count", 0))})
+            props.append({"name": "hornwork:agent:model", "value": str(meta["model"])})
+        props.append({"name": "hornwork:agent:tool-count", "value": str(meta.get("tool_count", 0))})
         for tool_name in meta.get("tools", []) or []:
-            props.append({"name": "bulwark:agent:tool", "value": str(tool_name)})
+            props.append({"name": "hornwork:agent:tool", "value": str(tool_name)})
     for fid in component.findings:
-        props.append({"name": "bulwark:finding", "value": fid})
+        props.append({"name": "hornwork:finding", "value": fid})
     return props
 
 
@@ -135,7 +135,7 @@ def to_cyclonedx(bom: AIBOM) -> dict:
         "version": 1,
         "metadata": {
             "timestamp": bom.generated_at.isoformat(),
-            "tools": [{"vendor": "Bulwark", "name": "Muniment", "version": _core_version}],
+            "tools": [{"vendor": "Hornwork", "name": "Muniment", "version": _core_version}],
             "component": {"type": "application", "name": bom.project, "bom-ref": bom.project},
         },
         "components": [_cdx_component(c) for c in bom.components],

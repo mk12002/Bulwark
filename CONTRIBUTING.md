@@ -1,13 +1,13 @@
-# Contributing to Bulwark
+# Contributing to Hornwork
 
-Thanks for helping secure the AI agent supply chain. Bulwark is a monorepo of five packages
-(`bulwark-core`, `bartizan`, `keepward`, `muniment`, `bulwark`); this guide covers the whole workspace.
+Thanks for helping secure the AI agent supply chain. Hornwork is a monorepo of five packages
+(`hornwork-core`, `bartizan`, `keepward`, `muniment`, `hornwork`); this guide covers the whole workspace.
 For Bartizan's rule-pack format specifically, see
 [`packages/bartizan/CONTRIBUTING.md`](packages/bartizan/CONTRIBUTING.md).
 
 ## Ground rules (non-negotiable)
 
-1. **Defensive only.** Bulwark detects and reports; it never weaponizes. Any code that resembles an
+1. **Defensive only.** Hornwork detects and reports; it never weaponizes. Any code that resembles an
    exploit (fixtures, evasion detectors) must be **detection-oriented and benign** — inert markers, no
    destructive/exfiltrating behavior.
 2. **Inspection only.** Never `pickle.load`, `torch.load`, `joblib.load`, import target code, or invoke
@@ -19,7 +19,7 @@ For Bartizan's rule-pack format specifically, see
 ## Getting set up
 
 ```bash
-git clone https://github.com/mk12002/Bulwark && cd Bulwark
+git clone https://github.com/mk12002/Hornwork && cd Hornwork
 python -m venv .venv && . .venv/Scripts/activate      # or .venv/bin/activate
 pip install -r requirements.txt                        # editable install of all five packages
 ```
@@ -63,11 +63,11 @@ Run `python check.py` and open a PR.
 
 | Package | Contents |
 | --- | --- |
-| `bulwark-core` | shared spine: findings, rule engine, signals, reporters, AI layer, limits, agent-client discovery (`clients`), text canonicalization (`textnorm`) |
+| `hornwork-core` | shared spine: findings, rule engine, signals, reporters, AI layer, limits, agent-client discovery (`clients`), text canonicalization (`textnorm`) |
 | `bartizan` | model / MCP / tool-spec / agent-context scanners (M/P/S codes), `bartizan lock` |
 | `keepward` | agent least-privilege auditor (A codes), MCP server catalog |
 | `muniment` | AI-BOM generator + governance (B codes) |
-| `bulwark` | the meta-CLI over all three, machine audit, `bulwark hook` |
+| `hornwork` | the meta-CLI over all three, machine audit, `hornwork hook` |
 
 ## Code of Conduct
 

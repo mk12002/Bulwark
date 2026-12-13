@@ -1,6 +1,6 @@
 # Security Policy
 
-Bulwark is a defensive security tool that, by design, **ingests hostile input** (untrusted model
+Hornwork is a defensive security tool that, by design, **ingests hostile input** (untrusted model
 artifacts, MCP servers, and agent configs). We take its own security seriously.
 
 ## Reporting a vulnerability
@@ -15,7 +15,7 @@ Report privately via one of:
 
 Please include:
 
-- The affected package (`bulwark-core`, `bartizan`, `keepward`, `muniment`, or `bulwarkai`) and version.
+- The affected package (`hornwork-core`, `bartizan`, `keepward`, `muniment`, or `hornwork`) and version.
 - A description of the issue and its impact.
 - Reproduction steps or a proof-of-concept (a **benign** one — see below).
 - Any suggested remediation.
@@ -26,20 +26,20 @@ We aim to acknowledge reports within **72 hours** and to provide a remediation t
 
 Security-relevant issues include, but are not limited to:
 
-- A crafted artifact that causes Bulwark to **execute code**, escape its static-analysis boundary, or
-  invoke `pickle.load` / `torch.load` / import target code (this must **never** happen — Bulwark is
+- A crafted artifact that causes Hornwork to **execute code**, escape its static-analysis boundary, or
+  invoke `pickle.load` / `torch.load` / import target code (this must **never** happen — Hornwork is
   inspection-only).
 - A resource-exhaustion vector (decompression bomb, opcode blow-up, path traversal on extraction) that
-  bypasses the limits in `bulwark_core.limits`.
+  bypasses the limits in `hornwork_core.limits`.
 - A **scan bypass** — an input that makes a scan crash, hang, or stop early so that *other* risks in
   the same tree go unreported (for example, a deeply nested JSON file; see
-  `packages/bulwarkai/tests/test_hostile_inputs.py`).
-- A scanner **evasion** — an artifact that is genuinely malicious but which Bulwark reports as clean.
+  `packages/hornwork/tests/test_hostile_inputs.py`).
+- A scanner **evasion** — an artifact that is genuinely malicious but which Hornwork reports as clean.
   Evasion reports are especially welcome; the adversarial suite exists precisely to catch these.
 
 ## Proof-of-concept guidelines
 
-Bulwark is a **defensive, detection-oriented** project. When submitting a PoC:
+Hornwork is a **defensive, detection-oriented** project. When submitting a PoC:
 
 - Keep payloads **benign and inert** — e.g. a pickle whose payload runs `echo <marker>` or writes a
   harmless sentinel, never anything destructive, network-exfiltrating, or self-propagating.
@@ -49,14 +49,14 @@ Bulwark is a **defensive, detection-oriented** project. When submitting a PoC:
 
 ## Supported versions
 
-Bulwark is at `v0.3`. Security fixes are applied to the latest release. Once tagged releases exist on
+Hornwork is at `v0.3`. Security fixes are applied to the latest release. Once tagged releases exist on
 PyPI, this table will track supported versions.
 
 ## Our commitments
 
-- **Inspection only.** Bulwark never deserializes or executes what it scans; a regression here is a
+- **Inspection only.** Hornwork never deserializes or executes what it scans; a regression here is a
   top-severity bug. Enforced by a test, not only by discipline
-  (`packages/bulwark-core/tests/test_architecture.py`).
+  (`packages/hornwork-core/tests/test_architecture.py`).
 - **Deterministic-first.** The optional AI layer is off by default and never gates or downgrades a
   deterministic finding. Text sent to a provider is fenced in spotlighting markers, because it comes
   from the artifact being scanned and is therefore attacker-controlled.

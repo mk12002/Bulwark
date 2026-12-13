@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import json
 
-from bulwark_core import __version__ as _core_version
-from bulwark_core.findings import Finding, ScanResult
-from bulwark_core.severity import Severity
+from hornwork_core import __version__ as _core_version
+from hornwork_core.findings import Finding, ScanResult
+from hornwork_core.severity import Severity
 
 # CycloneDX vulnerability rating severity strings.
 _CDX_SEVERITY: dict[Severity, str] = {
@@ -67,7 +67,7 @@ def to_vex(result: ScanResult) -> dict:
         "specVersion": "1.5",
         "version": 1,
         "metadata": {
-            "tools": [{"vendor": "Bulwark", "name": "Muniment", "version": _core_version}],
+            "tools": [{"vendor": "Hornwork", "name": "Muniment", "version": _core_version}],
             "component": {"type": "application", "name": result.target, "bom-ref": result.target},
         },
         "vulnerabilities": vulns,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from keepward.analysis import graph, limits, prompt, scopes, secrets
 from keepward.analysis.score import agency_score

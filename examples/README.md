@@ -4,11 +4,11 @@ Runnable scripts for the Python API. Every one works against the repository's ow
 fixtures, so they run on a fresh clone with no setup and no network.
 
 ```bash
-pip install -r requirements.txt      # or: pip install bulwarkai
+pip install -r requirements.txt      # or: pip install hornwork
 python examples/01_scan_a_model.py
 ```
 
-They are exercised by `packages/bulwarkai/tests/test_examples.py`, so a change that
+They are exercised by `packages/hornwork/tests/test_examples.py`, so a change that
 breaks an example breaks CI — these do not rot.
 
 | Example | Shows | Needs |
@@ -18,7 +18,7 @@ breaks an example breaks CI — these do not rot.
 | [`03_generate_an_ai_bom.py`](03_generate_an_ai_bom.py) | Inventory a project, fold in Bartizan + Keepward risk, emit CycloneDX + a risk register | `muniment[risk]` |
 | [`04_least_privilege_recommendation.py`](04_least_privilege_recommendation.py) | Rewrite an over-privileged agent and prove the score improved | `keepward` |
 | [`05_custom_rule_pack.py`](05_custom_rule_pack.py) | Add organisation-specific detections in YAML, with no Python changes | `bartizan` |
-| [`06_scan_agent_context.py`](06_scan_agent_context.py) | Scan skills, `AGENTS.md`, hooks and MCP configs (S1–S8); lock them in `bulwark.lock` and catch drift | `bartizan` |
+| [`06_scan_agent_context.py`](06_scan_agent_context.py) | Scan skills, `AGENTS.md`, hooks and MCP configs (S1–S8); lock them in `hornwork.lock` and catch drift | `bartizan` |
 
 ## The three questions
 

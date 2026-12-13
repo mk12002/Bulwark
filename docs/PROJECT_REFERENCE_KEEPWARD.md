@@ -2,7 +2,7 @@
 
 *Least-privilege auditor for AI agents. Scan the assembly.*
 
-Part of the **Bulwark** suite (see `BULWARK.md`). Keepward reuses `bulwark-core` for findings,
+Part of the **Hornwork** suite (see `HORNWORK.md`). Keepward reuses `hornwork-core` for findings,
 severity, the rule engine, reports, and the optional AI layer. This document defines what is
 Keepward-specific. It is the source of truth for Keepward's design.
 
@@ -138,7 +138,7 @@ This is advisory alignment (the framework is still stabilizing), not a conforman
 
 ## 4. AgentSpec IR (Keepward-specific data model)
 
-Findings/severity come from `bulwark_core`. Keepward adds the IR:
+Findings/severity come from `hornwork_core`. Keepward adds the IR:
 
 ```python
 class Capability(str, Enum):
@@ -235,13 +235,13 @@ score, so the recommender and the analyzer cannot drift apart while encoding the
 
 ## 7. Reports
 
-Reuse `bulwark_core.report`: terminal (rich, grouped by A-code, header shows agency score + worst
+Reuse `hornwork_core.report`: terminal (rich, grouped by A-code, header shows agency score + worst
 severity), JSON (`ScanResult` + the AgentSpec + score), HTML, SARIF (ruleId = A-code). `--fail-on`
 sets the CI gate.
 
 ---
 
-## 8. AI enrichment (optional; reuse `bulwark_core.ai`)
+## 8. AI enrichment (optional; reuse `hornwork_core.ai`)
 
 Off by default; `enabled AND --ai`; capped by `max_findings_to_enrich`; local Ollama default. Uses:
 1. **System-prompt analysis (A4):** judge whether the prompt is over-permissive or injectable; strict
@@ -293,11 +293,11 @@ PRs.
 - ✅ **v0.2** — least-privilege recommendation, SARIF/HTML, `--fail-on` CI gate.
 - ✅ **v0.3** — framework importers (OpenAI Assistants, LangChain/LangGraph, CrewAI), the Bartizan
   bridge / `--scan-parts`, A9 promoted from advisory to concrete part-level findings.
-- ✅ **v0.4** — optional AI enrichment (`bulwark_core.ai`).
+- ✅ **v0.4** — optional AI enrichment (`hornwork_core.ai`).
 - ✅ **v0.5** — policy profiles (`strict` / `balanced` / `permissive`), camelCase lexicon fix.
 - ✅ **suite v0.3** — **MCP server catalog** (`keepward/catalog.py`): capabilities of well-known
   servers inferred from the launch line, so toxic flows (A2) and missing gates (A3) surface from a
-  `.mcp.json` alone; the MCP importer reads **every client dialect** via `bulwark_core.clients`
+  `.mcp.json` alone; the MCP importer reads **every client dialect** via `hornwork_core.clients`
   (VS Code JSONC, Zed, Codex TOML, `~/.claude.json`); `AgentSpec.origin` (`agent` | `mcp_client`)
   skips A4/A10 — which a user cannot act on in a client app — for client configs.
 - ⏭️ **next** — org policy files, more framework importers (OpenAI Agents SDK, Claude Agent SDK,

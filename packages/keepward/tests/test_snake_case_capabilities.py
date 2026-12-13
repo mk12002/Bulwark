@@ -7,7 +7,7 @@ sees a clean-looking result rather than an error.
 
 from __future__ import annotations
 
-from bulwark_core.severity import Severity
+from hornwork_core.severity import Severity
 
 from keepward.rules import RuleEngine, load_rules
 from keepward.scanner import KeepwardScanner

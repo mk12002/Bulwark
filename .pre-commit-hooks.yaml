@@ -1,25 +1,25 @@
-# Bulwark pre-commit hooks. In a consuming repo, add to .pre-commit-config.yaml:
+# Hornwork pre-commit hooks. In a consuming repo, add to .pre-commit-config.yaml:
 #
 #   repos:
-#     - repo: https://github.com/mk12002/Bulwark
-#       rev: v0.3.0
+#     - repo: https://github.com/mk12002/Hornwork
+#       rev: v0.4.0
 #       hooks:
 #         - id: bartizan-scan-context        # skills, CLAUDE.md/AGENTS.md, hooks, MCP configs
-#         - id: bartizan-lock-verify         # fail on drift from a committed bulwark.lock
+#         - id: bartizan-lock-verify         # fail on drift from a committed hornwork.lock
 #         - id: bartizan-scan-model
 #           args: ["--fail-on", "high"]
 #         - id: bartizan-scan-toolspec
 #         - id: keepward-audit
 #
 # pre-commit installs the repository root, a meta-package that depends on
-# bulwarkai. Every hook goes through `bulwark hook`, which accepts any number of
+# hornwork. Every hook goes through `hornwork hook`, which accepts any number of
 # files: the plain `bartizan scan` / `keepward audit` commands take exactly one target,
 # so a commit touching two files would otherwise fail the hook with a usage error.
 
 - id: bartizan-scan-context
   name: Bartizan agent-context scan
   description: Scan skills, CLAUDE.md/AGENTS.md, agent settings (hooks), and MCP configs.
-  entry: bulwark hook context
+  entry: hornwork hook context
   language: python
   pass_filenames: false
   always_run: false
@@ -38,7 +38,7 @@
 - id: bartizan-scan-model
   name: Bartizan model scan
   description: Scan changed ML model artifacts for supply-chain risks.
-  entry: bulwark hook model
+  entry: hornwork hook model
   language: python
   files: '\.(bin|pt|pth|ckpt|pkl|safetensors|gguf|onnx|h5|keras|npy|npz|joblib)$'
   pass_filenames: true
@@ -47,7 +47,7 @@
 - id: bartizan-scan-toolspec
   name: Bartizan tool-spec scan
   description: Scan changed agent tool-definition files for poisoning/permission risks.
-  entry: bulwark hook toolspec
+  entry: hornwork hook toolspec
   language: python
   files: 'tools?\.(json|ya?ml)$'
   pass_filenames: true
@@ -56,7 +56,7 @@
 - id: keepward-audit
   name: Keepward agent audit
   description: Audit changed agent configs for excessive agency (least-privilege).
-  entry: bulwark hook agent
+  entry: hornwork hook agent
   language: python
   files: '((agent|assistant|crew)[^/]*\.(ya?ml|json)|\.mcp\.json)$'
   pass_filenames: true

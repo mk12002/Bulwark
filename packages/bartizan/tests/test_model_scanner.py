@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from bulwark_core.severity import Severity
+from hornwork_core.severity import Severity
 
 from bartizan.rules import RuleEngine, load_rules
 from bartizan.scanners.model import ModelScanner

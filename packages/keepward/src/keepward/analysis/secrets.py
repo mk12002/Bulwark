@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from keepward.spec.model import AgentSpec
 

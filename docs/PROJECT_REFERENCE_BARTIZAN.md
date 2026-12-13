@@ -268,7 +268,7 @@ loudly at load time (surfaced by `bartizan rules lint`).
 - **loader.py** — resolve `hf:org/name` or `hf:org/name@revision` via `huggingface_hub`. A bare repo
   id resolves against a *mutable* git branch, so the publisher can force-push and change the weights
   under you; `@revision` pins an immutable commit and makes the scan reproducible and attributable to
-  specific bytes. Directory walks go through `bulwark_core.limits.walk_files`, which resolves each
+  specific bytes. Directory walks go through `hornwork_core.limits.walk_files`, which resolves each
   entry and requires it to stay under the scan root (a symlink to `/` must not turn a scan into a
   filesystem traversal) and stops at `max_files`. Downloads fetch only the files needed:
   `*.json`, `*.bin`/`*.pt`/`*.ckpt`/`*.pkl`/`*.safetensors`, `*.gguf`, `*.pb`, `*.msgpack`, `*.pmml`,
@@ -402,8 +402,8 @@ base_url = "http://localhost:11434" # for ollama / openai_compat
 max_findings_to_enrich = 25         # cap ALL provider calls → cap cost
 ```
 
-Configuration layers **environment over TOML file over defaults** via `BulwarkSettings` in
-`bulwark_core.config`. Env wins deliberately: it is the operator's channel, while a committed config
+Configuration layers **environment over TOML file over defaults** via `HornworkSettings` in
+`hornwork_core.config`. Env wins deliberately: it is the operator's channel, while a committed config
 file may be controlled by the repository being scanned and must never weaken a pipeline. `AIConfig`
 has no `api_key` field at all, so a key has nowhere to live on disk.
 

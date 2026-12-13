@@ -10,8 +10,8 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from bulwark_core.limits import DEFAULT_LIMITS
-from bulwark_core.signals import SignalBundle
+from hornwork_core.limits import DEFAULT_LIMITS
+from hornwork_core.signals import SignalBundle
 
 from bartizan.rules import RuleEngine, load_rules
 from bartizan.scanners.model import ModelScanner, pickle_scan, serialized

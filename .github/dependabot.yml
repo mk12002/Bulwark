@@ -11,11 +11,11 @@ version: 2
 updates:
   - package-ecosystem: "pip"
     directories:
-      - "/packages/bulwark-core"
+      - "/packages/hornwork-core"
       - "/packages/bartizan"
       - "/packages/keepward"
       - "/packages/muniment"
-      - "/packages/bulwarkai"
+      - "/packages/hornwork"
     schedule:
       interval: "weekly"
       day: "monday"

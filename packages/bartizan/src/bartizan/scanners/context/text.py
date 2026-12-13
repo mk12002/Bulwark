@@ -30,9 +30,9 @@ import base64
 import binascii
 import re
 
-from bulwark_core.limits import read_bounded
-from bulwark_core.signals import SignalBundle
-from bulwark_core.textnorm import canonical, has_mixed_script_word, is_invisible
+from hornwork_core.limits import read_bounded
+from hornwork_core.signals import SignalBundle
+from hornwork_core.textnorm import canonical, has_mixed_script_word, is_invisible
 
 from bartizan.scanners.context.inventory import ContextFile
 from bartizan.scanners.mcp.secrets import token_kind

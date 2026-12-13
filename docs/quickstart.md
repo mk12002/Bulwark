@@ -6,7 +6,7 @@ clone with no network.
 ## Audit your own machine
 
 ```bash
-bulwark scan
+hornwork scan
 ```
 
 Finds every AI agent client you have — Claude Code, Claude Desktop, Cursor, VS Code,
@@ -102,11 +102,11 @@ muniment scan ./project --format md        > governance.md
 ## The whole suite
 
 ```bash
-bulwark scan ./project
+hornwork scan ./project
 ```
 
 Sugar for `muniment scan --scan-risk --govern` — the one command to try on a project
-(and `bulwark scan` with no argument for your machine).
+(and `hornwork scan` with no argument for your machine).
 
 ## Gate a build
 
@@ -128,4 +128,4 @@ bartizan rules show M1-pickle-shell-exec
 - [Python API](reference/api.md) — everything above is available as a library
 - [CI integration](guides/ci.md)
 - [Scanning skills & agent context](guides/context.md)
-- [`examples/`](https://github.com/mk12002/Bulwark/tree/main/examples) — runnable scripts
+- [`examples/`](https://github.com/mk12002/Hornwork/tree/main/examples) — runnable scripts

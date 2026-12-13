@@ -1,11 +1,11 @@
-# Bulwark — Usage Guide
+# Hornwork — Usage Guide
 
 *The security stack for agentic AI: Bartizan scans the parts, Keepward audits the assembly, Muniment
 records it all.* This is the practical, end-to-end guide — install, every command, output formats,
 CI, configuration, and how the pieces compose.
 
 - New here? Read this top to bottom.
-- Want the design rationale? See [`BULWARK.md`](../BULWARK.md) and `docs/PROJECT_REFERENCE_*.md`.
+- Want the design rationale? See [`HORNWORK.md`](../HORNWORK.md) and `docs/PROJECT_REFERENCE_*.md`.
 - Want proof it works? See [`EMPIRICAL_VALIDATION.md`](EMPIRICAL_VALIDATION.md).
 
 ---
@@ -15,10 +15,10 @@ CI, configuration, and how the pieces compose.
 Requires **Python 3.11+**.
 
 ```bash
-pip install bulwarkai          # everything: the `bulwark` front door + all three tools
+pip install hornwork          # everything: the `hornwork` front door + all three tools
 ```
 
-That gives you four CLIs: **`bulwark`**, **`bartizan`**, **`keepward`**, **`muniment`**. Or install a
+That gives you four CLIs: **`hornwork`**, **`bartizan`**, **`keepward`**, **`muniment`**. Or install a
 single tool with its one-word name:
 
 ```bash
@@ -28,13 +28,13 @@ pip install muniment           # the system: AI-BOM + governance ("muniment[risk
 ```
 
 Extras: `bartizan[model]` (Hugging Face Hub fetch), `bartizan[mcp]` (live MCP scanning),
-`bartizan[ai]`, `muniment[osv]` (live vulnerability lookups). `bulwarkai` includes the model, MCP, and
+`bartizan[ai]`, `muniment[osv]` (live vulnerability lookups). `hornwork` includes the model, MCP, and
 risk extras already.
 
 From a checkout (all five packages, editable, with dev tools):
 
 ```bash
-git clone https://github.com/mk12002/Bulwark && cd Bulwark
+git clone https://github.com/mk12002/Hornwork && cd Hornwork
 python -m venv .venv && . .venv/Scripts/activate      # Windows; use .venv/bin/activate on macOS/Linux
 pip install -r requirements.txt
 ```
@@ -42,9 +42,13 @@ pip install -r requirements.txt
 Verify:
 
 ```bash
-bulwark version        # bulwark 0.3.0 (bartizan 0.3.0, keepward 0.3.0, muniment 0.3.0)
+hornwork version        # hornwork 0.4.0 (bartizan 0.4.0, keepward 0.4.0, muniment 0.4.0)
 ```
 
+> **Renamed in 0.4.0.** The suite was called Bulwark: `pip install hornwork` replaces `bulwarkai`, the
+> `hornwork` command replaces `bulwark`, `hornwork-core` replaces `bulwark-core`, and `bartizan lock` writes
+> `hornwork.lock` (an existing `bulwark.lock` is still read). See the CHANGELOG for why.
+>
 > **Renamed in 0.3.0.** The tools were called Airlock, Warden, and Manifest. Those names belong to
 > existing security vendors (Airlock Digital, Warden AI, Manifest Cyber) and to unrelated packages on
 > PyPI, so they were replaced with names that are unused in the market and free on PyPI. Environment
@@ -56,15 +60,15 @@ bulwark version        # bulwark 0.3.0 (bartizan 0.3.0, keepward 0.3.0, muniment
 ## 2. The 60-second tour
 
 ```bash
-bulwark scan                    # audit every AI agent client on THIS machine (Claude Code/Desktop,
+hornwork scan                    # audit every AI agent client on THIS machine (Claude Code/Desktop,
                                 #   Cursor, VS Code, Windsurf, Gemini CLI, Codex, Zed, Cline, Continue)
-bulwark scan ./my-ai-project    # the whole suite on a project: inventory + risk + governance
+hornwork scan ./my-ai-project    # the whole suite on a project: inventory + risk + governance
 
-bulwark context .               # are the skills / CLAUDE.md / hooks / MCP configs safe?
-bulwark model hf:org/name       # is this model safe?
-bulwark audit .mcp.json         # does this agent have too much power?
-bulwark bom ./project           # what is my system made of, and is it governable?
-bulwark lock --verify           # has anything I reviewed silently changed?
+hornwork context .               # are the skills / CLAUDE.md / hooks / MCP configs safe?
+hornwork model hf:org/name       # is this model safe?
+hornwork audit .mcp.json         # does this agent have too much power?
+hornwork bom ./project           # what is my system made of, and is it governable?
+hornwork lock --verify           # has anything I reviewed silently changed?
 ```
 
 Every tool is **deterministic-first** (fully useful with zero AI), **defensive-only** (it detects and
@@ -73,35 +77,35 @@ SARIF).
 
 ---
 
-## 3. `bulwark` — the front door
+## 3. `hornwork` — the front door
 
 Short verbs for everyday tasks — each is the tool's own command, so every flag is identical:
 
-| `bulwark …` | is the same as |
+| `hornwork …` | is the same as |
 | --- | --- |
-| `bulwark context [PATH]` | `bartizan scan context [PATH]` |
-| `bulwark model TARGET` | `bartizan scan model TARGET` |
-| `bulwark mcp TARGET` | `bartizan scan mcp TARGET` |
-| `bulwark tools FILE` | `bartizan scan toolspec FILE` |
-| `bulwark lock [--verify]` | `bartizan lock [--verify]` |
-| `bulwark audit FILE` | `keepward audit FILE` |
-| `bulwark bom PROJECT` | `muniment scan PROJECT` |
-| `bulwark scan [PROJECT]` | the machine audit, or `muniment scan --scan-risk --govern` |
-| `bulwark hook KIND FILES…` | the pre-commit entry point (any number of files) |
+| `hornwork context [PATH]` | `bartizan scan context [PATH]` |
+| `hornwork model TARGET` | `bartizan scan model TARGET` |
+| `hornwork mcp TARGET` | `bartizan scan mcp TARGET` |
+| `hornwork tools FILE` | `bartizan scan toolspec FILE` |
+| `hornwork lock [--verify]` | `bartizan lock [--verify]` |
+| `hornwork audit FILE` | `keepward audit FILE` |
+| `hornwork bom PROJECT` | `muniment scan PROJECT` |
+| `hornwork scan [PROJECT]` | the machine audit, or `muniment scan --scan-risk --govern` |
+| `hornwork hook KIND FILES…` | the pre-commit entry point (any number of files) |
 
-The full tools are mounted too (`bulwark bartizan …`, `bulwark keepward …`, `bulwark muniment …`).
+The full tools are mounted too (`hornwork bartizan …`, `hornwork keepward …`, `hornwork muniment …`).
 
 ```bash
-bulwark scan                               # machine audit: every agent client on this computer
-bulwark scan ./project                     # full pipeline = muniment scan --scan-risk --govern
-bulwark scan ./project --format cyclonedx --fail-on high
-bulwark version
+hornwork scan                               # machine audit: every agent client on this computer
+hornwork scan ./project                     # full pipeline = muniment scan --scan-risk --govern
+hornwork scan ./project --format cyclonedx --fail-on high
+hornwork version
 ```
 
-`bulwark scan` options: `--format terminal|cyclonedx|spdx|json|html|sarif|md`, `--fail-on SEV`,
+`hornwork scan` options: `--format terminal|cyclonedx|spdx|json|html|sarif|md`, `--fail-on SEV`,
 `--offline`, `--ai`, `--quiet`.
 
-**`bulwark scan` with no project is the machine audit.** It finds every agent client's user-level
+**`hornwork scan` with no project is the machine audit.** It finds every agent client's user-level
 configuration and runs, statically:
 
 - **Bartizan's context scanner** over each MCP config, agent settings file (hooks, permission modes,
@@ -220,13 +224,13 @@ rule's `unless:` clause. A regression suite pins both sides (`tests/test_context
 ### 4.5 Lock the agent supply chain: `bartizan lock`
 
 ```bash
-bartizan lock                                 # write bulwark.lock for the current repository
-git add bulwark.lock                         # commit it with the project
+bartizan lock                                 # write hornwork.lock for the current repository
+git add hornwork.lock                         # commit it with the project
 bartizan lock --verify                        # in CI: fail if anything changed since it was locked
 bartizan lock --verify --format sarif         # …as code-scanning alerts
 ```
 
-`bulwark.lock` pins the SHA-256 of every skill file, context file, and agent settings file, plus the
+`hornwork.lock` pins the SHA-256 of every skill file, context file, and agent settings file, plus the
 **launch identity** of every MCP server (command, args, URL, transport, and the *names* of env vars and
 headers — never their values, so no secret enters the lockfile; rotating a token is not drift).
 Hashes are line-ending independent. `--verify` reports **P7** findings: `P7-lock-changed` (HIGH),
@@ -398,7 +402,7 @@ muniment scan ./project --scan-risk --fail-on critical
 Scan a repository's agent context and enforce its lockfile on every pull request:
 
 ```yaml
-- uses: ./packages/bartizan            # or mk12002/Bulwark/packages/bartizan@v0.3.0
+- uses: ./packages/bartizan            # or mk12002/Hornwork/packages/bartizan@v0.4.0
   with: { scan-type: context, target: ".", format: sarif, output: context.sarif, fail-on: high }
 - uses: github/codeql-action/upload-sarif@v3
   with: { sarif_file: context.sarif }
@@ -503,7 +507,7 @@ KEEPWARD_PROFILE=permissive keepward audit agent.yaml
 ## 9. How the suite composes
 
 ```
-bulwark scan ./project
+hornwork scan ./project
   └─ muniment scan --scan-risk --govern
        ├─ discovers models · datasets · MCP · prompts · tools · deps · notebooks · skills · context
        ├─ for each model / MCP component → runs BARTIZAN  → its M*/P* findings attach as B5
@@ -512,7 +516,7 @@ bulwark scan ./project
        │                                    context-file, MCP-server, or agent-config component
        └─ emits CycloneDX/SPDX AI-BOM + NIST AI RMF + EU AI Act + risk register
 
-bulwark scan                (no project: the machine audit)
+hornwork scan                (no project: the machine audit)
   ├─ finds every agent client's user-level config, skills, hooks, and context
   ├─ BARTIZAN context scanner over all of it (S1–S8, P4/P6/P7/P8)
   └─ KEEPWARD over each MCP config, using the server catalog to find toxic flows
@@ -540,7 +544,7 @@ catalog, and predicate reference.
 
 ## 11. Safety model
 
-Bulwark is a **defensive** project. It *detects and reports* risk; it never executes the artifacts it
+Hornwork is a **defensive** project. It *detects and reports* risk; it never executes the artifacts it
 scans — no `pickle.load`, no `torch.load`, no importing repo code, no invoking MCP tools; models are
 inspected via static opcode disassembly, configs via static parsing; MCP client configs, hooks, and
 skill scripts are *read*, never launched. Every test fixture that simulates a malicious artifact uses
@@ -561,9 +565,9 @@ A scanner that ingests hostile files must not become the attack, so the controls
 | **Output safety** | HTML autoescape is *forced* on (the `.j2` suffix would slip past `select_autoescape`), evidence is truncated, BOM output is ASCII-safe |
 | **Data handling** | API keys from env only; no ambient Hub credentials; offline by default; AI off by default and local-first when on |
 
-Two invariants are enforced by tests rather than by discipline: `bulwark-core` imports nothing from
+Two invariants are enforced by tests rather than by discipline: `hornwork-core` imports nothing from
 the tools, and core never calls an execution primitive. See
-`packages/bulwark-core/tests/test_architecture.py`.
+`packages/hornwork-core/tests/test_architecture.py`.
 
 Report a vulnerability — including a **scanner evasion**, which for a detection tool is a genuine
 vulnerability — via [`SECURITY.md`](../SECURITY.md).

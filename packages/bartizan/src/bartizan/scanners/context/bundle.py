@@ -25,8 +25,8 @@ import re
 from pathlib import Path
 
 import yaml
-from bulwark_core.limits import read_bounded
-from bulwark_core.signals import SignalBundle
+from hornwork_core.limits import read_bounded
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.context.inventory import ContextFile, ContextInventory
 

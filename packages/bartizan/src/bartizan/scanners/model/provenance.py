@@ -10,8 +10,8 @@ from __future__ import annotations
 import hashlib
 import re
 
-from bulwark_core.limits import DEFAULT_LIMITS
-from bulwark_core.signals import SignalBundle
+from hornwork_core.limits import DEFAULT_LIMITS
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.model.loader import ArtifactFile, ModelInventory
 

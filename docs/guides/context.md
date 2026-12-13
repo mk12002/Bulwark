@@ -13,7 +13,7 @@ imported, or launched.
 ## Quick start
 
 ```bash
-bulwark scan                         # every agent client on this machine
+hornwork scan                         # every agent client on this machine
 bartizan scan context .               # this repository
 bartizan scan context ~/Downloads/some-skill   # a skill, before you install it
 bartizan lock && bartizan lock --verify          # pin it; fail CI on drift
@@ -28,7 +28,7 @@ bartizan lock && bartizan lock --verify          # pin it; fail CI on drift
 | Agent settings | `.claude/settings.json` / `settings.local.json`, `.vscode/settings.json`, `.gemini/settings.json`, `.codex/config.toml`, plugin `hooks/hooks.json` | Hooks and helpers *execute*; permission modes remove the human check |
 | MCP client configs | `.mcp.json`, `.vscode/mcp.json`, `claude_desktop_config.json`, `~/.claude.json`, Cursor / Windsurf / Cline / Zed / Codex / Continue configs | Each entry is a program launched with your privileges |
 
-On the machine audit (`bulwark scan`, `bartizan scan local`) the same artifacts are found in
+On the machine audit (`hornwork scan`, `bartizan scan local`) the same artifacts are found in
 each client's **user-level** locations on macOS, Linux, and Windows. Plugin READMEs and
 documentation are deliberately *not* scanned — clients never load them.
 
@@ -82,11 +82,11 @@ way.
 ## Lock what you reviewed
 
 ```bash
-bartizan lock                 # writes bulwark.lock
+bartizan lock                 # writes hornwork.lock
 bartizan lock --verify        # P7-lock-changed (HIGH) / -added (MEDIUM) / -removed (LOW)
 ```
 
-`bulwark.lock` holds a SHA-256 for every skill file, context file, and agent setting, plus the
+`hornwork.lock` holds a SHA-256 for every skill file, context file, and agent setting, plus the
 launch identity of every MCP server: command, args, URL, transport, and the **names** of env
 vars and headers — never their values. Rotating a token is not drift; changing a package
 version is.
@@ -94,7 +94,7 @@ version is.
 ## In CI
 
 ```yaml
-- uses: mk12002/Bulwark/packages/bartizan@v0.3.0
+- uses: mk12002/Hornwork/packages/bartizan@v0.4.0
   with: { scan-type: context, target: ".", format: sarif, output: context.sarif }
 - uses: github/codeql-action/upload-sarif@v3
   with: { sarif_file: context.sarif }
@@ -106,7 +106,7 @@ and `bartizan-lock-verify`.
 
 ## In the AI-BOM
 
-`muniment scan --scan-risk` (and `bulwark scan <project>`) lists each skill as a `skill`
+`muniment scan --scan-risk` (and `hornwork scan <project>`) lists each skill as a `skill`
 component and each context file as a `prompt` component (`kind="agent-context"`), and attaches
 the context findings to the component that owns them — skill, context file, MCP server, or a
 synthesized `agent-config` component for a settings file.

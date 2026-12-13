@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.rules import RuleEngine
+from hornwork_core.rules import RuleEngine
 
 from muniment.bom.cyclonedx import to_cyclonedx
 from muniment.bom.model import AIBOM, Component, ComponentType
@@ -58,10 +58,10 @@ def test_agent_component_emits_agent_bom_properties() -> None:
     )
     cdx = to_cyclonedx(bom)
     props = {(p["name"], p["value"]) for c in cdx["components"] for p in c.get("properties", [])}
-    assert ("bulwark:agent:autonomy", "autonomous") in props
-    assert ("bulwark:agent:model", "gpt-4o") in props
-    assert ("bulwark:agent:tool", "t1") in props
-    assert ("bulwark:agent:tool-count", "2") in props
+    assert ("hornwork:agent:autonomy", "autonomous") in props
+    assert ("hornwork:agent:model", "gpt-4o") in props
+    assert ("hornwork:agent:tool", "t1") in props
+    assert ("hornwork:agent:tool-count", "2") in props
 
 
 def test_vex_lists_known_vulnerabilities(risky_project: Path) -> None:

@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.config import AIConfig, BulwarkSettings, load_settings_for
-from bulwark_core.severity import Severity
+from hornwork_core.config import AIConfig, HornworkSettings, load_settings_for
+from hornwork_core.severity import Severity
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
 
 __all__ = ["AIConfig", "MunimentSettings", "load_settings"]
 
 
-class MunimentSettings(BulwarkSettings):
+class MunimentSettings(HornworkSettings):
     """Top-level Muniment settings."""
 
     model_config = SettingsConfigDict(

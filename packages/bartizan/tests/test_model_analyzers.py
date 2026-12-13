@@ -6,7 +6,7 @@ import io
 import zipfile
 from pathlib import Path
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.model import archive, provenance
 from bartizan.scanners.model.loader import ArtifactFile, ModelInventory

@@ -19,9 +19,9 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from bulwark_core.clients import load_config
-from bulwark_core.signals import SignalBundle
-from bulwark_core.textnorm import canonical
+from hornwork_core.clients import load_config
+from hornwork_core.signals import SignalBundle
+from hornwork_core.textnorm import canonical
 
 from bartizan.scanners.context.inventory import ContextFile
 from bartizan.scanners.mcp.secrets import token_kind

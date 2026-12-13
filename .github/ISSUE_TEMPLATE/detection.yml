@@ -1,5 +1,5 @@
 name: 🎯 Missed attack or false positive
-description: Bulwark missed something malicious, or flagged something harmless.
+description: Hornwork missed something malicious, or flagged something harmless.
 labels: ["detection"]
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
         **Use only benign samples.** For a missed attack, describe the technique or share an inert
         version (e.g. a pickle that prints a marker, an instruction pointing at `example.invalid`).
         If you found a way to make a genuinely malicious artifact pass as clean, please report it
-        **privately** via a [security advisory](https://github.com/mk12002/Bulwark/security/advisories/new).
+        **privately** via a [security advisory](https://github.com/mk12002/Hornwork/security/advisories/new).
   - type: dropdown
     id: kind
     attributes:
@@ -25,7 +25,7 @@ body:
     id: command
     attributes:
       label: Command
-      placeholder: bulwark context . / bartizan scan model … / keepward audit …
+      placeholder: hornwork context . / bartizan scan model … / keepward audit …
     validations:
       required: true
   - type: textarea
@@ -39,9 +39,9 @@ body:
   - type: textarea
     id: output
     attributes:
-      label: What Bulwark reported (or didn't)
+      label: What Hornwork reported (or didn't)
       render: text
   - type: input
     id: version
     attributes:
-      label: Version (`bulwark version`)
+      label: Version (`hornwork version`)

@@ -55,7 +55,7 @@ def main(project: str = DEFAULT_PROJECT) -> int:
     cyclonedx = to_cyclonedx(bom)
     print(f"\nCycloneDX {cyclonedx['specVersion']}: {len(cyclonedx['components'])} components")
     # Write outside the checkout: an example must never leave artifacts in the repo.
-    out = Path(tempfile.gettempdir()) / "bulwark-example-bom.json"
+    out = Path(tempfile.gettempdir()) / "hornwork-example-bom.json"
     out.write_text(json.dumps(cyclonedx, indent=2), encoding="utf-8")
     print(f"wrote {out}")
     return 0

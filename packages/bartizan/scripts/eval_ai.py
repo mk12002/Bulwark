@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import sys
 
-from bulwark_core.ai.eval import DEFAULT_DATASET, evaluate
-from bulwark_core.ai.provider import AIError, build_provider
+from hornwork_core.ai.eval import DEFAULT_DATASET, evaluate
+from hornwork_core.ai.provider import AIError, build_provider
 
 from bartizan.config import load_settings
 

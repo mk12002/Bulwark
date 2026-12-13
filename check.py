@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""One-command quality gate for the whole Bulwark workspace.
+"""One-command quality gate for the whole Hornwork workspace.
 
 Runs ruff + mypy + pytest for every package, each from *its own directory* so the
 per-package pyproject config (notably mypy's import overrides) is picked up — running
@@ -19,10 +19,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PACKAGES = ["bulwark-core", "bartizan", "keepward", "muniment", "bulwarkai"]
+PACKAGES = ["hornwork-core", "bartizan", "keepward", "muniment", "hornwork"]
 # Import package (directory to type-check) differs from the distribution name.
 # Packages use a src/ layout, so the module lives at src/<import name>.
-IMPORT_DIR = {"bulwark-core": "bulwark_core"}
+IMPORT_DIR = {"hornwork-core": "hornwork_core"}
 
 
 def import_path(pkg: str) -> str:
@@ -61,7 +61,7 @@ def main() -> int:
             results.append(
                 (pkg, "mypy", run(f"mypy {pkg}", [py, "-m", "mypy", import_path(pkg)], pkg_dir))
             )
-        # bulwark-core has no dedicated test suite (exercised via the tools).
+        # hornwork-core has no dedicated test suite (exercised via the tools).
         if (pkg_dir / "tests").exists():
             results.append(
                 (pkg, "pytest", run(f"pytest {pkg}", [py, "-m", "pytest", "-q"], pkg_dir))

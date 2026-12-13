@@ -7,7 +7,7 @@ body:
     attributes:
       label: What kind of request?
       options:
-        - New detector / rule (a risk Bulwark should catch)
+        - New detector / rule (a risk Hornwork should catch)
         - New importer / format (a config or artifact type it should read)
         - New output / integration
         - Other enhancement
@@ -24,7 +24,7 @@ body:
     id: proposal
     attributes:
       label: Proposed behavior
-      description: What should Bulwark do? If it's a detector, what signal and what finding?
+      description: What should Hornwork do? If it's a detector, what signal and what finding?
     validations:
       required: true
   - type: checkboxes
@@ -32,7 +32,7 @@ body:
     attributes:
       label: Alignment
       options:
-        - label: This is detection/reporting oriented (Bulwark is defensive-only, never weaponized).
+        - label: This is detection/reporting oriented (Hornwork is defensive-only, never weaponized).
           required: true
         - label: It can be inspected statically (no executing/deserializing the target).
           required: false

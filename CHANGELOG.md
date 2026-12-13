@@ -1,10 +1,40 @@
 # Changelog
 
-All notable changes to Bulwark are documented here. The format is based on
+All notable changes to Hornwork are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.4.0] — 2026-12-13
+
+**The suite is now Hornwork.** A rename release: no analysis behaviour changed.
+
+### Changed — Bulwark → Hornwork
+
+While publishing 0.3.0, PyPI refused the suite package `bulwarkai` as *too similar* to an existing
+project, `bulwark-ai`. A full check of the PyPI index then found six AI-security projects
+already publishing under "bulwark-*" (`bulwark-ai`, `bulwark-agent-security`, `bulwark-mcp`,
+`bulwark-guard`, `bulwark-sdk`, `bulwark-scanner`). The umbrella therefore takes a name of its own:
+a *hornwork* is the fortification built out in front of the main wall, meeting an attack before
+it arrives, which is what the suite does for an agent's supply chain.
+
+| Before (0.3.0) | Now (0.4.0) |
+| --- | --- |
+| `pip install bulwarkai` (never reached PyPI) | `pip install hornwork` |
+| `bulwark` command | `hornwork` command (same verbs: `scan`, `context`, `model`, `mcp`, `tools`, `lock`, `audit`, `bom`, `hook`) |
+| `bulwark-core` library, `import bulwark_core` | `hornwork-core`, `import hornwork_core` |
+| `bulwarkai` import package | `hornwork` |
+| `bulwark.lock` | `hornwork.lock` (a committed `bulwark.lock` is still read) |
+| `github.com/mk12002/Bulwark` | `github.com/mk12002/Hornwork` (GitHub redirects the old URL) |
+| GitHub Action `mk12002/Bulwark/packages/bartizan@v0.3.0` | `mk12002/Hornwork/packages/bartizan@v0.4.0` |
+
+- **Bartizan, Keepward and Muniment keep their names**, commands, environment variables and
+  config files.
+- `bulwark-core`, `bartizan` and `keepward` 0.3.0 reached PyPI before the rename. They work, but
+  upgrade to 0.4.0, which depends on `hornwork-core`.
+- The packaging test now compares distribution names the way PyPI does (case, separators and
+  `o/0`, `l/i/1` lookalikes ignored), so a name PyPI would reject fails CI instead of the release.
 
 ## [0.3.0] — 2026-12-02
 

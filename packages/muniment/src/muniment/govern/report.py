@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from bulwark_core.findings import Finding
+from hornwork_core.findings import Finding
 
 from muniment.bom.model import AIBOM
 from muniment.govern.controls import EU_AI_ACT, RMF_FUNCTIONS, assess, assess_eu_ai_act

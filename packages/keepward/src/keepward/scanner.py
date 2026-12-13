@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.findings import Finding, Location, ScanResult, dedupe
-from bulwark_core.rules import RuleEngine
-from bulwark_core.scanner import Scanner
-from bulwark_core.severity import Severity
-from bulwark_core.signals import SignalBundle
+from hornwork_core.findings import Finding, Location, ScanResult, dedupe
+from hornwork_core.rules import RuleEngine
+from hornwork_core.scanner import Scanner
+from hornwork_core.severity import Severity
+from hornwork_core.signals import SignalBundle
 
 from keepward.analysis import agency_score, collect_signals
 from keepward.importers import ImportError_, import_agent

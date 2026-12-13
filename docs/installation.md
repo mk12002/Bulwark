@@ -18,13 +18,13 @@ inherit an SBOM generator.
 === "Everything"
 
     ```bash
-    pip install bulwarkai        # mounts all three behind one CLI
+    pip install hornwork        # mounts all three behind one CLI
     ```
 
 === "From source"
 
     ```bash
-    git clone https://github.com/mk12002/Bulwark && cd Bulwark
+    git clone https://github.com/mk12002/Hornwork && cd Hornwork
     python -m venv .venv && . .venv/Scripts/activate   # bin/activate on macOS/Linux
     pip install -r requirements.txt
     ```
@@ -58,13 +58,13 @@ WARNING  bartizan is not installed; skipping model risk (pip install 'muniment[r
 ## Verify
 
 ```bash
-bulwark version
+hornwork version
 bartizan rules stats     # 92 rules loaded (Bartizan); keepward 12, muniment 6
 ```
 
 ## What gets installed
 
-Four console scripts: `bulwark`, `bartizan`, `keepward`, `muniment`.
+Four console scripts: `hornwork`, `bartizan`, `keepward`, `muniment`.
 
 Rule packs ship **inside** the wheels, so detections work from a `pip install` with no
 extra data files to fetch.

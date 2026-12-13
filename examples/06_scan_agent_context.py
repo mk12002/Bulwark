@@ -5,7 +5,7 @@
 
 With no argument it builds the repository's inert context fixtures into a temporary
 directory (a poisoned AGENTS.md is never committed — coding agents working on this
-repository would read it) and scans the poisoned tree. Then it writes a bulwark.lock
+repository would read it) and scans the poisoned tree. Then it writes a hornwork.lock
 for the clean tree, changes one skill file, and shows the drift being reported.
 
 Nothing is executed: MCP configs, hooks, and skill scripts are parsed as data.
@@ -45,7 +45,7 @@ def scan(engine: RuleEngine, repo: Path) -> None:
 
 
 def lock_and_drift(engine: RuleEngine, repo: Path) -> None:
-    lock_path = repo / "bulwark.lock"
+    lock_path = repo / "hornwork.lock"
     entries = lockfile.compute_entries(build_inventory(repo))
     lock_path.write_text(lockfile.render(entries), encoding="utf-8")
     print(f"locked {len(entries)} artifact(s) in {lock_path.name}")

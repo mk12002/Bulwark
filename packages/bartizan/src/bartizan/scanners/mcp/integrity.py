@@ -14,7 +14,7 @@ import json
 import os
 from pathlib import Path
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.mcp.client import MCPInventory, ToolDef
 

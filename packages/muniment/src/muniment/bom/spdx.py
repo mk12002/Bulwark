@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 
-from bulwark_core import __version__ as _core_version
+from hornwork_core import __version__ as _core_version
 
 from muniment.bom.model import AIBOM, Component
 
@@ -63,7 +63,8 @@ def _package(component: Component) -> dict:
         pkg["originator"] = f"Organization: {component.provenance.author}"
     if component.provenance.hash:
         pkg["checksums"] = [{"algorithm": "SHA256", "checksumValue": component.provenance.hash}]
-    pkg["comment"] = f"bulwark-type={component.type.value}; findings={','.join(component.findings)}"
+    findings = ",".join(component.findings)
+    pkg["comment"] = f"hornwork-type={component.type.value}; findings={findings}"
     return pkg
 
 
@@ -76,10 +77,10 @@ def to_spdx(bom: AIBOM) -> dict:
         "dataLicense": "CC0-1.0",
         "SPDXID": "SPDXRef-DOCUMENT",
         "name": bom.project,
-        "documentNamespace": f"https://bulwarkai.local/spdx/{bom.project}-{ns_hash}",
+        "documentNamespace": f"https://hornwork.local/spdx/{bom.project}-{ns_hash}",
         "creationInfo": {
             "created": bom.generated_at.isoformat(),
-            "creators": [f"Tool: Muniment-{_core_version}", "Organization: Bulwark"],
+            "creators": [f"Tool: Muniment-{_core_version}", "Organization: Hornwork"],
         },
         "packages": [_package(c) for c in bom.components],
         "relationships": [

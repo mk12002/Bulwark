@@ -5,10 +5,10 @@ from __future__ import annotations
 import json
 
 import pytest
-from bulwark_core.ai.enrich import enrich, run_enrichment
-from bulwark_core.ai.provider import AIError, AIProvider, build_provider
-from bulwark_core.findings import Finding, Location, ScanResult
-from bulwark_core.severity import Severity
+from hornwork_core.ai.enrich import enrich, run_enrichment
+from hornwork_core.ai.provider import AIError, AIProvider, build_provider
+from hornwork_core.findings import Finding, Location, ScanResult
+from hornwork_core.severity import Severity
 
 from bartizan.config import AIConfig
 

@@ -1,8 +1,8 @@
-site_name: Bulwark
+site_name: Hornwork
 site_description: The security stack for agentic AI — scan the parts, the assembly, and the whole system.
-site_url: https://mk12002.github.io/Bulwark/
-repo_url: https://github.com/mk12002/Bulwark
-repo_name: mk12002/Bulwark
+site_url: https://mk12002.github.io/Hornwork/
+repo_url: https://github.com/mk12002/Hornwork
+repo_name: mk12002/Hornwork
 edit_uri: edit/main/docs/
 copyright: Apache-2.0
 
@@ -66,7 +66,7 @@ plugins:
   - search
 
 # Several pages are canonical GitHub documents included via pymdownx.snippets
-# (BULWARK.md, SECURITY.md, USAGE.md…). Their relative links are correct *on GitHub*
+# (HORNWORK.md, SECURITY.md, USAGE.md…). Their relative links are correct *on GitHub*
 # and cannot resolve inside the site tree, so unrecognized links are downgraded to
 # info. Everything that indicates a genuinely broken site — a nav entry pointing at a
 # missing file, an absolute link, a page absent from the nav — stays an error, so
@@ -115,4 +115,4 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/mk12002/Bulwark
+      link: https://github.com/mk12002/Hornwork

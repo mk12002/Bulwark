@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.findings import Finding, Location
-from bulwark_core.severity import Severity
+from hornwork_core.findings import Finding, Location
+from hornwork_core.severity import Severity
 
 from keepward.bridge import scan_wired_parts
 from keepward.importers import import_agent
@@ -52,7 +52,7 @@ def test_crewai_import() -> None:
 
 def test_framework_specs_flag_toxic_combination() -> None:
     """CrewAI fixture (read secrets + post webhook) should trip A2/A5 when audited."""
-    from bulwark_core.rules import RuleEngine
+    from hornwork_core.rules import RuleEngine
 
     from keepward.rules import load_rules
     from keepward.scanner import KeepwardScanner
@@ -104,7 +104,7 @@ def test_scan_wired_parts_degrades_on_error() -> None:
 
 
 def test_scan_parts_flag_via_scanner() -> None:
-    from bulwark_core.rules import RuleEngine
+    from hornwork_core.rules import RuleEngine
 
     from keepward.rules import load_rules
     from keepward.scanner import KeepwardScanner

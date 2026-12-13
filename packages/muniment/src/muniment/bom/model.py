@@ -1,6 +1,6 @@
 """AIBOM IR — the inventory Muniment builds and maps to CycloneDX.
 
-Findings/severity/report/AI come from ``bulwark_core``; this is the only
+Findings/severity/report/AI come from ``hornwork_core``; this is the only
 Muniment-specific data model. Components reference findings by id.
 """
 
@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Literal
 
-from bulwark_core import __version__ as _core_version
+from hornwork_core import __version__ as _core_version
 from pydantic import BaseModel, Field
 
 
@@ -65,7 +65,7 @@ class AIBOM(BaseModel):
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     components: list[Component] = Field(default_factory=list)
     relationships: list[Relationship] = Field(default_factory=list)
-    bulwark_version: str = _core_version
+    hornwork_version: str = _core_version
 
     def by_type(self, ctype: ComponentType) -> list[Component]:
         return [c for c in self.components if c.type == ctype]

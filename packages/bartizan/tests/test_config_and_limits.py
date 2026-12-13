@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from bulwark_core.severity import Severity
+from hornwork_core.severity import Severity
 
 from bartizan.config import load_settings
 from bartizan.scanners.model.loader import resolve
@@ -63,7 +63,7 @@ def test_defaults_hold_with_no_file_and_no_env(monkeypatch: pytest.MonkeyPatch) 
 
 def test_ai_config_has_no_api_key_field() -> None:
     """A key must have nowhere to live on disk; env (BARTIZAN_AI_API_KEY) is the only channel."""
-    from bulwark_core.config import AIConfig
+    from hornwork_core.config import AIConfig
 
     assert "api_key" not in AIConfig.model_fields
 

@@ -6,7 +6,7 @@ presence of ``REDUCE``/``NEWOBJ`` construction opcodes, and collect embedded
 strings. Handles raw pickle files (streamed, never fully loaded) and zip-wrapped
 archives (PyTorch ``.pt``/``.bin``/``.ckpt`` are zips containing ``data.pkl``).
 
-Hardening: opcode counts and member sizes are capped (see :mod:`bulwark_core.limits`)
+Hardening: opcode counts and member sizes are capped (see :mod:`hornwork_core.limits`)
 so a hostile stream cannot hang or OOM the scanner. Base64-encoded nested pickles
 are decoded one level deep to catch staged payloads.
 """
@@ -22,8 +22,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import BinaryIO
 
-from bulwark_core.limits import DEFAULT_LIMITS, Limits, read_bounded
-from bulwark_core.signals import SignalBundle
+from hornwork_core.limits import DEFAULT_LIMITS, Limits, read_bounded
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.model.loader import ArtifactFile
 

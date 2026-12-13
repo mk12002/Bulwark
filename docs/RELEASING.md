@@ -1,18 +1,18 @@
-# Releasing Bulwark
+# Releasing Hornwork
 
-Bulwark is a monorepo of five PyPI packages that release together from one git tag:
+Hornwork is a monorepo of five PyPI packages that release together from one git tag:
 
 | Order | PyPI name | Directory | Installs command |
 |---|---|---|---|
-| 1 | `bulwark-core` | `packages/bulwark-core` | — (shared library) |
+| 1 | `hornwork-core` | `packages/hornwork-core` | — (shared library) |
 | 2 | `bartizan` | `packages/bartizan` | `bartizan` |
 | 2 | `keepward` | `packages/keepward` | `keepward` |
 | 2 | `muniment` | `packages/muniment` | `muniment` |
-| 2 | `bulwarkai` | `packages/bulwarkai` | `bulwark` (pulls in all of the above) |
+| 2 | `hornwork` | `packages/hornwork` | `hornwork` (pulls in all of the above) |
 
 Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`. It checks that the tag matches
 every package version, builds a wheel and sdist for each package, runs `twine check`, and
-publishes `bulwark-core` **first**. The other four publish only after it succeeds. Publishing
+publishes `hornwork-core` **first**. The other four publish only after it succeeds. Publishing
 uses **Trusted Publishing (OIDC)**, so no API token is stored anywhere. Artifacts are signed with
 Sigstore after upload, and PyPI attaches its own attestations.
 
@@ -26,16 +26,16 @@ Sigstore after upload, and PyPI attaches its own attestations.
 
 ### A2. Register a pending publisher for each of the 5 names
 PyPI → your account → **Publishing** → *Add a new pending publisher* → **GitHub**. Repeat five
-times, once per PyPI project name: `bulwark-core`, `bartizan`, `keepward`, `muniment`,
-`bulwarkai`.
+times, once per PyPI project name: `hornwork-core`, `bartizan`, `keepward`, `muniment`,
+`hornwork`.
 
 | Field | Value |
 |---|---|
 | PyPI Project Name | (one of the five names) |
 | Owner | `mk12002` |
-| Repository name | `Bulwark` |
+| Repository name | `Hornwork` |
 | Workflow name | `release.yml` |
-| Environment name | `pypi-` + the project name, e.g. `pypi-bulwark-core`, `pypi-bartizan` |
+| Environment name | `pypi-` + the project name, e.g. `pypi-hornwork-core`, `pypi-bartizan` |
 
 > Each package gets its **own** environment name. PyPI allows only one pending publisher per
 > repo + workflow + environment, so reusing `pypi` for all five fails with *"A pending trusted
@@ -43,7 +43,7 @@ times, once per PyPI project name: `bulwark-core`, `bartizan`, `keepward`, `muni
 > name"*. `release.yml` uses `pypi-<package>` for each publish job to match.
 
 > **PyPI allows at most 3 pending publishers per account.** For the very first release, register
-> `bulwark-core`, `bartizan` and `keepward`, push the tag, and let `muniment` / `bulwarkai` fail
+> `hornwork-core`, `bartizan` and `keepward`, push the tag, and let `muniment` / `hornwork` fail
 > at the publish step. Once the first three are uploaded their slots free up: register the last
 > two, then click **Re-run failed jobs** on the same Release run. Later releases need none of
 > this, because every project then has an active publisher.
@@ -52,8 +52,8 @@ times, once per PyPI project name: `bulwark-core`, `bartizan`, `keepward`, `muni
 > first successful upload, so do the first release soon after this step.
 
 ### A3. GitHub environments
-Repository → **Settings → Environments → New environment**, five times: `pypi-bulwark-core`,
-`pypi-bartizan`, `pypi-keepward`, `pypi-muniment`, `pypi-bulwarkai`. (GitHub would create them
+Repository → **Settings → Environments → New environment**, five times: `pypi-hornwork-core`,
+`pypi-bartizan`, `pypi-keepward`, `pypi-muniment`, `pypi-hornwork`. (GitHub would create them
 automatically on the first run, but without protection.) For each, under **Deployment branches
 and tags** allow only tags matching `v*`, and optionally add yourself under **Required
 reviewers** so every release waits for your *Approve*.
@@ -69,7 +69,7 @@ deleting it).
    ```bash
    python -m pip install --upgrade build "twine==7.0.0"
    rm -rf dist
-   for p in bulwark-core bartizan keepward muniment bulwarkai; do
+   for p in hornwork-core bartizan keepward muniment hornwork; do
      python -m build packages/$p --outdir dist
    done
    twine check dist/*
@@ -79,8 +79,8 @@ deleting it).
    ```bash
    python -m venv /tmp/rehearse && . /tmp/rehearse/bin/activate   # Scripts\activate on Windows
    pip install --index-url https://test.pypi.org/simple/ \
-               --extra-index-url https://pypi.org/simple/ bulwarkai==X.Y.Z
-   bulwark version && bulwark scan
+               --extra-index-url https://pypi.org/simple/ hornwork==X.Y.Z
+   hornwork version && hornwork scan
    ```
 4. Open each project page on test.pypi.org and check that the README renders, with images.
 
@@ -89,7 +89,7 @@ deleting it).
 ## B. Every release
 
 ### B1. Prepare the version
-Versions move in lockstep. `packages/bulwarkai/tests/test_versions.py` fails if any of these
+Versions move in lockstep. `packages/hornwork/tests/test_versions.py` fails if any of these
 disagree:
 
 - `version = "X.Y.Z"` in all five `packages/*/pyproject.toml`
@@ -114,27 +114,27 @@ Wait for the **CI** workflow on `main` to go green before tagging.
 
 ### B4. Tag; this triggers the release
 ```bash
-git tag -a vX.Y.Z -m "Bulwark vX.Y.Z"
+git tag -a vX.Y.Z -m "Hornwork vX.Y.Z"
 git push origin vX.Y.Z
 ```
 Watch **Actions → Release**. Expected order: `core` (version check → build → publish
-`bulwark-core` → sign), then the four `tools` jobs in parallel, plus `self-bom`. If you
+`hornwork-core` → sign), then the four `tools` jobs in parallel, plus `self-bom`. If you
 configured required reviewers, approve the `pypi-*` environments when prompted.
 
 ### B5. Verify the release
 ```bash
 python -m venv /tmp/verify && . /tmp/verify/bin/activate
-pip install bulwarkai==X.Y.Z
-bulwark version        # bulwark X.Y.Z (bartizan X.Y.Z, keepward X.Y.Z, muniment X.Y.Z)
-bulwark scan
+pip install hornwork==X.Y.Z
+hornwork version        # hornwork X.Y.Z (bartizan X.Y.Z, keepward X.Y.Z, muniment X.Y.Z)
+hornwork scan
 ```
 Then check:
-- <https://pypi.org/project/bulwarkai/> and the other four project pages render properly.
+- <https://pypi.org/project/hornwork/> and the other four project pages render properly.
 - **GitHub Release:** *Releases → Draft a new release* → choose tag `vX.Y.Z` → paste the
-  CHANGELOG section. Attach the `bulwark-ai-bom` artifact (download it from the Release run's
+  CHANGELOG section. Attach the `hornwork-ai-bom` artifact (download it from the Release run's
   *Artifacts*) and the Sigstore bundles (`signing-artifacts-*`).
-- The GitHub Action reference `mk12002/Bulwark/packages/bartizan@vX.Y.Z` now resolves.
-- pre-commit `rev: vX.Y.Z` now works: the repo root depends on `bulwarkai==X.Y.Z`, so bump
+- The GitHub Action reference `mk12002/Hornwork/packages/bartizan@vX.Y.Z` now resolves.
+- pre-commit `rev: vX.Y.Z` now works: the repo root depends on `hornwork==X.Y.Z`, so bump
   `pyproject.toml` (root) to the same version in B1.
 
 ---
@@ -149,7 +149,7 @@ Then check:
 | `twine check` fails on metadata | Use the pinned `twine==7.0.0` or newer. Older twine rejects Metadata-Version 2.5, which current hatchling emits. |
 | `core` published, a tool failed | Re-run only the failed job (*Re-run failed jobs*). Don't re-tag. |
 | A bad release is out | **Yank** it on PyPI (project → *Manage* → *Releases* → *Yank*). Yanked versions stay installable only by exact pin. Then fix forward with a patch release. |
-| Name taken before the first upload | Pick another name, update `DISTRIBUTIONS` in `packages/bulwarkai/tests/test_versions.py`, and update the docs. |
+| Name taken before the first upload | Pick another name, update `DISTRIBUTIONS` in `packages/hornwork/tests/test_versions.py`, and update the docs. |
 
 ---
 

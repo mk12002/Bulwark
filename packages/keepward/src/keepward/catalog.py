@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from bulwark_core.clients import MCPServerEntry
+from hornwork_core.clients import MCPServerEntry
 
 from keepward.spec.model import Capability, Tool
 

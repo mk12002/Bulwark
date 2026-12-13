@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
-# Register Bartizan's M*/P* categories into the shared bulwark_core registry so
+# Register Bartizan's M*/P* categories into the shared hornwork_core registry so
 # rule-category validation and report lookups work for any `import bartizan`.
 from bartizan import taxonomy as _taxonomy  # noqa: F401
 

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from bulwark_core.findings import Finding, Location, ScanResult
-from bulwark_core.severity import Severity, parse_severity, worst_of
+from hornwork_core.findings import Finding, Location, ScanResult
+from hornwork_core.severity import Severity, parse_severity, worst_of
 
 
 def _finding(sev: Severity, cat: str = "M1", fid: str = "x") -> Finding:

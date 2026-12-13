@@ -3,15 +3,15 @@
 PyTorch/ckpt artifacts are zip archives. We enumerate members without extracting
 and flag absolute/traversal member names, unexpected executable/script types, and
 decompression bombs (huge declared uncompressed size or extreme compression
-ratio). Member counts and reads are bounded (see :mod:`bulwark_core.limits`).
+ratio). Member counts and reads are bounded (see :mod:`hornwork_core.limits`).
 """
 
 from __future__ import annotations
 
 import zipfile
 
-from bulwark_core.limits import DEFAULT_LIMITS, Limits
-from bulwark_core.signals import SignalBundle
+from hornwork_core.limits import DEFAULT_LIMITS, Limits
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.model.loader import ArtifactFile
 

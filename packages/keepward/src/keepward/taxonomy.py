@@ -1,6 +1,6 @@
 """Keepward's excessive-agency taxonomy (A1–A10).
 
-Registered into the shared ``bulwark_core`` registry at import so the rule loader
+Registered into the shared ``hornwork_core`` registry at import so the rule loader
 validates ``A*`` categories and reporters can look up titles/references.
 """
 
@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from bulwark_core.severity import Severity
-from bulwark_core.taxonomy import (
+from hornwork_core.severity import Severity
+from hornwork_core.taxonomy import (
     CategoryInfo,
     all_categories,
     categories_for,

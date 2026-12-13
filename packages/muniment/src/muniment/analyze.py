@@ -6,7 +6,7 @@ scanner with dynamic severity, not via these rules.
 
 from __future__ import annotations
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from muniment.bom.model import AIBOM, Component, ComponentType
 

@@ -1,6 +1,6 @@
 """The Bartizan risk taxonomy: model (M1–M7), MCP (P1–P9), and agent context (S1–S8).
 
-Bartizan's category codes are registered into the shared ``bulwark_core`` registry
+Bartizan's category codes are registered into the shared ``hornwork_core`` registry
 at import, so the rule loader can validate them and reporters can look up titles/
 references. Importing :mod:`bartizan` triggers this registration.
 """
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from bulwark_core.severity import Severity
-from bulwark_core.taxonomy import (
+from hornwork_core.severity import Severity
+from hornwork_core.taxonomy import (
     CategoryInfo,
     all_categories,
     categories_for,

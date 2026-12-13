@@ -94,5 +94,5 @@ bartizan -vv scan model ./m     # DEBUG — with file:line
 
 `-v` is a group-level option, so it precedes the subcommand (like `docker -D run`).
 Diagnostics always go to **stderr**, so `--format json > out.json` stays valid at any
-verbosity. As a library, Bulwark emits nothing until you call
-`bulwark_core.logging.configure()`.
+verbosity. As a library, Hornwork emits nothing until you call
+`hornwork_core.logging.configure()`.

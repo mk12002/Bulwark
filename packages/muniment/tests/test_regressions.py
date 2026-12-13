@@ -170,8 +170,8 @@ def test_agpl_is_distinguished_from_ordinary_copyleft() -> None:
 
 
 def test_a_single_low_finding_is_advisory_not_a_gap() -> None:
-    from bulwark_core.findings import Finding, Location
-    from bulwark_core.severity import Severity
+    from hornwork_core.findings import Finding, Location
+    from hornwork_core.severity import Severity
 
     low = Finding(
         id="B8-x",

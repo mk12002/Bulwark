@@ -1,6 +1,6 @@
 name: "Bartizan Scan"
 description: "Scan ML models, MCP servers, tool-specs, and agent skills/context for AI supply-chain risks (SARIF/CI)."
-author: "Bulwark contributors"
+author: "Hornwork contributors"
 branding:
   icon: "shield"
   color: "blue"
@@ -29,7 +29,7 @@ inputs:
     default: "high"
   version:
     description: >-
-      Optional pip version specifier for Bartizan (e.g. '==0.3.0'). When empty, the
+      Optional pip version specifier for Bartizan (e.g. '==0.4.0'). When empty, the
       action installs Bartizan from its own checked-out source.
     required: false
     default: ""
@@ -62,7 +62,7 @@ runs:
         if [ -n "$BARTIZAN_VERSION_SPEC" ]; then
           # Only a bare PEP 440 specifier is accepted — no extras, URLs, or options.
           if ! printf '%s' "$BARTIZAN_VERSION_SPEC" | grep -Eq '^(==|>=|<=|~=|!=|>|<)[0-9A-Za-z.*+!-]+$'; then
-            echo "::error::invalid 'version' input: expected a specifier like '==0.3.0'"
+            echo "::error::invalid 'version' input: expected a specifier like '==0.4.0'"
             exit 2
           fi
           # Pinned release from PyPI. (Before 0.3.0 this tool was "Airlock"; the bare
@@ -70,11 +70,11 @@ runs:
           pip install "bartizan${BARTIZAN_VERSION_SPEC}[model,mcp]"
         elif [ -f "$ACTION_PATH/pyproject.toml" ]; then
           # Running from a source checkout (this repo, or `owner/repo/packages/bartizan@ref`).
-          # Bartizan depends on bulwark-core, a sibling workspace package; install it from
+          # Bartizan depends on hornwork-core, a sibling workspace package; install it from
           # source first so pip does not try (and fail) to resolve it from an index.
-          CORE="$ACTION_PATH/../bulwark-core"
+          CORE="$ACTION_PATH/../hornwork-core"
           if [ -f "$CORE/pyproject.toml" ]; then
-            echo "installing bulwark-core from source: $CORE"
+            echo "installing hornwork-core from source: $CORE"
             pip install "$CORE"
           fi
           pip install "$ACTION_PATH[model,mcp]"

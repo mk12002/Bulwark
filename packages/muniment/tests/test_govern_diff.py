@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from bulwark_core.findings import Finding, Location
-from bulwark_core.severity import Severity
+from hornwork_core.findings import Finding, Location
+from hornwork_core.severity import Severity
 
 from muniment.bom.diff import diff_boms
 from muniment.bom.model import AIBOM, Component, ComponentType, License, Provenance

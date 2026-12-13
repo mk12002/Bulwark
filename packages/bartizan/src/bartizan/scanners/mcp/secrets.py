@@ -11,7 +11,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.mcp.client import MCPInventory, ToolDef
 

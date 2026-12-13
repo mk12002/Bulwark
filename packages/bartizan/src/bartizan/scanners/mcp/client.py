@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from bulwark_core.limits import DEFAULT_LIMITS
+from hornwork_core.limits import DEFAULT_LIMITS
 
 
 @dataclass

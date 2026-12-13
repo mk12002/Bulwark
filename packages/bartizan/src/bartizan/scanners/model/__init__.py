@@ -7,11 +7,11 @@ scanner never deserializes or imports the artifact.
 
 from __future__ import annotations
 
-from bulwark_core.findings import Finding, Location, ScanResult
-from bulwark_core.rules import RuleEngine
-from bulwark_core.scanner import Scanner
-from bulwark_core.severity import Severity
-from bulwark_core.signals import SignalBundle
+from hornwork_core.findings import Finding, Location, ScanResult
+from hornwork_core.rules import RuleEngine
+from hornwork_core.scanner import Scanner
+from hornwork_core.severity import Severity
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.model import (
     archive,

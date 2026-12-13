@@ -1,4 +1,4 @@
-# Bulwark
+# Hornwork
 
 **The security stack for agentic AI.** Three composable scanners that audit the whole
 AI agent supply chain — from individual components up to the governable whole.
@@ -62,23 +62,23 @@ flowchart LR
 pip install bartizan          # scan the parts
 pip install keepward           # scan the assembly
 pip install "muniment[risk]" # inventory the system, with risk folded in
-pip install bulwarkai            # all three behind one front door
+pip install hornwork            # all three behind one front door
 ```
 
 ## Sixty seconds
 
 ```bash
 # Audit every AI agent client on this machine (Claude Code, Cursor, VS Code, …)
-bulwark scan
+hornwork scan
 
 # The whole suite on a project
-bulwark scan ./my-ai-project
+hornwork scan ./my-ai-project
 
 # Or drive each layer directly
 bartizan scan model    hf:org/name@revision
 bartizan scan mcp      "python server.py"
 bartizan scan context  .                    # skills, CLAUDE.md, hooks, MCP configs
-bartizan lock --verify                      # fail on drift from bulwarkai.lock
+bartizan lock --verify                      # fail on drift from hornwork.lock
 keepward audit agent.yaml --recommend
 muniment scan ./project --scan-risk --govern
 ```

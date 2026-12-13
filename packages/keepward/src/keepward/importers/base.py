@@ -57,7 +57,7 @@ def _parse(path: Path) -> Any:
     except OSError as exc:
         raise ImportError_(f"cannot read {path}: {exc}") from exc
     if path.suffix.lower() in {".json", ".jsonc", ".toml"}:
-        from bulwark_core.clients import load_config
+        from hornwork_core.clients import load_config
 
         parsed = load_config(path)
         if isinstance(parsed, dict | list):

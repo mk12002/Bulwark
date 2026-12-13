@@ -8,13 +8,13 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from bulwark_core.ai.cache import CachingProvider
-from bulwark_core.ai.eval import DEFAULT_DATASET, evaluate
-from bulwark_core.findings import Finding, Location, ScanResult
-from bulwark_core.report.sarif import render_sarif
-from bulwark_core.rule_feed import update_rules
-from bulwark_core.severity import Severity
-from bulwark_core.study import CorpusItem, render_markdown, run_study
+from hornwork_core.ai.cache import CachingProvider
+from hornwork_core.ai.eval import DEFAULT_DATASET, evaluate
+from hornwork_core.findings import Finding, Location, ScanResult
+from hornwork_core.report.sarif import render_sarif
+from hornwork_core.rule_feed import update_rules
+from hornwork_core.severity import Severity
+from hornwork_core.study import CorpusItem, render_markdown, run_study
 
 from bartizan.rules import RuleLoadError, load_rules
 
@@ -99,7 +99,7 @@ def test_user_rules_merge_rejects_true_duplicates(
 def test_extract_zip_rejects_traversal() -> None:
     # A rules feed is untrusted input; a member resolving outside the temp dir (zip-slip
     # via ../ or an absolute path) must never be written.
-    from bulwark_core.rule_feed import _extract_zip
+    from hornwork_core.rule_feed import _extract_zip
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
@@ -115,8 +115,8 @@ def test_extract_zip_rejects_traversal() -> None:
 
 def test_extract_zip_caps_oversized_members() -> None:
     # A decompression-bomb member (declared size over the cap) is skipped, not written.
-    from bulwark_core.limits import Limits
-    from bulwark_core.rule_feed import _extract_zip
+    from hornwork_core.limits import Limits
+    from hornwork_core.rule_feed import _extract_zip
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
@@ -165,7 +165,7 @@ def test_run_study_aggregates() -> None:
     assert abs(report.prevalence - 2 / 3) < 1e-9
     assert report.by_category["M1"] == 2
     assert report.top_rules[0][1] == 2  # M1-x hit twice
-    assert "Bulwark corpus scan" in render_markdown(report)
+    assert "Hornwork corpus scan" in render_markdown(report)
 
 
 def test_run_study_records_errors() -> None:
@@ -277,7 +277,7 @@ def test_sarif_has_fingerprints_and_help() -> None:
     assert rule["properties"]["security-severity"] == "9.5"
     assert "security" in rule["properties"]["tags"]
     result = data["runs"][0]["results"][0]
-    assert result["partialFingerprints"]["bulwark/v1"]
+    assert result["partialFingerprints"]["hornwork/v1"]
     assert data["runs"][0]["properties"]["targetType"] == "model"
 
 

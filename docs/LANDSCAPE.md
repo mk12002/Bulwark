@@ -1,7 +1,7 @@
 # Competitive & Research Landscape
 
-Where Bulwark sits among existing tools, platforms, and academic work in AI supply-chain and agent
-security (first surveyed July 2026; **refreshed December 2026**). Organized by the layers Bulwark
+Where Hornwork sits among existing tools, platforms, and academic work in AI supply-chain and agent
+security (first surveyed July 2026; **refreshed December 2026**). Organized by the layers Hornwork
 covers — **parts** (Bartizan: models, MCP servers, and now agent context), **assembly** (Keepward),
 **system** (Muniment) — plus commercial platforms and research.
 
@@ -9,10 +9,10 @@ covers — **parts** (Bartizan: models, MCP servers, and now agent context), **a
 > (Snyk **agent-scan**, Cisco **mcp-scanner** + **skill-scanner**), model scanning broadened (Promptfoo
 > **ModelAudit**, 40+ formats), and AI-BOM tools multiplied (**agent-bom**, Trusera **ai-bom**,
 > **SkillBOM**, cdxgen). "One open tool across all layers" is no longer unique — agent-bom covers a
-> similar span. Bulwark's defensible position is narrower and sharper: **it fixes what it finds**
+> similar span. Hornwork's defensible position is narrower and sharper: **it fixes what it finds**
 > (Keepward's least-privilege rewrite), it is **deterministic, offline, and CI-native** with no required
 > LLM or cloud service, it treats **agent context (skills, CLAUDE.md, hooks) as a first-class target**
-> with measured precision, and it **pins the reviewed supply chain** (`bulwark.lock`).
+> with measured precision, and it **pins the reviewed supply chain** (`hornwork.lock`).
 
 ---
 
@@ -153,7 +153,7 @@ An emerging, standards-driven space with regulatory tailwind (NIST AI RMF, EU AI
 | **OWASP AIBOM Generator** | OWASP GenAI | Launched 2025; generates CycloneDX (SPDX-aligned) BOMs for **Hugging Face models**. |
 | **cdxgen** | OWASP/AppThreat | Broad SBOM/BOM generator; AI-BOM for prompt files, AI services, **MCP configs**, model metadata, with governance/agentic findings. |
 | **AIBoMGen** | research/CLI | Go CLI; scans repos for HF model usage, generates + validates + enriches + merges AI-BOMs with SBOMs. |
-| **agent-bom** | open source | CycloneDX + SPDX; MCP servers, instruction files, packages, containers, cloud AI; blast-radius mapping; self-hosted control plane. The closest overall analogue to Bulwark in late 2026. |
+| **agent-bom** | open source | CycloneDX + SPDX; MCP servers, instruction files, packages, containers, cloud AI; blast-radius mapping; self-hosted control plane. The closest overall analogue to Hornwork in late 2026. |
 | **ai-bom** | Trusera | CycloneDX 1.6 for agents, models, and APIs found in a codebase (regex-based). |
 | **SkillBOM** | GRCMANA | A CycloneDX profile + CLI for agent skills, with content hashing and drift detection. |
 
@@ -184,9 +184,9 @@ part-level and assembly-level scanners into one governable artifact.
 
 ---
 
-## 6. Summary — Bulwark's position
+## 6. Summary — Hornwork's position
 
-| Layer | Prior art | Bulwark's role |
+| Layer | Prior art | Hornwork's role |
 | --- | --- | --- |
 | Parts — models | Mature (picklescan, ModelScan, Guardian, Fickling) | Bartizan: open, broad formats, adversarial-tested vs the 2025 evasion CVEs |
 | Parts — MCP | Maturing (Snyk agent-scan, Cisco mcp-scanner) | Bartizan: static-first P1–P9 + static client-config analysis |
@@ -195,9 +195,9 @@ part-level and assembly-level scanners into one governable artifact.
 | System — AI-BOM | Emerging (OWASP AIBOM Gen, cdxgen) | Muniment: CycloneDX+SPDX **with integrated Bartizan/Keepward risk** + dual governance |
 | **Composition** | agent-bom now spans a similar range | **One engine, one taxonomy, parts→assembly→system — deterministic and offline** |
 
-**The honest framing (Dec 2026):** Bulwark does not out-scale Protect AI/HiddenLayer on model scanning
+**The honest framing (Dec 2026):** Hornwork does not out-scale Protect AI/HiddenLayer on model scanning
 or runtime defense, ModelAudit covers more model formats, Snyk and Cisco have larger MCP/skill rule
-corpora and LLM-judge engines, and agent-bom covers a comparable breadth. Bulwark's edge is that it
+corpora and LLM-judge engines, and agent-bom covers a comparable breadth. Hornwork's edge is that it
 *fixes* (least-privilege rewrite), *pins* (lockfile), and runs fully deterministic and offline in CI
 with measured precision — and its individual scanners still overlap existing open tools. Its distinct contributions are
 (1) the **agent least-privilege analyzer** (rare in open source), (2) an **AI-BOM that folds in

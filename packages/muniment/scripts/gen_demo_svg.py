@@ -9,10 +9,11 @@ Run:  python scripts/gen_demo_svg.py
 from __future__ import annotations
 
 import io
+import os
 from pathlib import Path
 
-from bulwark_core.report.terminal import render_terminal
-from bulwark_core.rules import RuleEngine
+from hornwork_core.report.terminal import render_terminal
+from hornwork_core.rules import RuleEngine
 from rich.console import Console
 
 from muniment.rules import load_rules
@@ -24,10 +25,11 @@ _OUT = _ROOT / "docs" / "demo.svg"
 
 
 def main() -> int:
+    os.chdir(_ROOT)  # relative paths keep local folder names out of the image
     # Record into an in-memory buffer so we never write non-ASCII to a cp1252 console.
     console = Console(record=True, width=100, file=io.StringIO())
     scanner = MunimentScanner(RuleEngine(load_rules()), offline=True, scan_risk=True, govern=True)
-    result = scanner.scan(str(_PROJECT))
+    result = scanner.scan(_PROJECT.relative_to(_ROOT).as_posix())
     render_terminal(result, console=console)
     _OUT.parent.mkdir(parents=True, exist_ok=True)
     _OUT.write_text(

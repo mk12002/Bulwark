@@ -1,6 +1,6 @@
 """Bartizan's rule loading: packaged rule dir + community user dir.
 
-Re-exports the shared rule machinery from ``bulwark_core.rules`` and adds Bartizan's
+Re-exports the shared rule machinery from ``hornwork_core.rules`` and adds Bartizan's
 default rule-directory resolution. Importing this module registers Bartizan's
 taxonomy (M*/P*) so rule-category validation succeeds.
 """
@@ -11,7 +11,7 @@ import os
 from collections.abc import Sequence
 from pathlib import Path
 
-from bulwark_core.rules import (
+from hornwork_core.rules import (
     PREDICATES,
     LoadedRule,
     Rule,
@@ -130,7 +130,7 @@ KNOWN_SIGNALS: frozenset[str] = frozenset(
         "skill.manifest_incomplete",
         "skill.oversized_description",
         "skill.unrestricted_shell",
-        # context — lockfile.py (drift against a committed bulwark.lock)
+        # context — lockfile.py (drift against a committed hornwork.lock)
         "lock.changed",
         "lock.added",
         "lock.removed",

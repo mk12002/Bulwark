@@ -14,8 +14,8 @@ deserialized.
 
 from __future__ import annotations
 
-from bulwark_core.limits import DEFAULT_LIMITS, Limits
-from bulwark_core.signals import SignalBundle
+from hornwork_core.limits import DEFAULT_LIMITS, Limits
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.model import pickle_scan
 from bartizan.scanners.model.loader import ArtifactFile

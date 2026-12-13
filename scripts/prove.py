@@ -121,13 +121,21 @@ def run_json(cmd: str, **kw: object) -> dict:
     return json.loads(r.out[start:]) if start >= 0 else {}
 
 
+def _scrub(text: str) -> str:
+    """Show the checkout as `.` so screenshots carry no local folder names; drop pip's
+    upgrade nag, which is noise in a published screenshot."""
+    for root in {str(REPO), str(REPO).replace("\\", "/")}:
+        text = text.replace(root, ".")
+    return "\n".join(line for line in text.splitlines() if "[notice]" not in line)
+
+
 def shot(pid: str, title: str, runs: list[Run], *, max_lines: int = 48) -> str:
     """Render the real command output as a terminal screenshot (SVG)."""
     console = Console(record=True, width=WIDTH, file=io.StringIO(), force_terminal=True,
                       color_system="truecolor")
     for r in runs:
         console.print(Text(f"$ {r.cmd}", style="bold green"))
-        lines = r.out.splitlines()
+        lines = _scrub(r.out).splitlines()
         if len(lines) > max_lines:
             head, tail = lines[: max_lines - 12], lines[-10:]
             omitted = len(lines) - len(head) - len(tail)
@@ -185,24 +193,24 @@ def p01_install(p: Proof) -> None:
     wheels, venv = WORK / "wheels", WORK / "venv-fresh"
     shutil.rmtree(wheels, ignore_errors=True)
     shutil.rmtree(venv, ignore_errors=True)
-    for pkg in ("bulwark-core", "bartizan", "keepward", "muniment", "bulwarkai"):
+    for pkg in ("hornwork-core", "bartizan", "keepward", "muniment", "hornwork"):
         subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "-q", "-w",
                         str(wheels), str(REPO / "packages" / pkg)], check=True)
     subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
     vbin = venv / ("Scripts" if os.name == "nt" else "bin")
     vpy = vbin / ("python.exe" if os.name == "nt" else "python")
-    install = run(f'"{rel(vpy)}" -m pip install -q --find-links {rel(wheels)} bulwarkai',
+    install = run(f'"{rel(vpy)}" -m pip install -q --find-links {rel(wheels)} hornwork',
                   color=False)
-    version = run(f'"{rel(vbin / "bulwark")}" version')
+    version = run(f'"{rel(vbin / "hornwork")}" version')
     commands = sorted(c.stem for c in vbin.iterdir()
-                      if c.stem in {"bulwark", "bartizan", "keepward", "muniment"})
+                      if c.stem in {"hornwork", "bartizan", "keepward", "muniment"})
     extras = run(f'"{rel(vpy)}" -c "import huggingface_hub, mcp; print(\'model + MCP extras: installed\')"')
-    p.screenshot = shot(p.id, p.title, [Run("pip install bulwarkai   # into a brand-new venv",
+    p.screenshot = shot(p.id, p.title, [Run("pip install hornwork   # into a brand-new venv",
                                             install.rc, install.out or "(installed)"),
                                         version, extras])
-    ok = install.rc == 0 and commands == ["bartizan", "bulwark", "keepward", "muniment"] \
-        and "bartizan 0.3.0" in version.out and extras.rc == 0
-    p.evidence = [f"one `pip install bulwarkai` installed commands: {', '.join(commands)}",
+    ok = install.rc == 0 and commands == ["bartizan", "hornwork", "keepward", "muniment"] \
+        and "bartizan 0.4.0" in version.out and extras.rc == 0
+    p.evidence = [f"one `pip install hornwork` installed commands: {', '.join(commands)}",
                   version.out.strip().splitlines()[-1], "model + MCP extras importable"]
     p.status = "PASS" if ok else "FAIL"
 
@@ -419,8 +427,8 @@ def p09_attack_recall(p: Proof) -> None:
 
 
 def p10_machine_audit(p: Proof) -> None:
-    data = run_json("bulwark scan -f json")
-    r = run("bulwark scan -q")
+    data = run_json("hornwork scan -f json")
+    r = run("hornwork scan -q")
     p.screenshot = shot(p.id, p.title, [r])
     files = sum((data.get("meta", {}).get("files") or {}).values())
     p.evidence = [f"{files} files across {', '.join(data['meta'].get('clients') or [])}; "
@@ -590,7 +598,7 @@ def p17_never_executes(p: Proof) -> None:
 def p18_quality_gate(p: Proof) -> None:
     r = run("python check.py", timeout=1800, color=False)
     counts = []
-    for pkg in ("bulwark-core", "bartizan", "keepward", "muniment", "bulwarkai"):
+    for pkg in ("hornwork-core", "bartizan", "keepward", "muniment", "hornwork"):
         t = run("python -m pytest tests -p no:cacheprovider", color=False, timeout=1800,
                 cwd=REPO / "packages" / pkg)
         m = re.search(r"(\d+) passed", t.out)
@@ -603,7 +611,7 @@ def p18_quality_gate(p: Proof) -> None:
 
 
 PROOFS: list[tuple[str, str, str, Callable[[Proof], None], bool]] = [
-    ("P01", "One-word install", "`pip install bulwarkai` gives all four commands with every capability", p01_install, True),
+    ("P01", "One-word install", "`pip install hornwork` gives all four commands with every capability", p01_install, True),
     ("P02", "Real malicious models", "Bartizan catches real, known-malicious Hugging Face models and passes a benign one", p02_real_malicious_models, True),
     ("P03", "vs. other scanners on real malware", "Head-to-head with picklescan / modelscan / fickling on the real malicious files", p03_competitors_on_real_malware, True),
     ("P04", "Evasion benchmark", "Bartizan catches 14/14 evasive payloads; competitors miss some", p04_evasion_benchmark, False),
@@ -612,7 +620,7 @@ PROOFS: list[tuple[str, str, str, Callable[[Proof], None], bool]] = [
     ("P07", "Published tool-poisoning attack", "The disclosed MCP 'add' tool-poisoning PoC is flagged", p07_disclosed_tool_poisoning, False),
     ("P08", "Real public skill corpora", "Precision on Anthropic's skills repo and GitHub's awesome-copilot", p08_public_skill_corpora, True),
     ("P09", "Attack recall + evasions", "Every S-class attack and evasion is caught; a clean tree is clean", p09_attack_recall, False),
-    ("P10", "Your machine", "`bulwark scan` audits every agent client on this machine", p10_machine_audit, False),
+    ("P10", "Your machine", "`hornwork scan` audits every agent client on this machine", p10_machine_audit, False),
     ("P11", "Lockfile drift", "`bartizan lock --verify` fails on a silent change", p11_lockfile, False),
     ("P12", "Toxic flow from a config", "GitHub + fetch MCP servers = injectable exfil flow, no connection", p12_keepward_toxic_flow, False),
     ("P13", "Real CrewAI projects", "Keepward audits every agent in crewAI-examples, tools from crew.py", p13_real_crewai, True),

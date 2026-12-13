@@ -1,6 +1,6 @@
 """Muniment's governance taxonomy (B1–B9).
 
-Registered into the shared ``bulwark_core`` registry at import. Imported risk from
+Registered into the shared ``hornwork_core`` registry at import. Imported risk from
 Bartizan (M*/P*) and Keepward (A*) is surfaced as B5 but keeps its original codes.
 """
 
@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from bulwark_core.severity import Severity
-from bulwark_core.taxonomy import (
+from hornwork_core.severity import Severity
+from hornwork_core.taxonomy import (
     CategoryInfo,
     all_categories,
     categories_for,

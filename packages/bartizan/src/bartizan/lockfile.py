@@ -1,8 +1,8 @@
-"""``bulwark.lock`` — pin the agent supply chain you reviewed, and detect drift.
+"""``hornwork.lock`` — pin the agent supply chain you reviewed, and detect drift.
 
 Bartizan's live MCP scanner can already notice a server whose tool definitions
 changed since the last scan (P7, a per-machine baseline under ``~/.bartizan``). A
-lockfile moves that guarantee into **version control**: commit ``bulwark.lock``
+lockfile moves that guarantee into **version control**: commit ``hornwork.lock``
 alongside the project and CI fails the moment any locked artifact changes.
 
 What is locked (one entry each, keyed by a stable, repository-relative id):
@@ -26,17 +26,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from bulwark_core.clients import MCPServerEntry, read_mcp_servers
-from bulwark_core.findings import ScanResult, dedupe
-from bulwark_core.limits import read_bounded
-from bulwark_core.signals import SignalBundle
+from hornwork_core.clients import MCPServerEntry, read_mcp_servers
+from hornwork_core.findings import ScanResult, dedupe
+from hornwork_core.limits import read_bounded
+from hornwork_core.signals import SignalBundle
 
 from bartizan import __version__
 from bartizan.rules import RuleEngine
 from bartizan.scanners.context.inventory import ContextInventory
 
 LOCK_VERSION = 1
-DEFAULT_LOCKFILE = "bulwark.lock"
+DEFAULT_LOCKFILE = "hornwork.lock"
+# Name written by 0.3.0, when the suite was still called Bulwark. Still read, never written.
+LEGACY_LOCKFILES = ("bulwark.lock",)
 _MAX_HASH_BYTES = 64 * 1024 * 1024
 
 
@@ -146,3 +148,13 @@ def verify(
         findings=dedupe(findings),
         meta={"locked": len(locked), "current": len(current), "lockfile": str(lockfile)},
     )
+
+
+def default_lockfile(target: Path) -> Path:
+    """The lockfile for ``target``: ``hornwork.lock``, else a 0.3.0 ``bulwark.lock`` if present."""
+    path = target / DEFAULT_LOCKFILE
+    if not path.exists():
+        for legacy in LEGACY_LOCKFILES:
+            if (target / legacy).is_file():
+                return target / legacy
+    return path

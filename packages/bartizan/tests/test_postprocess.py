@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.findings import Finding, Location, ScanResult
-from bulwark_core.postprocess import apply_baseline, apply_waivers
-from bulwark_core.report.json_report import render_json
-from bulwark_core.severity import Severity
+from hornwork_core.findings import Finding, Location, ScanResult
+from hornwork_core.postprocess import apply_baseline, apply_waivers
+from hornwork_core.report.json_report import render_json
+from hornwork_core.severity import Severity
 
 
 def _f(fid: str, cat: str, path: str, sev: Severity = Severity.HIGH) -> Finding:

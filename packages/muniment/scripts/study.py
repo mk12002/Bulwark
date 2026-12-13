@@ -34,8 +34,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from bulwark_core.findings import ScanResult
-from bulwark_core.severity import Severity
+from hornwork_core.findings import ScanResult
+from hornwork_core.severity import Severity
 
 from muniment.govern import controls
 from muniment.rules import RuleEngine, load_rules

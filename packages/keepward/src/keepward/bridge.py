@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from bulwark_core.findings import Finding
+from hornwork_core.findings import Finding
 
 from keepward.spec.model import AgentSpec
 

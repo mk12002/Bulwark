@@ -10,9 +10,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.findings import Finding, Location
-from bulwark_core.logging import get_logger
-from bulwark_core.severity import Severity
+from hornwork_core.findings import Finding, Location
+from hornwork_core.logging import get_logger
+from hornwork_core.severity import Severity
 
 from muniment.bom.model import AIBOM, Component, ComponentType
 
@@ -28,7 +28,7 @@ def _b5(component: Component, worst: Severity, source_tool: str, n: int) -> Find
         confidence="high",
         location=Location(target="system", path=component.key),
         evidence=f"{n} {source_tool} finding(s) on '{component.name}' (worst: {worst.value})",
-        rationale="A discovered component carries risk from a dedicated Bulwark scanner.",
+        rationale="A discovered component carries risk from a dedicated Hornwork scanner.",
         remediation=f"Review the inline {source_tool} findings on this component.",
         references=["OWASP:LLM03:2025", "OWASP:LLM06:2025"],
         source="analyzer",

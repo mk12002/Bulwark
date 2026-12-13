@@ -1,6 +1,6 @@
 # Proof: every claim, on live inputs
 
-This page shows Bulwark working on **real inputs**, not just the project's own fixtures:
+This page shows Hornwork working on **real inputs**, not just the project's own fixtures:
 known-malicious models from the Hugging Face Hub, pinned public GitHub repositories, live MCP
 servers over the real protocol, real agent frameworks, the live OSV vulnerability database, and a
 real developer machine. Every proof is a script you can re-run:
@@ -143,7 +143,7 @@ ordinary project instructions produces **0** findings.
 
 ### P10: A real developer machine
 
-`bulwark scan` (no arguments) audited **572 files**: Claude Code and VS Code configs, **76
+`hornwork scan` (no arguments) audited **576 files**: Claude Code and VS Code configs, **76
 installed skills**, 6 MCP servers, hooks and permission settings. It produced **1 finding**,
 which is genuine: an official *example* plugin grants unrestricted `Bash`. Nothing was executed.
 
@@ -216,13 +216,13 @@ A pickle, a `SessionStart` hook and an MCP server launch line are each built to 
 
 ### P18: Quality gate
 
-ruff + mypy (strict) + pytest are green across all five packages: **677 tests**.
+ruff + mypy (strict) + pytest are green across all five packages: **678 tests**.
 
 ![P18](proof/p18.svg)
 
 ### P01: One-word install
 
-`pip install bulwarkai` into a brand-new virtualenv installs all four commands, with model and MCP
+`pip install hornwork` into a brand-new virtualenv installs all four commands, with model and MCP
 support, and nothing else to type.
 
 ![P01](proof/p01.svg)

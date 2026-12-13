@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bartizan"
-version = "0.3.0"
+version = "0.4.0"
 description = "Static security scanner for the AI agent supply chain — audit ML models and MCP servers before they touch your agent."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,7 +20,7 @@ classifiers = [
     "Topic :: Security",
 ]
 dependencies = [
-    "bulwark-core",
+    "hornwork-core",
     "typer>=0.12",
     "rich>=13.7",
     "pydantic>=2.6",
@@ -54,11 +54,11 @@ dev = [
 bartizan = "bartizan.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/mk12002/Bulwark"
-Repository = "https://github.com/mk12002/Bulwark"
-Documentation = "https://github.com/mk12002/Bulwark/blob/main/docs/PROJECT_REFERENCE_BARTIZAN.md"
-Issues = "https://github.com/mk12002/Bulwark/issues"
-Changelog = "https://github.com/mk12002/Bulwark/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/mk12002/Hornwork"
+Repository = "https://github.com/mk12002/Hornwork"
+Documentation = "https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_BARTIZAN.md"
+Issues = "https://github.com/mk12002/Hornwork/issues"
+Changelog = "https://github.com/mk12002/Hornwork/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bartizan"]

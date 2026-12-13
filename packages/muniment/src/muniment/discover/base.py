@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bulwark_core.limits import walk_files
+from hornwork_core.limits import walk_files
 
 from muniment.bom.model import Component
 

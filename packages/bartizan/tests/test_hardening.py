@@ -7,8 +7,8 @@ import pickle
 import zipfile
 from pathlib import Path
 
-from bulwark_core.limits import Limits
-from bulwark_core.signals import SignalBundle
+from hornwork_core.limits import Limits
+from hornwork_core.signals import SignalBundle
 
 from bartizan.rules import RuleEngine, load_rules
 from bartizan.scanners.model import ModelScanner, pickle_scan

@@ -11,7 +11,7 @@ import json
 import re
 from typing import Any
 
-from bulwark_core.signals import SignalBundle
+from hornwork_core.signals import SignalBundle
 
 from bartizan.scanners.model.loader import ArtifactFile, ModelInventory
 

@@ -17,8 +17,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from bulwark_core.findings import ScanResult
-from bulwark_core.severity import Severity
+from hornwork_core.findings import ScanResult
+from hornwork_core.severity import Severity
 
 _CONF_RANK = {"low": 0, "medium": 1, "high": 2}
 

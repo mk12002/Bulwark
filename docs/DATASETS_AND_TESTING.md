@@ -1,6 +1,6 @@
 # External Datasets & Testing — Full Reference
 
-Everything about the **external data** Bulwark is tested against and the **tests run on it**: where the
+Everything about the **external data** Hornwork is tested against and the **tests run on it**: where the
 data comes from, how it's fetched, exact sizes and formats, every command, every result, how to
 reproduce it, and the data-handling rules. This is the authoritative companion to the shorter
 [`EMPIRICAL_VALIDATION.md`](EMPIRICAL_VALIDATION.md).

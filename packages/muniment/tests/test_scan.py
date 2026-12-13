@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bulwark_core.rules import RuleEngine
-from bulwark_core.severity import Severity
+from hornwork_core.rules import RuleEngine
+from hornwork_core.severity import Severity
 from typer.testing import CliRunner
 
 from muniment.cli import app

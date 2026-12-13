@@ -5,9 +5,9 @@ name: Release
 # independently. Publishing uses PyPI Trusted Publishing (OIDC) — no stored token,
 # so there is no long-lived credential in CI to exfiltrate.
 #
-# Ordering is *enforced*, not documentary: bulwark-core publishes first, because the
+# Ordering is *enforced*, not documentary: hornwork-core publishes first, because the
 # other four declare it as a dependency. Publishing them in parallel would leave PyPI
-# briefly holding an `bartizan` that depends on a `bulwark-core` version which does not
+# briefly holding an `bartizan` that depends on a `hornwork-core` version which does not
 # exist yet.
 
 on:
@@ -27,7 +27,7 @@ jobs:
   # projects cannot all register the same `pypi` environment.
   core:
     runs-on: ubuntu-latest
-    environment: pypi-bulwark-core
+    environment: pypi-hornwork-core
     permissions:
       id-token: write # PyPI Trusted Publishing (OIDC)
     steps:
@@ -45,7 +45,7 @@ jobs:
           import os, sys, tomllib
           tag = os.environ["GITHUB_REF_NAME"].removeprefix("v")
           bad = []
-          for pkg in ("bulwark-core", "bartizan", "keepward", "muniment", "bulwarkai"):
+          for pkg in ("hornwork-core", "bartizan", "keepward", "muniment", "hornwork"):
               with open(f"packages/{pkg}/pyproject.toml", "rb") as fh:
                   version = tomllib.load(fh)["project"]["version"]
               if version != tag:
@@ -55,19 +55,19 @@ jobs:
           print(f"all packages at {tag}")
           PY
 
-      - name: Build bulwark-core
+      - name: Build hornwork-core
         run: |
           python -m pip install --upgrade "build==1.5.0" "twine==7.0.0"
-          python -m build packages/bulwark-core --outdir dist
+          python -m build packages/hornwork-core --outdir dist
           twine check dist/*
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dist-bulwark-core
+          name: dist-hornwork-core
           path: dist/
 
       # PyPI attaches its own signed attestations (PEP 740) under Trusted Publishing.
-      - name: Publish bulwark-core to PyPI
+      - name: Publish hornwork-core to PyPI
         if: startsWith(github.ref, 'refs/tags/v')
         uses: pypa/gh-action-pypi-publish@release/v1
 
@@ -83,7 +83,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: signatures-bulwark-core
+          name: signatures-hornwork-core
           path: dist/*.sigstore.json
 
   # ------------------------------------------------------------------ #
@@ -96,7 +96,7 @@ jobs:
       # One tool's hiccup should not block the others; core has already published.
       fail-fast: false
       matrix:
-        package: [bartizan, keepward, muniment, bulwarkai]
+        package: [bartizan, keepward, muniment, hornwork]
     environment: pypi-${{ matrix.package }}
     permissions:
       id-token: write
@@ -133,7 +133,7 @@ jobs:
           path: dist/*.sigstore.json
 
   # ------------------------------------------------------------------ #
-  # 3. Dogfooding: publish Bulwark's own AI-BOM as a release artifact.
+  # 3. Dogfooding: publish Hornwork's own AI-BOM as a release artifact.
   #    A tool that generates AI-BOMs should ship one for itself.
   # ------------------------------------------------------------------ #
   self-bom:
@@ -149,25 +149,25 @@ jobs:
       - name: Install the workspace
         run: |
           python -m pip install --upgrade pip
-          pip install -e packages/bulwark-core
-          pip install -e packages/bartizan -e packages/keepward -e packages/muniment -e packages/bulwarkai
+          pip install -e packages/hornwork-core
+          pip install -e packages/bartizan -e packages/keepward -e packages/muniment -e packages/hornwork
 
       # `muniment scan` exits 1 when it has findings, and this repository's
       # deliberately-risky test fixtures always produce some. This job records the
       # inventory rather than gating on it, so exit 1 is accepted; exit 2 (a usage or
       # tool error) still fails the job.
-      - name: Generate Bulwark's own AI-BOM
+      - name: Generate Hornwork's own AI-BOM
         run: |
           inventory() { "$@" || [ $? -eq 1 ]; }
-          inventory muniment scan . --format cyclonedx > bulwark-bom.cyclonedx.json
-          inventory muniment scan . --format spdx      > bulwark-bom.spdx.json
-          inventory muniment scan . --govern --format md > bulwark-governance.md
-          test -s bulwark-bom.cyclonedx.json && test -s bulwark-bom.spdx.json
+          inventory muniment scan . --format cyclonedx > hornwork-bom.cyclonedx.json
+          inventory muniment scan . --format spdx      > hornwork-bom.spdx.json
+          inventory muniment scan . --govern --format md > hornwork-governance.md
+          test -s hornwork-bom.cyclonedx.json && test -s hornwork-bom.spdx.json
 
       - uses: actions/upload-artifact@v4
         with:
-          name: bulwark-ai-bom
+          name: hornwork-ai-bom
           path: |
-            bulwark-bom.cyclonedx.json
-            bulwark-bom.spdx.json
-            bulwark-governance.md
+            hornwork-bom.cyclonedx.json
+            hornwork-bom.spdx.json
+            hornwork-governance.md

@@ -1,4 +1,4 @@
-# Bulwark corpus scan
+# Hornwork corpus scan
 
 - Bartizan version: `0.1.0` -- rules: 42
 - Generated: 2026-07-08T09:55:04.986874+00:00

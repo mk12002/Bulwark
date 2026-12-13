@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from bulwark_core.rules import RuleEngine
-from bulwark_core.severity import Severity
+from hornwork_core.rules import RuleEngine
+from hornwork_core.severity import Severity
 
 from keepward.rules import load_rules
 from keepward.scanner import KeepwardScanner

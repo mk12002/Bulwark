@@ -11,7 +11,7 @@ Scans what an AI agent reads as *trusted instruction* and what its client
 - MCP client configs in every client dialect, analyzed statically — no server is
   started.
 
-Like every Bulwark scanner it is static: nothing it inspects is executed, imported,
+Like every Hornwork scanner it is static: nothing it inspects is executed, imported,
 or launched.
 """
 
@@ -20,10 +20,10 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
-from bulwark_core.findings import Finding, Location, ScanResult, dedupe
-from bulwark_core.scanner import Scanner
-from bulwark_core.severity import Severity
-from bulwark_core.signals import SignalBundle
+from hornwork_core.findings import Finding, Location, ScanResult, dedupe
+from hornwork_core.scanner import Scanner
+from hornwork_core.severity import Severity
+from hornwork_core.signals import SignalBundle
 
 from bartizan.rules import RuleEngine
 from bartizan.scanners.context import bundle as bundle_analyzer

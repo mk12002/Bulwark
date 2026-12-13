@@ -1,4 +1,4 @@
-# Bulwark workspace root.
+# Hornwork workspace root.
 #
 # This declares a monorepo of independently-installable packages under packages/.
 # With `uv` installed:
@@ -9,15 +9,15 @@
 # The root is also a tiny installable meta-package, and only for one consumer:
 # pre-commit. A `language: python` hook installs the hook repository's root, so
 # the root must be installable; it ships no code and simply depends on the pinned
-# bulwarkai release that provides the `bulwark` / `bartizan` entry points.
+# hornwork release that provides the `hornwork` / `bartizan` entry points.
 # It is never published to PyPI.
 
 [project]
-name = "bulwark-precommit"
-version = "0.3.0"
-description = "pre-commit shim for Bulwark (not published; depends on bulwarkai)."
+name = "hornwork-precommit"
+version = "0.4.0"
+description = "pre-commit shim for Hornwork (not published; depends on hornwork)."
 requires-python = ">=3.11"
-dependencies = ["bulwarkai==0.3.0"]
+dependencies = ["hornwork==0.4.0"]
 
 [build-system]
 requires = ["hatchling"]

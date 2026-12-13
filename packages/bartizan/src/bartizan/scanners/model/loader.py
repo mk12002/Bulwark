@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bulwark_core.limits import walk_files
-from bulwark_core.logging import get_logger
+from hornwork_core.limits import walk_files
+from hornwork_core.logging import get_logger
 
 _log = get_logger(__name__)
 
@@ -145,7 +145,7 @@ def _resolve_local(path_str: str) -> ModelInventory:
         files = [_artifact_file(root, root.parent)]
         return ModelInventory(target=path_str, root=root.parent, files=files)
     # Bounded, symlink-contained walk — a hostile artifact directory must not be able
-    # to make the scan traverse the whole filesystem (see bulwark_core.limits).
+    # to make the scan traverse the whole filesystem (see hornwork_core.limits).
     files = [_artifact_file(p, root) for p in walk_files(root)]
     _log.info("resolved local target %s: %d file(s)", path_str, len(files))
     return ModelInventory(target=path_str, root=root, files=files)

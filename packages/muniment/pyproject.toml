@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "muniment"
-version = "0.3.0"
-description = "AI-BOM generator for AI systems — inventory + governance (part of the Bulwark suite)."
+version = "0.4.0"
+description = "AI-BOM generator for AI systems — inventory + governance (part of the Hornwork suite)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Bulwark contributors" }]
+authors = [{ name = "Hornwork contributors" }]
 keywords = ["ai-bom", "sbom", "cyclonedx", "governance", "nist-ai-rmf", "supply-chain"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -20,7 +20,7 @@ classifiers = [
     "Topic :: Security",
 ]
 dependencies = [
-    "bulwark-core",
+    "hornwork-core",
     "typer>=0.12",
     "rich>=13.7",
     "pydantic>=2.6",
@@ -47,11 +47,11 @@ dev = [
 muniment = "muniment.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/mk12002/Bulwark"
-Repository = "https://github.com/mk12002/Bulwark"
-Documentation = "https://github.com/mk12002/Bulwark/blob/main/docs/PROJECT_REFERENCE_MUNIMENT.md"
-Issues = "https://github.com/mk12002/Bulwark/issues"
-Changelog = "https://github.com/mk12002/Bulwark/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/mk12002/Hornwork"
+Repository = "https://github.com/mk12002/Hornwork"
+Documentation = "https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_MUNIMENT.md"
+Issues = "https://github.com/mk12002/Hornwork/issues"
+Changelog = "https://github.com/mk12002/Hornwork/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/muniment"]

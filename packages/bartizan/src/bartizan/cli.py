@@ -10,11 +10,11 @@ from pathlib import Path
 from typing import Optional
 
 import typer
-from bulwark_core.findings import ScanResult
-from bulwark_core.logging import configure as configure_logging
-from bulwark_core.report.console import err_console
-from bulwark_core.severity import parse_severity
-from bulwark_core.signals import SignalBundle
+from hornwork_core.findings import ScanResult
+from hornwork_core.logging import configure as configure_logging
+from hornwork_core.report.console import err_console
+from hornwork_core.severity import parse_severity
+from hornwork_core.signals import SignalBundle
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
@@ -69,7 +69,7 @@ def _load_engine() -> RuleEngine:
 
 
 def _emit(result: ScanResult, fmt: str, *, quiet: bool = False) -> None:
-    from bulwark_core.report import render_report
+    from hornwork_core.report import render_report
 
     try:
         output = render_report(result, fmt, quiet=quiet)
@@ -99,7 +99,7 @@ def _enrich(
     """Apply optional AI enrichment when requested; degrade gracefully otherwise."""
     if not ai_flag:
         return result
-    from bulwark_core.ai.enrich import run_enrichment
+    from hornwork_core.ai.enrich import run_enrichment
 
     from bartizan.config import load_settings
 
@@ -133,7 +133,7 @@ def _read_model_card(target: str) -> str | None:
 
 def _postprocess(result: ScanResult, baseline: Path | None) -> ScanResult:
     """Apply configured waivers, then an optional baseline diff."""
-    from bulwark_core.postprocess import apply_baseline, apply_waivers
+    from hornwork_core.postprocess import apply_baseline, apply_waivers
 
     from bartizan.config import load_settings
 
@@ -309,9 +309,9 @@ def scan_context(
 def local_scan_result(project: Path | None = None) -> ScanResult:
     """Audit every agent client configured on this machine (and optionally a project).
 
-    Exposed for the ``bulwark`` meta-CLI. Purely static: no MCP server is started.
+    Exposed for the ``hornwork`` meta-CLI. Purely static: no MCP server is started.
     """
-    from bulwark_core.clients import user_artifacts
+    from hornwork_core.clients import user_artifacts
 
     from bartizan.scanners.context import (
         ContextScanner,
@@ -362,7 +362,7 @@ def scan_local(
 def lock(
     target: Path = typer.Argument(Path("."), help="Repository or directory to lock."),
     lockfile: Optional[Path] = typer.Option(  # noqa: UP045
-        None, "--lockfile", "-l", help="Lockfile path (default: <target>/bulwark.lock)."
+        None, "--lockfile", "-l", help="Lockfile path (default: <target>/hornwork.lock)."
     ),
     verify_mode: bool = typer.Option(
         False, "--verify", help="Compare against the lockfile instead of writing it."
@@ -373,7 +373,7 @@ def lock(
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
 ) -> None:
-    """Pin skills, context files, agent settings, and MCP server launches in bulwark.lock.
+    """Pin skills, context files, agent settings, and MCP server launches in hornwork.lock.
 
     Commit the lockfile; run ``bartizan lock --verify`` in CI to fail on any silent
     change (rug-pull) to the agent supply chain you reviewed.
@@ -384,7 +384,7 @@ def lock(
     if not target.is_dir():
         _err.print(f"[bold red]not a directory: {target}[/bold red]")
         raise typer.Exit(code=2)
-    path = lockfile or target / lf.DEFAULT_LOCKFILE
+    path = lockfile or lf.default_lockfile(target)
     inventory = build_inventory(target)
     if not verify_mode:
         entries = lf.compute_entries(inventory)
@@ -578,7 +578,7 @@ def rules_update(
     source: str = typer.Option(..., "--from", help="Directory, .zip path, or https URL of packs."),
 ) -> None:
     """Install validated community rule packs into the user rules directory."""
-    from bulwark_core.rule_feed import update_rules
+    from hornwork_core.rule_feed import update_rules
 
     from bartizan.rules import user_rules_dir
 
@@ -621,7 +621,7 @@ def study(
     out: Optional[Path] = typer.Option(None, "--out", help="Write the report here."),  # noqa: UP045
 ) -> None:
     """Scan a corpus of targets and produce aggregate, reproducible statistics."""
-    from bulwark_core.study import CorpusItem, render_markdown, run_study
+    from hornwork_core.study import CorpusItem, render_markdown, run_study
 
     if not corpus.exists():
         _err.print(f"[bold red]corpus file not found: {corpus}[/bold red]")

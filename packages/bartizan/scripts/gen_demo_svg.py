@@ -6,9 +6,10 @@ Run:  python scripts/gen_demo_svg.py
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-from bulwark_core.report.terminal import render_terminal
+from hornwork_core.report.terminal import render_terminal
 from rich.console import Console
 
 from bartizan.rules import RuleEngine, load_rules
@@ -19,9 +20,10 @@ OUT = REPO_ROOT / "docs" / "demo.svg"
 
 
 def main() -> int:
+    os.chdir(REPO_ROOT)  # relative paths keep local folder names out of the image
     console = Console(record=True, width=100)
     result = ModelScanner(RuleEngine(load_rules())).scan(
-        str(REPO_ROOT / "fixtures" / "model" / "poisoned")
+        "fixtures/model/poisoned"
     )
     render_terminal(result, console=console)
     OUT.parent.mkdir(parents=True, exist_ok=True)

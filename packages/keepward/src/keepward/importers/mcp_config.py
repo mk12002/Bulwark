@@ -1,6 +1,6 @@
 """Import an MCP client config from any agent client into an AgentSpec.
 
-Understands every dialect :mod:`bulwark_core.clients` does — ``mcpServers``
+Understands every dialect :mod:`hornwork_core.clients` does — ``mcpServers``
 (Claude Desktop/Code, Cursor, Windsurf, Gemini CLI, Cline), ``servers`` (VS Code
 ``mcp.json``), ``context_servers`` (Zed), ``mcp_servers`` (Codex TOML), and
 ``projects.*.mcpServers`` (``~/.claude.json``).
@@ -17,7 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from bulwark_core.clients import looks_like_mcp_config, parse_mcp_servers
+from hornwork_core.clients import looks_like_mcp_config, parse_mcp_servers
 
 from keepward.catalog import inferred_tool
 from keepward.importers.base import ImportError_, register
