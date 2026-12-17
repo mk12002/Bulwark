@@ -231,3 +231,8 @@ fixtures that simulate malicious artifacts use **benign, inert markers** only.
 See [`docs/PROJECT_REFERENCE_BARTIZAN.md`](https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_BARTIZAN.md) for the full
 design, and the repo-root [`README`](https://github.com/mk12002/Hornwork/blob/main/README.md) / [`HORNWORK.md`](https://github.com/mk12002/Hornwork/blob/main/HORNWORK.md) for how
 Bartizan fits into the Hornwork suite.
+
+---
+
+Created and maintained by **[Mohit Kumar](https://github.com/mk12002)** · Apache-2.0 ·
+[how to cite](https://github.com/mk12002/Hornwork#author-and-citation)

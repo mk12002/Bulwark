@@ -153,3 +153,8 @@ Keepward is defensive: it inspects configs **statically** (never executes or imp
 the LangChain importer parses source with regex), and its fixtures simulate risky assemblies with
 benign, inert tools. See
 [`docs/PROJECT_REFERENCE_KEEPWARD.md`](https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_KEEPWARD.md) for the full design.
+
+---
+
+Created and maintained by **[Mohit Kumar](https://github.com/mk12002)** · Apache-2.0 ·
+[how to cite](https://github.com/mk12002/Hornwork#author-and-citation)

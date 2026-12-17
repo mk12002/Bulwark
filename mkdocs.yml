@@ -4,7 +4,8 @@ site_url: https://mk12002.github.io/Hornwork/
 repo_url: https://github.com/mk12002/Hornwork
 repo_name: mk12002/Hornwork
 edit_uri: edit/main/docs/
-copyright: Apache-2.0
+site_author: Mohit Kumar
+copyright: Copyright &copy; 2026 Mohit Kumar · Apache-2.0
 
 theme:
   name: material

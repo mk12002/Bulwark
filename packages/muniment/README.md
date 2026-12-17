@@ -122,3 +122,8 @@ truth, and honesty notes: [`docs/VALIDATION.md`](https://github.com/mk12002/Horn
 Discoverers **parse statically and never execute** the target project. Fixtures are benign sample
 projects; any "secret" is an obvious inert placeholder. See
 [`docs/PROJECT_REFERENCE_MUNIMENT.md`](https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_MUNIMENT.md).
+
+---
+
+Created and maintained by **[Mohit Kumar](https://github.com/mk12002)** · Apache-2.0 ·
+[how to cite](https://github.com/mk12002/Hornwork#author-and-citation)

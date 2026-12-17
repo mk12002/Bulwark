@@ -1,6 +1,6 @@
 name: "Bartizan Scan"
 description: "Scan ML models, MCP servers, tool-specs, and agent skills/context for AI supply-chain risks (SARIF/CI)."
-author: "Hornwork contributors"
+author: "Mohit Kumar"
 branding:
   icon: "shield"
   color: "blue"

@@ -9,7 +9,7 @@ description = "Shared spine for the Hornwork security stack: findings model, rul
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Hornwork contributors" }]
+authors = [{ name = "Mohit Kumar", email = "101984997+mk12002@users.noreply.github.com" }]
 keywords = ["security", "findings", "rule-engine", "sarif", "supply-chain"]
 classifiers = [
     "Development Status :: 4 - Beta",

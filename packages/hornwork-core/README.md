@@ -54,3 +54,8 @@ class MyScanner(Scanner):
 
 The tool ships YAML rule packs that map signals → findings, and `hornwork_core.report.render_report`
 handles every output format. See **[HORNWORK.md](https://github.com/mk12002/Hornwork/blob/main/HORNWORK.md)** for the full contract.
+
+---
+
+Created and maintained by **[Mohit Kumar](https://github.com/mk12002)** · Apache-2.0 ·
+[how to cite](https://github.com/mk12002/Hornwork#author-and-citation)

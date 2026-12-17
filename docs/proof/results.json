@@ -208,9 +208,9 @@
     "claim": "ruff + mypy + pytest green across all packages",
     "status": "PASS",
     "evidence": [
-      "ruff + mypy (strict) + pytest green in all 5 packages; 678 tests passed"
+      "ruff + mypy (strict) + pytest green in all 5 packages; 683 tests passed"
     ],
     "screenshot": "p18.svg",
-    "seconds": 52.3
+    "seconds": 53.3
   }
 ]

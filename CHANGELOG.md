@@ -35,6 +35,9 @@ it arrives, which is what the suite does for an agent's supply chain.
   upgrade to 0.4.0, which depends on `hornwork-core`.
 - The packaging test now compares distribution names the way PyPI does (case, separators and
   `o/0`, `l/i/1` lookalikes ignored), so a name PyPI would reject fails CI instead of the release.
+- **Authorship is explicit.** Package metadata, `CITATION.cff`, the docs, and the new `AUTHORS.md`
+  and `NOTICE` credit the author, Mohit Kumar; 0.3.0 named only "contributors".
+- Every wheel and sdist now ships `LICENSE` and `NOTICE`, as Apache-2.0 redistribution requires.
 
 ## [0.3.0] — 2026-12-02
 

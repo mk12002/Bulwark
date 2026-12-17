@@ -386,7 +386,7 @@ made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in
   feed, bounds regex input to blunt ReDoS, and HTML-escapes all report output (no scanner-report
   XSS). Two invariants are enforced by tests rather than discipline: core imports nothing from the
   tools, and core never calls an execution primitive. See [`SECURITY.md`](SECURITY.md).
-- **Green everywhere** — 5 packages, 678 tests, ruff + mypy + pytest all passing via one command
+- **Green everywhere** — 5 packages, 683 tests, ruff + mypy + pytest all passing via one command
   (`python check.py`), matrixed in CI. Releases are ordered (core first), **Sigstore-signed**, and
   ship Hornwork's own AI-BOM as an artifact — the project applies its own advice to itself.
 
@@ -400,6 +400,25 @@ and one test ([how](CONTRIBUTING.md)). Good places to start:
 - **A new MCP server or agent framework?** Add it to Keepward's [server catalog](packages/keepward/src/keepward/catalog.py) or importers.
 
 If Hornwork saved you from loading something nasty, **⭐ star the repo** — it's how other developers find it.
+
+## Author and citation
+
+Hornwork is created and maintained by **[Mohit Kumar](https://github.com/mk12002)**
+([AUTHORS.md](AUTHORS.md)). If you use it or its results in research, please cite it with GitHub's
+**Cite this repository** button, or:
+
+```bibtex
+@software{kumar_hornwork_2026,
+  author  = {Kumar, Mohit},
+  title   = {Hornwork: a security stack for agentic AI},
+  year    = {2026},
+  version = {0.4.0},
+  url     = {https://github.com/mk12002/Hornwork}
+}
+```
+
+Licensed under [Apache-2.0](LICENSE). If you redistribute it, keep the [LICENSE](LICENSE) and
+[NOTICE](NOTICE) files.
 
 ## Roadmap
 
@@ -415,6 +434,6 @@ If Hornwork saved you from loading something nasty, **⭐ star the repo** — it
    an opt-in runtime MCP gateway that enforces the same Keepward policy.
 
 <div align="center">
-<sub>Hornwork is a defensive security project. It detects and reports risk; it never weaponizes.
+<sub>Created by <a href="https://github.com/mk12002">Mohit Kumar</a>. Hornwork is a defensive security project. It detects and reports risk; it never weaponizes.
 Fixtures are benign and inert by design.</sub>
 </div>

@@ -82,3 +82,5 @@ keepward audit agent.yaml --recommend
 
 Hornwork is a **defensive** security project. It detects and reports risk; it never
 weaponizes. Every fixture and example in this Space is benign and inert. Apache-2.0.
+
+Created by [Mohit Kumar](https://github.com/mk12002) · Apache-2.0

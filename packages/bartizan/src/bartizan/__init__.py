@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 __version__ = "0.4.0"
+__author__ = "Mohit Kumar"
 
 # Register Bartizan's M*/P* categories into the shared hornwork_core registry so
 # rule-category validation and report lookups work for any `import bartizan`.

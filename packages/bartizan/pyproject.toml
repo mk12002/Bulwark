@@ -9,7 +9,7 @@ description = "Static security scanner for the AI agent supply chain — audit M
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Bartizan contributors" }]
+authors = [{ name = "Mohit Kumar", email = "101984997+mk12002@users.noreply.github.com" }]
 keywords = ["security", "mcp", "machine-learning", "supply-chain", "scanner", "sarif"]
 classifiers = [
     "Development Status :: 4 - Beta",

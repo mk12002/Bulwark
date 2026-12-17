@@ -7,3 +7,4 @@ whole-system ``hornwork scan`` that runs the full inventory + risk pipeline.
 from __future__ import annotations
 
 __version__ = "0.4.0"
+__author__ = "Mohit Kumar"

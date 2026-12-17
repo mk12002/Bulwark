@@ -132,3 +132,19 @@ def test_every_package_declares_its_wheel_contents() -> None:
     for pkg, module in PACKAGES.items():
         text = (REPO_ROOT / "packages" / pkg / "pyproject.toml").read_text("utf-8")
         assert f'packages = ["src/{module}"]' in text, f"{pkg}: wheel packages path not set to src/"
+
+
+AUTHOR = "Mohit Kumar"
+
+
+@pytest.mark.parametrize("pkg", PACKAGES)
+def test_every_package_credits_its_author_and_ships_the_license(pkg: str) -> None:
+    """PyPI shows this metadata permanently for each version, and Apache-2.0 requires the
+    LICENSE and NOTICE to travel with every distribution."""
+    root = REPO_ROOT / "packages" / pkg
+    data = tomllib.loads((root / "pyproject.toml").read_text("utf-8"))
+    assert [a["name"] for a in data["project"]["authors"]] == [AUTHOR]
+    for name in ("LICENSE", "NOTICE"):
+        shipped = (root / name).read_text("utf-8")
+        assert shipped == (REPO_ROOT / name).read_text("utf-8"), f"{pkg}/{name} is out of date"
+        assert f"Copyright 2026 {AUTHOR}" in shipped

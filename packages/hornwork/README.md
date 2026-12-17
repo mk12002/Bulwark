@@ -53,3 +53,8 @@ All of it outputs terminal, JSON, HTML, or **SARIF** for GitHub code scanning, a
 - **Changelog:** https://github.com/mk12002/Hornwork/blob/main/CHANGELOG.md
 
 Apache-2.0 · Python 3.11+ · defensive-only: Hornwork detects and reports; it never weaponizes.
+
+---
+
+Created and maintained by **[Mohit Kumar](https://github.com/mk12002)** · Apache-2.0 ·
+[how to cite](https://github.com/mk12002/Hornwork#author-and-citation)

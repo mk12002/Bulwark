@@ -15,7 +15,8 @@ type: software
 authors:
   - given-names: Mohit
     family-names: Kumar
-    email: mkd1112002@gmail.com
+    alias: mk12002
+    # orcid: "https://orcid.org/0000-0000-0000-0000"   # add your ORCID iD here
 
 repository-code: "https://github.com/mk12002/Hornwork"
 url: "https://mk12002.github.io/Hornwork/"
@@ -26,8 +27,9 @@ date-released: 2026-12-13
 abstract: >-
   Hornwork is a defensive security suite for the AI agent supply chain, composed of three
   scanners that audit a system at three levels. Bartizan statically analyses the parts —
-  ML model artifacts, MCP servers, and tool specifications — for malicious serialization,
-  tool poisoning, and provenance gaps. Keepward audits the assembly, treating an agent's
+  ML model artifacts, MCP servers, tool specifications, and agent context such as skills,
+  instruction files, and hooks — for malicious serialization, tool poisoning, hidden
+  instructions, and provenance gaps. Keepward audits the assembly, treating an agent's
   tools, scopes, prompt, and autonomy as a capability graph in order to detect excessive
   agency and toxic tool combinations that no individual component exhibits. Muniment
   inventories the whole system as a standards-based CycloneDX or SPDX AI-BOM with NIST AI

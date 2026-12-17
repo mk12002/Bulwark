@@ -45,6 +45,10 @@ site/
 
 # Research paper draft (local only — not part of the distributed repo)
 paper/
+paper_backup_*/
+
+# Personal launch and publishing checklist (not committed)
+DISTRIBUTION.md
 
 # Live-proof workspace (cloned public repos, downloaded artifacts) — see scripts/prove.py
 .proof-work/

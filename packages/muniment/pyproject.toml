@@ -9,7 +9,7 @@ description = "AI-BOM generator for AI systems — inventory + governance (part 
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Hornwork contributors" }]
+authors = [{ name = "Mohit Kumar", email = "101984997+mk12002@users.noreply.github.com" }]
 keywords = ["ai-bom", "sbom", "cyclonedx", "governance", "nist-ai-rmf", "supply-chain"]
 classifiers = [
     "Development Status :: 4 - Beta",

@@ -190,7 +190,7 @@ ok/gap flipped on a single LOW advisory, so a basically healthy project reported
 four NIST functions and the field carried no information. Severity already drives the fail threshold,
 the policy profiles, and the SARIF level; it drives this too.
 
-This is the intersection Mohit is positioning for: architecture + GRC. Keep the mapping transparent and
+This is where architecture meets GRC. Keep the mapping transparent and
 sourced (cite the framework), never overclaim compliance.
 
 ---
