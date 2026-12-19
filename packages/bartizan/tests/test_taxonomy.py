@@ -13,7 +13,9 @@ from bartizan.taxonomy import (
 
 
 def test_all_categories_present() -> None:
-    codes = {c.code for c in all_categories()}
+    # The registry is shared across the suite: when keepward/muniment are installed
+    # their A*/B* codes appear too. Check only Bartizan's own families.
+    codes = {c.code for c in all_categories() if c.code[0] in "MPS"}
     expected = (
         {Category(f"M{i}") for i in range(1, 8)}
         | {Category(f"P{i}") for i in range(1, 10)}
